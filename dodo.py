@@ -146,6 +146,24 @@ def task_clean_other_series():
         "clean": [],
     }
 
+def task_validate_other_series():
+    """Validate the Part 4 series and write the validation table and figure"""
+    return {
+        "actions": ["python ./src/validate_other_series.py"],
+        "targets": [
+            OUTPUT_DIR / "other_series_validation.tex",
+            OUTPUT_DIR / "other_series_coverage.png",
+        ],
+        "file_dep": [
+            "./src/validate_other_series.py",
+            "./src/clean_other_series.py",
+            DATA_DIR / "other_series_fred.parquet",
+            DATA_DIR / "other_series_fred_monthly.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+        ],
+        "clean": [],
+    }
+
 def task_summary_stats():
     """Generate summary statistics tables"""
     file_dep = ["./src/example_table.py"]

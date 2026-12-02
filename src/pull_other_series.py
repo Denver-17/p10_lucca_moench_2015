@@ -37,6 +37,12 @@ FRED_OTHER_SERIES = {
 }
 
 
+# Published MONTHLY series (monthly averages of the daily yields). Used only to
+# validate the daily pull, never as an input to the analysis.
+# Monthly FRED code -> daily FRED code.
+FRED_MONTHLY_CHECK = {"GS3M": "DGS3MO", "GS2": "DGS2", "GS5": "DGS5", "GS10": "DGS10"}
+
+
 def pull_fred_other_series(start_date=START_DATE, end_date=END_DATE):
     """Download the raw FRED series in FRED_OTHER_SERIES.
 
@@ -47,14 +53,28 @@ def pull_fred_other_series(start_date=START_DATE, end_date=END_DATE):
     return df
 
 
+def pull_fred_monthly_check(start_date=START_DATE, end_date=END_DATE):
+    """Download the published monthly yield series used for validation."""
+    df = web.DataReader(list(FRED_MONTHLY_CHECK), "fred", start_date, end_date)
+    df.index.name = "date"
+    return df
+
+
 def load_fred_other_series(data_dir=DATA_DIR):
     """Load the parquet file written by running this module as a script."""
     return pd.read_parquet(Path(data_dir) / "other_series_fred.parquet")
 
 
+def load_fred_monthly_check(data_dir=DATA_DIR):
+    """Load the monthly validation series written by running this module."""
+    return pd.read_parquet(Path(data_dir) / "other_series_fred_monthly.parquet")
+
+
 if __name__ == "__main__":
-    df = pull_fred_other_series()
-    path = DATA_DIR / "other_series_fred.parquet"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(path)
-    print(f"Saved {len(df):,} rows x {df.shape[1]} columns to {path}")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    for name, df in [
+        ("other_series_fred", pull_fred_other_series()),
+        ("other_series_fred_monthly", pull_fred_monthly_check()),
+    ]:
+        df.to_parquet(DATA_DIR / f"{name}.parquet")
+        print(f"Saved {len(df):,} rows x {df.shape[1]} columns to {name}.parquet")

@@ -8,11 +8,12 @@ More columns (international indices, fed funds futures, ED4/SOFR futures) will
 be added here as those pulls are written.
 
 Conventions:
-  - Treasury yields: daily CHANGE in the yield, in percentage points. The
-    change is measured from the previous available observation, and assigned
-    to the date of the new observation. On days when stocks trade but the bond
-    market is closed (e.g. Columbus Day), the yield change is NaN, and the next
-    day's change spans both days.
+  - Treasury yields: daily CHANGE in the yield, in percentage points. Levels are
+    first aligned to NYSE trading days, then differenced, so each change spans
+    the same window as a stock close-to-close return (e.g. the Monday after Good
+    Friday is measured from Thursday). On days when stocks trade but the bond
+    market is closed (e.g. Columbus Day), the change is NaN, and the next day's
+    change spans both days.
   - VIX: the closing LEVEL (not a return). The paper uses the previous day's
     VIX at 2pm, which needs intraday data. We use the close instead; any lag is
     applied later when the regression is built.
@@ -53,9 +54,9 @@ def clean_fred_other_series(raw, trading_days):
     """
     out = pd.DataFrame(index=pd.DatetimeIndex(trading_days, name="date"))
     for code, name in YIELD_COLUMNS.items():
-        observed = raw[code].dropna()
-        out[name] = observed.diff().reindex(out.index)
-    out["vix"] = raw["VIXCLS"].dropna().reindex(out.index)
+        levels = raw[code].reindex(out.index).dropna()  # align first, then difference
+        out[name] = levels.diff().reindex(out.index)
+    out["vix"] = raw["VIXCLS"].reindex(out.index)
     return out.reset_index()
 
 

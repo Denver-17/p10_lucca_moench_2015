@@ -24,11 +24,20 @@ def test_yield_change_spans_bond_market_holiday():
             "2019-10-15": 1.50,
         }
     )
-    days = pd.DatetimeIndex(["2019-10-11", "2019-10-14", "2019-10-15"])
+    days = pd.DatetimeIndex(["2019-10-10", "2019-10-11", "2019-10-14", "2019-10-15"])
     out = cos.clean_fred_other_series(raw, days).set_index("date")
     assert np.isclose(out.loc["2019-10-11", "tsy_10y"], 0.10)
     assert np.isnan(out.loc["2019-10-14", "tsy_10y"])
     assert np.isclose(out.loc["2019-10-15", "tsy_10y"], 0.40)
+
+
+def test_yield_change_matches_stock_window_when_stocks_closed():
+    """Good Friday 2019: NYSE closed, bonds traded. Monday's change must span
+    Thursday to Monday, the same window as the stock close-to-close return."""
+    raw = _raw({"2019-04-18": 2.00, "2019-04-19": 2.10, "2019-04-22": 2.30})
+    days = pd.DatetimeIndex(["2019-04-18", "2019-04-22"])
+    out = cos.clean_fred_other_series(raw, days).set_index("date")
+    assert np.isclose(out.loc["2019-04-22", "tsy_10y"], 0.30)
 
 
 def test_vix_is_a_level_not_a_change():
