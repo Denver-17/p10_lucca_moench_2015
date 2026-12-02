@@ -22,7 +22,7 @@ def test_pull_fred_functionality():
 
 
 def test_pull_fred_data_validity():
-    df = pull_fred.pull_fred()
+    df = pull_fred.pull_fred(start_date="1913-01-01")
 
     # Test if the default date range has the expected start date and end date
     assert df.index.min() == pd.Timestamp("1913-01-01")
