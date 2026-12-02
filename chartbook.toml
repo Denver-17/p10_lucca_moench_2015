@@ -1,6 +1,6 @@
 [project]
 name = "p10_lucca_moench_2015"
-description = "Final Project for FINM 32800: Replication and Extension of Lucca, David O., and Emanuel Moench. "The Pre-FOMC Announcement Drift." The Journal of Finance 70, no. 1 (2015): 329-371."
+description = "Final Project for FINM 32800: Replication and Extension of Lucca, David O., and Emanuel Moench. \"The Pre-FOMC Announcement Drift.\" The Journal of Finance 70, no. 1 (2015): 329-371."
 maintainer = "C. Denver Shepherd"
 contributors = ["C. Denver Shepherd"]
 os_compatibility = ["Windows", "Linux", "macOS"]
@@ -27,6 +27,42 @@ path = "_output/02_example_with_dependencies.ipynb"
 
 
 [dataframes]
+[dataframes.other_series_fred]
+name = "FRED daily Treasury yields and VIX (raw)"
+description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent) and the VIX close, as downloaded from FRED. Holidays are NaN."
+sources = ["FRED (Federal Reserve Bank of St. Louis)"]
+providers = ["FRED"]
+provider_links = ["https://fred.stlouisfed.org"]
+pull_method = "pandas_datareader (public FRED endpoint), src/pull_other_series.py"
+tags = ["Treasury yields", "VIX", "Raw"]
+date_col = "date"
+path = "_data/other_series_fred.parquet"
+docs = "Raw daily FRED series, exactly as downloaded by src/pull_other_series.py. Columns: date, DGS3MO, DGS2, DGS5, DGS10 (yield levels, percent) and VIXCLS (VIX close). Holidays are NaN. Cleaned in src/clean_other_series.py."
+
+
+[dataframes.other_series_fred_monthly]
+name = "FRED monthly Treasury yields (validation only)"
+description = "FRED's published monthly Treasury yields, used only to validate the daily yields. Not an input to the analysis."
+sources = ["FRED (Federal Reserve Bank of St. Louis)"]
+providers = ["FRED"]
+provider_links = ["https://fred.stlouisfed.org"]
+pull_method = "pandas_datareader (public FRED endpoint), src/pull_other_series.py"
+tags = ["Treasury yields", "Validation"]
+date_col = "date"
+path = "_data/other_series_fred_monthly.parquet"
+docs = "FRED monthly yields GS3M, GS2, GS5 and GS10, pulled only to validate the daily yields (src/validate_other_series.py)."
+
+[dataframes.clean_other_series]
+name = "Other series, cleaned (Part 4)"
+description = "One row per NYSE trading day: daily changes in Treasury yields (percentage points) and the VIX closing level."
+sources = ["FRED (Federal Reserve Bank of St. Louis)"]
+providers = ["FRED"]
+provider_links = ["https://fred.stlouisfed.org"]
+pull_method = "src/pull_other_series.py, then src/clean_other_series.py"
+tags = ["Treasury yields", "VIX", "Cleaned"]
+date_col = "date"
+path = "_data/clean_other_series.parquet"
+docs_path = "./docs_src/dataframes/clean_other_series.md"
 
 
 [charts]
