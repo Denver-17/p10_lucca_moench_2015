@@ -99,6 +99,17 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "other_series_fred",
+        "doc": "Pull Treasury yields and VIX from FRED (Part 4)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_other_series.py",
+        ],
+        "targets": [DATA_DIR / "other_series_fred.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_other_series.py"],
+        "clean": [],
+    }
+    yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
         "actions": [
@@ -121,6 +132,19 @@ def task_pull():
         "clean": [],
     }
 
+def task_clean_other_series():
+    """Clean the Part 4 series to one row per trading day"""
+    return {
+        "actions": ["python ./src/clean_other_series.py"],
+        "targets": [DATA_DIR / "clean_other_series.parquet"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_other_series.py",
+            "./src/clean_other_series.py",
+            DATA_DIR / "other_series_fred.parquet",
+        ],
+        "clean": [],
+    }
 
 def task_summary_stats():
     """Generate summary statistics tables"""
