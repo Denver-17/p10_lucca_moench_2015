@@ -390,3 +390,20 @@ def task_run_pytest():
         "clean": True,
         "verbosity": 2,
     }
+
+
+def task_table_4_alternative_samples():
+    """Table 4: pre-FOMC dummy regressions in alternative samples"""
+    return {
+        "actions": ["python ./src/table_4_alternative_samples.py"],
+        "file_dep": [
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_4.tex", DATA_DIR / "table_4.parquet"],
+        "clean": True,
+    }
