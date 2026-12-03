@@ -407,3 +407,22 @@ def task_table_4_alternative_samples():
         "targets": [OUTPUT_DIR / "table_4.tex", DATA_DIR / "table_4.parquet"],
         "clean": True,
     }
+
+
+def task_figure_1_cumulative_returns():
+    """Figure 1: cumulative returns around FOMC announcements"""
+    return {
+        "actions": ["python ./src/figure_1_cumulative_returns.py"],
+        "file_dep": [
+            "./src/figure_1_cumulative_returns.py",
+            "./src/fomc_dates.py",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure_1.png",
+            OUTPUT_DIR / "figure_1.pdf",
+            DATA_DIR / "figure_1.parquet",
+        ],
+        "clean": True,
+    }
