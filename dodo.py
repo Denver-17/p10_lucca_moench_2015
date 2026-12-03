@@ -426,3 +426,21 @@ def task_figure_1_cumulative_returns():
         ],
         "clean": True,
     }
+
+
+def task_table_5_event_window():
+    """Table 5: returns before, at and after the FOMC news"""
+    return {
+        "actions": ["python ./src/table_5_event_window.py"],
+        "file_dep": [
+            "./src/table_5_event_window.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_5.tex", DATA_DIR / "table_5.parquet"],
+        "clean": True,
+    }
