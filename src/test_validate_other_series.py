@@ -11,6 +11,7 @@ import pandas as pd
 import pytest
 
 import clean_other_series as cos
+import paper_values as pv
 import pull_other_series as pos
 import validate_other_series as val
 from settings import config
@@ -48,6 +49,39 @@ def test_reconciliation_detects_a_wrong_month():
 def test_cumulated_changes_reproduce_levels():
     raw, _, clean = _synthetic()
     assert max(val.cumulated_change_error(clean, raw).values()) < 1e-9
+
+
+def test_paper_all_days_pools_pre_and_other():
+    """With equal means and sds the pooled values equal the common values."""
+    row = {
+        "pre": {"mean": 0.1, "sd": 1.0, "n": 100},
+        "other": {"mean": 0.1, "sd": 1.0, "n": 900},
+    }
+    mean, sd, n = val.paper_all_days(row)
+    assert abs(mean - 0.1) < 1e-12 and abs(sd - 1.0) < 1e-3 and n == 1000
+
+
+def test_paper_all_days_on_a_real_row_is_close_to_the_other_column():
+    mean, sd, n = val.paper_all_days(pv.TABLE_1_POST1994["DAX"])
+    assert n == 131 + 3965
+    assert abs(sd - 1.571) < 0.02  # 'other' sd is 1.571 for the DAX
+
+
+def test_index_vs_paper_returns_one_row_per_index():
+    days = cos.nyse_trading_days("1994-09-01", "2011-03-31")
+    rng = np.random.default_rng(1)
+    clean = pd.DataFrame({"date": days})
+    for column in cos.INDEX_COLUMNS:
+        clean[column] = rng.normal(0.0, 1.3, len(days))
+    table = val.index_vs_paper(clean)
+    assert list(table["Index"]) == list(val.INDEX_TO_PAPER.values())
+    assert (table["N (ours)"] == len(days)).all()
+
+
+def test_missing_limit_depends_on_column_type():
+    assert val.missing_limit("vix") == 3
+    assert val.missing_limit("dax") == 25
+    assert val.missing_limit("tsy_10y") == 5
 
 
 def test_coverage_counts_the_bond_holiday():
@@ -93,7 +127,7 @@ def test_missing_days_per_year_are_few(real):
     clean, _, _ = real
     coverage = val.coverage_by_year(clean)
     for col in coverage:
-        limit = val.MAX_MISSING_PER_YEAR["vix" if col == "vix" else "yield"]
+        limit = val.missing_limit(col)
         assert coverage[col].max() <= limit, (col, coverage[col].idxmax())
 
 
@@ -102,3 +136,23 @@ def test_vix_levels_are_in_plausible_range(real):
     clean, _, _ = real
     vix = clean["vix"].dropna()
     assert vix.between(*val.VIX_RANGE).all()
+
+
+@needs_data
+def test_index_statistics_match_the_paper(real):
+    """Over Sep 1994 to Mar 2011, our all-days mean, sd and count match Table 1."""
+    clean, _, _ = real
+    table = val.index_vs_paper(clean)
+    tol = pv.TOLERANCES
+    for _, row in table.iterrows():
+        assert abs(row["Mean (ours)"] - row["Mean (paper)"]) <= tol["table1_mean"], row["Index"]
+        assert abs(row["SD (ours)"] - row["SD (paper)"]) <= tol["table1_sd"], row["Index"]
+        relative = abs(row["N (ours)"] - row["N (paper)"]) / row["N (paper)"]
+        assert relative <= tol["table1_n_relative"], row["Index"]
+
+
+@needs_data
+def test_no_extreme_daily_index_returns(real):
+    clean, _, _ = real
+    returns = clean[cos.INDEX_COLUMNS].abs().max()
+    assert (returns <= val.MAX_ABS_INDEX_RETURN).all(), returns.to_dict()

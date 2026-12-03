@@ -105,8 +105,16 @@ def task_pull():
             "python ./src/settings.py",
             "python ./src/pull_other_series.py",
         ],
-        "targets": [DATA_DIR / "other_series_fred.parquet"],
+        "targets": [DATA_DIR / "other_series_fred.parquet", DATA_DIR / "other_series_fred_monthly.parquet",],
         "file_dep": ["./src/settings.py", "./src/pull_other_series.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "intl_indices",
+        "doc": "Pull international stock index levels from Yahoo Finance (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_intl_indices.py"],
+        "targets": [DATA_DIR / "other_series_indices.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_intl_indices.py"],
         "clean": [],
     }
     yield {
@@ -132,6 +140,7 @@ def task_pull():
         "clean": [],
     }
 
+
 def task_clean_other_series():
     """Clean the Part 4 series to one row per trading day"""
     return {
@@ -140,29 +149,36 @@ def task_clean_other_series():
         "file_dep": [
             "./src/settings.py",
             "./src/pull_other_series.py",
+            "./src/pull_intl_indices.py",
             "./src/clean_other_series.py",
             DATA_DIR / "other_series_fred.parquet",
+            DATA_DIR / "other_series_indices.parquet",
         ],
         "clean": [],
     }
+
 
 def task_validate_other_series():
     """Validate the Part 4 series and write the validation table and figure"""
     return {
         "actions": ["python ./src/validate_other_series.py"],
+
         "targets": [
             OUTPUT_DIR / "other_series_validation.tex",
+            OUTPUT_DIR / "other_series_index_check.tex",
             OUTPUT_DIR / "other_series_coverage.png",
         ],
         "file_dep": [
             "./src/validate_other_series.py",
             "./src/clean_other_series.py",
+            "./src/paper_values.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_fred_monthly.parquet",
             DATA_DIR / "clean_other_series.parquet",
         ],
         "clean": [],
     }
+
 
 def task_summary_stats():
     """Generate summary statistics tables"""
