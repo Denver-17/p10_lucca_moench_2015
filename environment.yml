@@ -56,3 +56,4 @@ dependencies:
 
       - wrds==3.*
 
+      - databento

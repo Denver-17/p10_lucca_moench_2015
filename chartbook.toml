@@ -67,3 +67,27 @@ docs_path = "./docs_src/dataframes/clean_other_series.md"
 
 [charts]
 
+
+[dataframes.clean_intraday_prices]
+name = "Intraday prices, cleaned (Part 3)"
+description = "One row per trading day and source: the open, 2pm and closing price and the day's volume, for the SPY ETF and for E-mini S&P 500 futures."
+sources = ["WRDS Daily TAQ (SPY)", "Databento GLBX.MDP3 (E-mini S&P 500 futures)"]
+providers = ["WRDS", "Databento"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com"]
+pull_method = "src/pull_taq_spy.py and src/pull_databento_es.py, then src/clean_intraday_prices.py"
+tags = ["SPY", "E-mini", "Intraday", "Cleaned"]
+date_col = "date"
+path = "_data/clean_intraday_prices.parquet"
+docs = "Built from one-minute bars. Columns: date, price_open, price_2pm (last trade before 14:00 New York time), price_close, volume, source (spy or es). SPY starts 2003-09-10, E-mini starts 2010-06-06."
+
+[dataframes.intraday_window_returns]
+name = "Intraday window returns (Part 3)"
+description = "One row per trading day and source: log returns in percent over the 2pm-to-2pm, 2pm-to-close, close-to-2pm and close-to-close windows, plus relative volume."
+sources = ["WRDS Daily TAQ (SPY)", "Databento GLBX.MDP3 (E-mini S&P 500 futures)"]
+providers = ["WRDS", "Databento"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com"]
+pull_method = "src/calc_intraday_window_returns.py, from clean_intraday_prices.parquet"
+tags = ["SPY", "E-mini", "Intraday", "Returns"]
+date_col = "date"
+path = "_data/intraday_window_returns.parquet"
+docs = "Columns: date, source, r_2pm2pm, r_2pm_close, r_close_2pm, r_close2_2pm, r_close_close (log returns, percent) and volume_rel (volume divided by its prior 21-day mean)."
