@@ -52,14 +52,26 @@ date_col = "date"
 path = "_data/other_series_fred_monthly.parquet"
 docs = "FRED monthly yields GS3M, GS2, GS5 and GS10, pulled only to validate the daily yields (src/validate_other_series.py)."
 
+[dataframes.other_series_indices]
+name = "International stock index levels (raw)"
+description = "Raw daily closing levels of DAX, FTSE 100, CAC 40, IBEX 35, SMI, TSX and Nikkei 225, as downloaded from Yahoo Finance."
+sources = ["Yahoo Finance"]
+providers = ["Yahoo Finance"]
+provider_links = ["https://finance.yahoo.com"]
+pull_method = "yfinance, src/pull_intl_indices.py"
+tags = ["Equity indices", "Raw"]
+date_col = "date"
+path = "_data/other_series_indices.parquet"
+docs = "Raw closing levels by local trading date, one column per index (dax, ftse, cac, ibex, smi, tsx, nikkei). Each market's holidays are gaps. Returns are computed in src/clean_other_series.py."
+
 [dataframes.clean_other_series]
 name = "Other series, cleaned (Part 4)"
-description = "One row per NYSE trading day: daily changes in Treasury yields (percentage points) and the VIX closing level."
-sources = ["FRED (Federal Reserve Bank of St. Louis)"]
-providers = ["FRED"]
-provider_links = ["https://fred.stlouisfed.org"]
-pull_method = "src/pull_other_series.py, then src/clean_other_series.py"
-tags = ["Treasury yields", "VIX", "Cleaned"]
+description = "One row per NYSE trading day: Treasury yield changes, VIX level and international index returns."
+sources = ["FRED (Federal Reserve Bank of St. Louis)", "Yahoo Finance"]
+providers = ["FRED", "Yahoo Finance"]
+provider_links = ["https://fred.stlouisfed.org", "https://finance.yahoo.com"]
+pull_method = "src/pull_other_series.py and src/pull_intl_indices.py, then src/clean_other_series.py"
+tags = ["Treasury yields", "VIX", "Equity indices", "Cleaned"]
 date_col = "date"
 path = "_data/clean_other_series.parquet"
 docs_path = "./docs_src/dataframes/clean_other_series.md"

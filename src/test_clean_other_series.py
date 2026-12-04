@@ -57,3 +57,48 @@ def test_nyse_calendar_has_about_252_days_per_year():
     for year in (2005, 2012, 2019):
         n = len(cos.nyse_trading_days(f"{year}-01-01", f"{year}-12-31"))
         assert 250 <= n <= 253, (year, n)
+
+
+def test_index_return_is_log_return_in_percent():
+    levels = pd.DataFrame(
+        {"dax": [100.0, 110.0]}, index=pd.DatetimeIndex(["2019-10-10", "2019-10-11"])
+    )
+    days = pd.DatetimeIndex(["2019-10-10", "2019-10-11"])
+    out = cos.clean_index_returns(levels, days).set_index("date")
+    assert np.isnan(out.loc["2019-10-10", "dax"])
+    assert np.isclose(out.loc["2019-10-11", "dax"], 100 * np.log(1.1))
+
+
+def test_index_return_spans_foreign_holiday_and_is_nan_on_it():
+    """Foreign market closed on NYSE day 10-14: NaN there, and the next local
+    return spans the closure (10-11 to 10-15)."""
+    levels = pd.DataFrame(
+        {"ftse": [100.0, 102.0, 105.0]},
+        index=pd.DatetimeIndex(["2019-10-10", "2019-10-11", "2019-10-15"]),
+    )
+    days = pd.DatetimeIndex(["2019-10-11", "2019-10-14", "2019-10-15"])
+    out = cos.clean_index_returns(levels, days).set_index("date")
+    assert np.isnan(out.loc["2019-10-14", "ftse"])
+    assert np.isclose(out.loc["2019-10-15", "ftse"], 100 * np.log(105 / 102))
+
+
+def test_index_return_dropped_on_days_nyse_is_closed():
+    """A local trading day that is not an NYSE day produces no row."""
+    levels = pd.DataFrame(
+        {"smi": [100.0, 101.0, 103.0]},
+        index=pd.DatetimeIndex(["2019-11-27", "2019-11-28", "2019-11-29"]),
+    )
+    days = pd.DatetimeIndex(["2019-11-27", "2019-11-29"])  # NYSE closed 11-28
+    out = cos.clean_index_returns(levels, days).set_index("date")
+    assert list(out.index) == list(days)
+    assert np.isclose(out.loc["2019-11-29", "smi"], 100 * np.log(103 / 101))
+
+
+def test_index_levels_that_are_not_positive_are_ignored():
+    levels = pd.DataFrame(
+        {"cac": [100.0, 0.0, 101.0]},
+        index=pd.DatetimeIndex(["2019-10-09", "2019-10-10", "2019-10-11"]),
+    )
+    days = pd.DatetimeIndex(["2019-10-10", "2019-10-11"])
+    out = cos.clean_index_returns(levels, days).set_index("date")
+    assert np.isclose(out.loc["2019-10-11", "cac"], 100 * np.log(1.01))
