@@ -147,9 +147,17 @@ if "STATA_EXE" in cli_vars:
 else:
     defaults["STATA_EXE"] = get_stata_exe()
 
-## Dates
-defaults["START_DATE"] = datetime.strptime("1913-01-01", "%Y-%m-%d")
-defaults["END_DATE"] = datetime.strptime("2024-12-31", "%Y-%m-%d")
+# Dates: These are committed to the repository and are NEVER read
+# from the command line or from .env: two people with different .env files who
+# build the same commit must get the same bytes. To change them, edit this file
+# and open a pull request.
+FIXED_CONSTANTS = {
+    "START_DATE": datetime.strptime("1960-01-01", "%Y-%m-%d"),
+    # Update sample. Fixed (not "today") so reruns of the same commit match.
+    "END_DATE": datetime.strptime("2026-11-30", "%Y-%m-%d"),
+    # Last date of the paper's sample (Lucca and Moench 2015, through Mar 2011).
+    "REPLICATION_END_DATE": datetime.strptime("2011-03-31", "%Y-%m-%d"),
+}
 
 
 ## File paths
@@ -192,14 +200,19 @@ def config(
     convert_dir_vars_to_abs_path=True,
 ):
     """Config defines a variable that can be used in the project. The definition of variables follows
-    an order of precedence:
+    an order of precedence (except names in FIXED_CONSTANTS, such as START_DATE and END_DATE, 
+    which are always the committed values):
     1. Command line arguments
     2. Environment variables
     3. Settings.py file
     4. Defaults defined in-line in the local file
     5. Error
     """
-
+    # 0. Committed analysis constants: never overridden by CLI or .env
+    if var_name in FIXED_CONSTANTS:
+        value = FIXED_CONSTANTS[var_name]
+        return cast(value) if cast is not None else value
+      
     # 1. Command line arguments (highest priority)
     if var_name in cli_vars and cli_vars[var_name] is not None:
         value = cli_vars[var_name]
