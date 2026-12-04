@@ -1,0 +1,73 @@
+"""
+Clean the Part 4 "other series" into one row per NYSE trading day.
+
+Input:  raw FRED pull from pull_other_series.py (other_series_fred.parquet).
+Output: clean_other_series.parquet with columns
+    date, tsy_3m, tsy_2y, tsy_5y, tsy_10y, vix
+More columns (international indices, fed funds futures, ED4/SOFR futures) will
+be added here as those pulls are written.
+
+Conventions:
+  - Treasury yields: daily CHANGE in the yield, in percentage points. Levels are
+    first aligned to NYSE trading days, then differenced, so each change spans
+    the same window as a stock close-to-close return (e.g. the Monday after Good
+    Friday is measured from Thursday). On days when stocks trade but the bond
+    market is closed (e.g. Columbus Day), the change is NaN, and the next day's
+    change spans both days.
+  - VIX: the closing LEVEL (not a return). The paper uses the previous day's
+    VIX at 2pm, which needs intraday data. We use the close instead; any lag is
+    applied later when the regression is built.
+This file only tidies data. Analysis lives in separate files.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import pandas_market_calendars as mcal
+
+import pull_other_series
+from settings import config
+
+DATA_DIR = Path(config("DATA_DIR"))
+START_DATE = config("START_DATE")
+END_DATE = config("END_DATE")
+
+YIELD_COLUMNS = {
+    "DGS3MO": "tsy_3m",
+    "DGS2": "tsy_2y",
+    "DGS5": "tsy_5y",
+    "DGS10": "tsy_10y",
+}
+
+
+def nyse_trading_days(start_date, end_date):
+    """Return the NYSE trading days between two dates as a tz-naive DatetimeIndex."""
+    days = mcal.get_calendar("NYSE").valid_days(start_date, end_date)
+    return pd.DatetimeIndex(days).tz_localize(None).normalize()
+
+
+def clean_fred_other_series(raw, trading_days):
+    """Turn raw FRED yields and VIX into one row per trading day.
+
+    raw: DataFrame indexed by date with FRED codes as columns.
+    trading_days: DatetimeIndex of the days to keep.
+    """
+    out = pd.DataFrame(index=pd.DatetimeIndex(trading_days, name="date"))
+    for code, name in YIELD_COLUMNS.items():
+        levels = raw[code].reindex(out.index).dropna()  # align first, then difference
+        out[name] = levels.diff().reindex(out.index)
+    out["vix"] = raw["VIXCLS"].reindex(out.index)
+    return out.reset_index()
+
+
+def build_clean_other_series(start_date=START_DATE, end_date=END_DATE):
+    """Load the raw pull and return the cleaned daily table."""
+    raw = pull_other_series.load_fred_other_series()
+    return clean_fred_other_series(raw, nyse_trading_days(start_date, end_date))
+
+
+if __name__ == "__main__":
+    df = build_clean_other_series()
+    path = DATA_DIR / "clean_other_series.parquet"
+    df.to_parquet(path)
+    print(f"Saved {len(df):,} rows to {path}")
