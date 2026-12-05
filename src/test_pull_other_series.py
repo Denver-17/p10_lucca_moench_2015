@@ -18,6 +18,6 @@ def test_pull_requests_expected_codes_and_names_index(monkeypatch):
     df = pull_other_series.pull_fred_other_series("2020-01-01", "2020-01-03")
 
     assert requested["source"] == "fred"
-    assert requested["codes"] == ["DGS3MO", "DGS2", "DGS5", "DGS10", "VIXCLS"]
+    assert requested["codes"] == ["DGS3MO", "DGS2", "DGS5", "DGS10", "VIXCLS", "DTB3"]
     assert df.index.name == "date"
     assert list(df.columns) == requested["codes"]
