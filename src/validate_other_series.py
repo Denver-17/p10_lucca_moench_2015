@@ -11,8 +11,14 @@ Checks (tolerances are fixed here, before looking at results):
   5. International indices: over the paper's sample, our all-days mean, standard
      deviation and observation count must match the paper's Table 1 (combined
      from its pre-FOMC and other columns), and no daily return may be extreme.
-Running this file as a script also writes one table and one figure that show
-what the checks found.
+  6. ED4 (futures): over the paper's sample its mean and standard deviation must
+     match Table 1 (the observation count is shown but not tested, because the paper
+     counts every weekday and we count NYSE days); its daily changes must move with
+     the 2-year Treasury yield, a second source that does not use the futures data
+     (this catches a shifted date or a flipped sign); and it must not jump on the
+     day after a contract expires (this catches a mishandled roll).
+Running this file as a script also writes tables and figures that show what the
+checks found.
 """
 
 from pathlib import Path
@@ -26,6 +32,7 @@ import pandas as pd
 
 import clean_other_series as cos
 import paper_values as pv
+import pull_futures as pf
 import pull_other_series as pos
 from settings import config
 
@@ -40,6 +47,9 @@ MAX_MISSING_PER_YEAR = {"yield": 5, "vix": 3, "index": 25}
 VIX_RANGE = (8.0, 90.0)
 MAX_ABS_INDEX_RETURN = 20.0  # percent; the paper's largest daily move is about 13.5
 PAPER_SAMPLE = ("1994-09-01", "2011-03-31")  # Table 1, top panel
+# ED4 checks. Chosen on what each check is meant to catch, before looking at ED4 results.
+ED4_MIN_CORR_WITH_2Y = 0.5  # a one-day shift or a sign flip would push this to about 0 or below
+ED4_MAX_ROLL_RATIO = 1.5  # mean |change| on roll days / other days; a roll jump would give 2 or more
 INDEX_TO_PAPER = {
     "dax": "DAX", "ftse": "FTSE100", "cac": "CAC40", "ibex": "IBEX",
     "smi": "SMI", "tsx": "TSX", "nikkei": "NKY",
@@ -133,6 +143,91 @@ def index_vs_paper(clean):
     return pd.DataFrame(rows)
 
 
+def ed4_vs_paper(clean):
+    """Our ED4 statistics over the paper's sample next to the paper's (Table 1, all days)."""
+    sample = clean.set_index("date").loc[PAPER_SAMPLE[0] : PAPER_SAMPLE[1], "ed4"].dropna()
+    row = pv.TABLE_1_POST1994["ED4"]
+    mean, sd, n = paper_all_days(row)
+    return {
+        "mean": (float(sample.mean()), mean),
+        "sd": (float(sample.std()), sd),
+        "n": (len(sample), n),
+        "max": (float(sample.max()), max(row["pre"]["max"], row["other"]["max"])),
+        "min": (float(sample.min()), min(row["pre"]["min"], row["other"]["min"])),
+    }
+
+
+def ed4_correlation_with_2y(clean, sample=PAPER_SAMPLE):
+    """Correlation of daily ED4 and 2-year yield changes, and the number of days used."""
+    both = clean.set_index("date").loc[sample[0] : sample[1], ["ed4", "tsy_2y"]].dropna()
+    return float(both["ed4"].corr(both["tsy_2y"])), len(both)
+
+
+def ed4_roll_days(ed_settles, trading_days):
+    """First trading day after each quarterly contract's last trading day."""
+    trading_days = pd.DatetimeIndex(trading_days)
+    expiries = pd.DatetimeIndex(pd.to_datetime(ed_settles["expiry"]).drop_duplicates())
+    expiries = expiries[expiries.month.isin([3, 6, 9, 12])]
+    expiries = expiries[(expiries >= trading_days[0]) & (expiries < trading_days[-1])]
+    return trading_days[trading_days.searchsorted(expiries, side="right")].unique()
+
+
+def ed4_roll_day_ratio(clean, ed_settles, sample=PAPER_SAMPLE):
+    """Mean |ED4 change| on roll days divided by the mean on all other days.
+
+    About 1 if rolls are handled correctly. A series that differences two different
+    contracts on the roll day would have a clearly larger ratio.
+    """
+    changes = clean.set_index("date").loc[sample[0] : sample[1], "ed4"].dropna().abs()
+    roll = changes.index.intersection(ed4_roll_days(ed_settles, changes.index))
+    return float(changes[roll].mean() / changes.drop(roll).mean()), len(roll)
+
+
+def ed4_check_table(clean, ed_settles):
+    """One row per ED4 check: ours, the benchmark, the tolerance and the verdict."""
+    paper = ed4_vs_paper(clean)
+    tol = pv.TOLERANCES
+    corr, n_corr = ed4_correlation_with_2y(clean)
+    ratio, n_roll = ed4_roll_day_ratio(clean, ed_settles)
+
+    def verdict(ok):
+        return "pass" if ok else "FAIL"
+
+    rows = [
+        ["Mean, percentage points (paper Table 1)", paper["mean"][0], paper["mean"][1], tol["table1_mean"],
+         verdict(abs(paper["mean"][0] - paper["mean"][1]) <= tol["table1_mean"])],
+        ["SD, percentage points (paper Table 1)", paper["sd"][0], paper["sd"][1], tol["table1_sd"],
+         verdict(abs(paper["sd"][0] - paper["sd"][1]) <= tol["table1_sd"])],
+        [f"Correlation with 2-year yield changes (N={n_corr})", corr, "at least", ED4_MIN_CORR_WITH_2Y,
+         verdict(corr >= ED4_MIN_CORR_WITH_2Y)],
+        [f"Mean absolute change, roll days / other days ({n_roll} roll days)", ratio, "at most", ED4_MAX_ROLL_RATIO,
+         verdict(ratio <= ED4_MAX_ROLL_RATIO)],
+        ["N (paper counts every weekday; ours NYSE days)", paper["n"][0], paper["n"][1], "--", "shown only"],
+        ["Maximum change", paper["max"][0], paper["max"][1], "--", "shown only"],
+        ["Minimum change", paper["min"][0], paper["min"][1], "--", "shown only"],
+    ]
+    table = pd.DataFrame(rows, columns=["Check", "Ours", "Benchmark", "Tolerance", "Result"])
+    table["Ours"] = table["Ours"].map(lambda v: round(float(v), 4))
+    return table
+
+
+def plot_ed4_scatter(clean, path):
+    """Scatter of daily ED4 changes against 2-year yield changes, the second source."""
+    both = clean.set_index("date").loc[PAPER_SAMPLE[0] : PAPER_SAMPLE[1], ["ed4", "tsy_2y"]].dropna()
+    corr, n = ed4_correlation_with_2y(clean)
+    slope, intercept = np.polyfit(both["tsy_2y"], both["ed4"], 1)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    ax.scatter(both["tsy_2y"], both["ed4"], s=4, alpha=0.4)
+    grid = np.linspace(both["tsy_2y"].min(), both["tsy_2y"].max(), 50)
+    ax.plot(grid, intercept + slope * grid, color="black", lw=1)
+    ax.set_xlabel("2-year Treasury yield change (percentage points)")
+    ax.set_ylabel("ED4 rate change (percentage points)")
+    ax.set_title(f"ED4 vs 2-year yield, daily, {n:,} days: correlation {corr:.2f}")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def validation_table(clean, raw_daily, monthly):
     """One row per series summarizing what the checks found."""
     gaps = monthly_reconciliation(raw_daily, monthly)
@@ -185,5 +280,12 @@ if __name__ == "__main__":
     (OUTPUT_DIR / "other_series_index_check.tex").write_text(
         index_table.to_latex(index=False, float_format="%.3f")
     )
+    ed_settles = pf.load_settlements("ed")
+    ed4_table = ed4_check_table(clean, ed_settles)
+    (OUTPUT_DIR / "other_series_ed4_check.tex").write_text(
+        ed4_table.to_latex(index=False, na_rep="--")
+    )
+    plot_ed4_scatter(clean, OUTPUT_DIR / "other_series_ed4_scatter.png")
     print(table.to_string(index=False))
     print(index_table.to_string(index=False))
+    print(ed4_table.to_string(index=False))
