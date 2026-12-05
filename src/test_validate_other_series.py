@@ -90,10 +90,75 @@ def test_coverage_counts_the_bond_holiday():
     assert coverage.loc[2019, "tsy_10y"] == 1 and coverage.loc[2019, "vix"] == 1
 
 
+def _ed4_frame(seed=0, noise=0.02):
+    """Synthetic daily table over the paper's sample: a 2-year yield change and an ED4
+    change that tracks it, so the checks have something real to detect."""
+    days = cos.nyse_trading_days("1994-09-01", "2011-03-31")
+    rng = np.random.default_rng(seed)
+    two_year = rng.normal(0, 0.06, len(days))
+    ed4 = 1.2 * two_year + rng.normal(0, noise, len(days))
+    return pd.DataFrame({"date": days, "tsy_2y": two_year, "ed4": ed4})
+
+
+def _ed_settles():
+    """One quarterly contract per March/June/September/December, 1994 to 2011."""
+    expiries = [
+        pd.Timestamp(year=y, month=m, day=15) for y in range(1994, 2012) for m in (3, 6, 9, 12)
+    ] + [pd.Timestamp("1995-02-15")]  # a serial month, which must be ignored
+    return pd.DataFrame({"expiry": expiries, "date": expiries, "settle": 95.0})
+
+
+def test_ed4_correlation_is_high_when_dates_line_up_and_collapses_when_shifted():
+    clean = _ed4_frame()
+    corr, n = val.ed4_correlation_with_2y(clean)
+    assert corr > 0.9 and n > 4000
+    shifted = clean.assign(ed4=clean["ed4"].shift(1))
+    assert abs(val.ed4_correlation_with_2y(shifted)[0]) < 0.2  # a one-day date shift
+    flipped = clean.assign(ed4=-clean["ed4"])
+    assert val.ed4_correlation_with_2y(flipped)[0] < -0.9  # a sign error
+    assert val.ED4_MIN_CORR_WITH_2Y > abs(val.ed4_correlation_with_2y(shifted)[0])
+
+
+def test_roll_days_are_the_first_trading_days_after_quarterly_expiries_only():
+    days = cos.nyse_trading_days("1994-09-01", "2011-03-31")
+    roll = val.ed4_roll_days(_ed_settles(), days)
+    assert pd.Timestamp("1994-09-16") in roll  # 15 Sep 1994 is a Thursday, next day is the 16th
+    assert pd.Timestamp("1995-02-16") not in roll  # serial month ignored
+    assert (roll > pd.Timestamp("1994-09-15")).all() and roll.is_monotonic_increasing
+
+
+def test_roll_day_ratio_is_near_one_for_clean_data_and_large_when_rolls_jump():
+    clean, settles = _ed4_frame(), _ed_settles()
+    clean_ratio, n_roll = val.ed4_roll_day_ratio(clean, settles)
+    assert n_roll > 60 and clean_ratio < val.ED4_MAX_ROLL_RATIO
+    roll = val.ed4_roll_days(settles, clean["date"])
+    jumpy = clean.copy()
+    jumpy.loc[jumpy["date"].isin(roll), "ed4"] += 0.3  # a fake jump on every roll day
+    assert val.ed4_roll_day_ratio(jumpy, settles)[0] > val.ED4_MAX_ROLL_RATIO
+
+
+def test_ed4_check_table_lists_each_check_and_marks_untested_rows():
+    table = val.ed4_check_table(_ed4_frame(), _ed_settles())
+    assert table["Result"].tolist()[:4] == ["pass", "pass", "pass", "pass"]
+    assert table["Result"].tolist()[4:] == ["shown only"] * 3
+    assert len(table) == 7
+
+
+def test_ed4_check_table_flags_a_failure():
+    broken = _ed4_frame()
+    broken["ed4"] = broken["ed4"].shift(1)  # misaligned by a day
+    table = val.ed4_check_table(broken, _ed_settles())
+    assert "FAIL" in table["Result"].tolist()
+
+
 # ---------- Real-data checks (skip if data has not been pulled) ----------
 
 DATA_DIR = Path(config("DATA_DIR"))
 _FILES = ["clean_other_series", "other_series_fred", "other_series_fred_monthly"]
+needs_futures = pytest.mark.skipif(
+    not (DATA_DIR / "other_series_futures_ed.parquet").exists(),
+    reason="needs pulled futures data: run `doit pull:futures` first",
+)
 needs_data = pytest.mark.skipif(
     not all((DATA_DIR / f"{f}.parquet").exists() for f in _FILES),
     reason="needs pulled data: run `doit clean_other_series` first",
@@ -156,3 +221,29 @@ def test_no_extreme_daily_index_returns(real):
     clean, _, _ = real
     returns = clean[cos.INDEX_COLUMNS].abs().max()
     assert (returns <= val.MAX_ABS_INDEX_RETURN).all(), returns.to_dict()
+
+
+@needs_data
+def test_ed4_mean_and_sd_match_the_paper(real):
+    """Over Sep 1994 to Mar 2011, our ED4 mean and sd match Table 1 within the proposed tolerances."""
+    clean, _, _ = real
+    stats = val.ed4_vs_paper(clean)
+    assert abs(stats["mean"][0] - stats["mean"][1]) <= pv.TOLERANCES["table1_mean"], stats["mean"]
+    assert abs(stats["sd"][0] - stats["sd"][1]) <= pv.TOLERANCES["table1_sd"], stats["sd"]
+
+
+@needs_data
+def test_ed4_moves_with_the_two_year_yield(real):
+    clean, _, _ = real
+    corr, _ = val.ed4_correlation_with_2y(clean)
+    assert corr >= val.ED4_MIN_CORR_WITH_2Y, corr
+
+
+@needs_data
+@needs_futures
+def test_ed4_does_not_jump_on_roll_days(real):
+    import pull_futures as pf
+
+    clean, _, _ = real
+    ratio, _ = val.ed4_roll_day_ratio(clean, pf.load_settlements("ed"))
+    assert ratio <= val.ED4_MAX_ROLL_RATIO, ratio
