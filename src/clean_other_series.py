@@ -14,8 +14,8 @@ Conventions:
     Friday is measured from Thursday). On days when stocks trade but the bond
     market is closed (e.g. Columbus Day), the change is NaN, and the next day's
     change spans both days.
-  - International indices: close-to-close LOG returns in percent, ex-dividend and
-    in local currency, as in the paper. Each return is measured between the
+  - International indices: close-to-close LOG returns in percent, in
+    local currency, as in the paper (Datastream levels; the DAX is the performance index). Each return is measured between the
     index's own consecutive trading days and dated on the later one, then kept
     only on NYSE trading days. So on a day when NYSE is open but the foreign
     market is closed the return is NaN, and the next local day's return spans
@@ -48,7 +48,7 @@ YIELD_COLUMNS = {
 }
 
 
-INDEX_COLUMNS = list(pull_intl_indices.INDEX_TICKERS.values())
+INDEX_COLUMNS = pull_intl_indices.INDEX_COLUMNS
 
 
 def nyse_trading_days(start_date, end_date):

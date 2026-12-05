@@ -6,7 +6,7 @@ Yield changes are measured between NYSE trading days, so each one spans the same
 
 The VIX is the closing level. The paper uses the previous day's VIX at 2pm, which needs intraday data we do not have.
 
-Index returns are close-to-close log returns in percent, in local currency and ex-dividend (price indices), as in the paper. Each return is measured between the index's own consecutive trading days and kept on NYSE trading days, so it is NaN on a day when NYSE is open and the foreign market is closed, and the next local day's return spans the closure. The paper used Bloomberg; we use Yahoo Finance, whose history starts later than the paper's for DAX, CAC, IBEX and SMI.
+Index returns are close-to-close log returns in percent, in local currency, as in the paper. Each return is measured between the index's own consecutive trading days and kept on NYSE trading days, so it is NaN on a day when NYSE is open and the foreign market is closed, and the next local day's return spans the closure. The paper used Bloomberg; we use Refinitiv Datastream through WRDS (`pi_` in `tr_ds_equities.ds2indexdata`), which starts early enough for the paper's post-1980 panel for all seven indices. The DAX is Datastream's performance DAX (dividends reinvested), not its price ('Kurs') version: the paper's text says ex-dividend, but its DAX mean (0.028) matches the performance index (about 0.027) and not the price index (about 0.015). DAX returns before 2001 also differ from Yahoo's, and neither source reproduces the paper's minimum DAX return (-9.79); the other six indices match the paper's maxima and minima.
 
 ## Data Dictionary
 
@@ -16,10 +16,10 @@ Index returns are close-to-close log returns in percent, in local currency and e
 - **tsy_5y**: `float64` Daily change in the 5-year yield, percentage points (FRED DGS5)
 - **tsy_10y**: `float64` Daily change in the 10-year yield, percentage points (FRED DGS10)
 - **vix**: `float64` CBOE VIX closing level (FRED VIXCLS)
-- **dax**: `float64` DAX daily log return, percent (Yahoo ^GDAXI)
-- **ftse**: `float64` FTSE 100 daily log return, percent (Yahoo ^FTSE)
-- **cac**: `float64` CAC 40 daily log return, percent (Yahoo ^FCHI)
-- **ibex**: `float64` IBEX 35 daily log return, percent (Yahoo ^IBEX)
-- **smi**: `float64` SMI daily log return, percent (Yahoo ^SSMI)
-- **tsx**: `float64` S&P/TSX Composite daily log return, percent (Yahoo ^GSPTSE)
-- **nikkei**: `float64` Nikkei 225 daily log return, percent (Yahoo ^N225)
+- **dax**: `float64` DAX daily log return, percent (Datastream 13095, performance index)
+- **ftse**: `float64` FTSE 100 daily log return, percent (Datastream 36888)
+- **cac**: `float64` CAC 40 daily log return, percent (Datastream 35252)
+- **ibex**: `float64` IBEX 35 daily log return, percent (Datastream 37778)
+- **smi**: `float64` SMI daily log return, percent (Datastream 47832)
+- **tsx**: `float64` S&P/TSX Composite daily log return, percent (Datastream 48552)
+- **nikkei**: `float64` Nikkei 225 daily log return, percent (Datastream 38502)

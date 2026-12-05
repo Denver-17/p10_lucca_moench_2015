@@ -111,7 +111,7 @@ def task_pull():
     }
     yield {
         "name": "intl_indices",
-        "doc": "Pull international stock index levels from Yahoo Finance (Part 4)",
+        "doc": "Pull international stock index levels from WRDS Datastream (Part 4)",
         "actions": ["python ./src/settings.py", "python ./src/pull_intl_indices.py"],
         "targets": [DATA_DIR / "other_series_indices.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_intl_indices.py"],
