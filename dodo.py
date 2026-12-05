@@ -99,6 +99,36 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "other_series_fred",
+        "doc": "Pull Treasury yields and VIX from FRED (Part 4)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_other_series.py",
+        ],
+        "targets": [DATA_DIR / "other_series_fred.parquet", DATA_DIR / "other_series_fred_monthly.parquet",],
+        "file_dep": ["./src/settings.py", "./src/pull_other_series.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "intl_indices",
+        "doc": "Pull international stock index levels from WRDS Datastream (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_intl_indices.py"],
+        "targets": [DATA_DIR / "other_series_indices.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_intl_indices.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "futures",
+        "doc": "Pull Eurodollar and SOFR futures settlements from WRDS Datastream (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_futures.py"],
+        "targets": [
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_futures.py", "./src/pull_databento_sofr.py"],
+        "clean": [],
+    }
+    yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
         "actions": [
@@ -206,6 +236,53 @@ def task_calc_intraday_window_returns():
             DATA_DIR / "clean_spy_daily.parquet",
         ],
         "targets": [DATA_DIR / "intraday_window_returns.parquet"],
+        "clean": [],
+    }
+
+
+def task_clean_other_series():
+    """Clean the Part 4 series to one row per trading day"""
+    return {
+        "actions": ["python ./src/clean_other_series.py"],
+        "targets": [DATA_DIR / "clean_other_series.parquet"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_other_series.py",
+            "./src/pull_intl_indices.py",
+            "./src/pull_futures.py",
+            "./src/clean_futures.py",
+            "./src/clean_other_series.py",
+            DATA_DIR / "other_series_fred.parquet",
+            DATA_DIR / "other_series_indices.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
+        ],
+        "clean": [],
+    }
+
+
+def task_validate_other_series():
+    """Validate the Part 4 series and write the validation table and figure"""
+    return {
+        "actions": ["python ./src/validate_other_series.py"],
+
+        "targets": [
+            OUTPUT_DIR / "other_series_validation.tex",
+            OUTPUT_DIR / "other_series_index_check.tex",
+            OUTPUT_DIR / "other_series_coverage.png",
+            OUTPUT_DIR / "other_series_ed4_check.tex",
+            OUTPUT_DIR / "other_series_ed4_scatter.png",
+        ],
+        "file_dep": [
+            "./src/validate_other_series.py",
+            "./src/pull_futures.py",
+            "./src/clean_other_series.py",
+            "./src/paper_values.py",
+            DATA_DIR / "other_series_fred.parquet",
+            DATA_DIR / "other_series_fred_monthly.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+        ],
         "clean": [],
     }
 
@@ -356,7 +433,7 @@ def task_build_chartbook_site():
 
     return {
         "actions": [
-            "chartbook build -f",
+            "chartbook docs build -f",
         ],  # Use docs as build destination
         "targets": sphinx_targets,
         "file_dep": file_dep,
