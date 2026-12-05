@@ -129,6 +129,14 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "macro_release_dates",
+        "doc": "Pull release dates of macroeconomic data from FRED/ALFRED (Table 7)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_macro_release_dates.py"],
+        "targets": [DATA_DIR / "macro_release_dates_fred.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_macro_release_dates.py"],
+        "clean": [],
+    }
+    yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
         "actions": [
@@ -240,6 +248,21 @@ def task_validate_other_series():
             DATA_DIR / "other_series_futures_ed.parquet",
             DATA_DIR / "clean_other_series.parquet",
         ],
+        "clean": [],
+    }
+
+
+def task_clean_macro_release_dates():
+    """Clean the macro release dates to one row per release"""
+    return {
+        "actions": ["python ./src/clean_macro_release_dates.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_macro_release_dates.py",
+            "./src/clean_macro_release_dates.py",
+            DATA_DIR / "macro_release_dates_fred.parquet",
+        ],
+        "targets": [DATA_DIR / "macro_release_dates.parquet"],
         "clean": [],
     }
 
