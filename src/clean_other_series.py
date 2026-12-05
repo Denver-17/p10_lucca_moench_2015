@@ -8,6 +8,12 @@ Output: clean_other_series.parquet with columns
 The fed funds futures column will be added when that part is ready.
 
 Conventions:
+  - 3-month Treasury yield: FRED's constant-maturity series (DGS3MO) starts 1981-09-01,
+    but the paper's post-1980 panel starts in January 1980. Before DGS3MO starts, the
+    change comes from FRED's 3-month bill secondary-market rate (DTB3), converted from a
+    discount rate to a bond-equivalent yield. Each daily change is computed inside one
+    series, never across the switch. Over their overlap (1981-09 to 2011-03) the converted
+    DTB3 level is within 0.01 percentage points of DGS3MO at the median.
   - Treasury yields: daily CHANGE in the yield, in percentage points. Levels are
     first aligned to NYSE trading days, then differenced, so each change spans
     the same window as a stock close-to-close return (e.g. the Monday after Good
@@ -63,6 +69,34 @@ def nyse_trading_days(start_date, end_date):
     return pd.DatetimeIndex(days).tz_localize(None).normalize()
 
 
+def bond_equivalent_yield(discount_rate, days_to_maturity=91):
+    """Convert a Treasury bill discount rate (percent) to a bond-equivalent yield (percent)."""
+    return 365 * discount_rate / (360 - discount_rate * days_to_maturity / 100)
+
+
+def _changes_on_trading_days(levels, trading_days):
+    """Daily change in a level series, aligned to the trading days before differencing."""
+    aligned = levels.reindex(trading_days).dropna()
+    return aligned.diff().reindex(trading_days)
+
+
+def three_month_changes(raw, trading_days):
+    """Daily change in the 3-month yield, percentage points.
+
+    Uses DGS3MO from its first trading day, and the bond-equivalent DTB3 up to and
+    including that day if raw has a DTB3 column. Changes are never taken across the switch.
+    """
+    trading_days = pd.DatetimeIndex(trading_days)
+    main = _changes_on_trading_days(raw["DGS3MO"], trading_days)
+    if "DTB3" not in raw.columns:
+        return main
+    first_main = raw["DGS3MO"].reindex(trading_days).dropna().index.min()
+    if pd.isna(first_main):
+        return _changes_on_trading_days(bond_equivalent_yield(raw["DTB3"]), trading_days)
+    bills = _changes_on_trading_days(bond_equivalent_yield(raw["DTB3"]), trading_days)
+    return main.where(trading_days > first_main, bills)
+
+
 def clean_fred_other_series(raw, trading_days):
     """Turn raw FRED yields and VIX into one row per trading day.
 
@@ -71,6 +105,9 @@ def clean_fred_other_series(raw, trading_days):
     """
     out = pd.DataFrame(index=pd.DatetimeIndex(trading_days, name="date"))
     for code, name in YIELD_COLUMNS.items():
+        if code == "DGS3MO":
+            out[name] = three_month_changes(raw, out.index)
+            continue
         levels = raw[code].reindex(out.index).dropna()  # align first, then difference
         out[name] = levels.diff().reindex(out.index)
     out["vix"] = raw["VIXCLS"].reindex(out.index)

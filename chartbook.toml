@@ -29,7 +29,7 @@ path = "_output/02_example_with_dependencies.ipynb"
 [dataframes]
 [dataframes.other_series_fred]
 name = "FRED daily Treasury yields and VIX (raw)"
-description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent) and the VIX close, as downloaded from FRED. Holidays are NaN."
+description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent), the 3-month bill discount rate (DTB3) and the VIX close, as downloaded from FRED. Holidays are NaN."
 sources = ["FRED (Federal Reserve Bank of St. Louis)"]
 providers = ["FRED"]
 provider_links = ["https://fred.stlouisfed.org"]
@@ -37,7 +37,7 @@ pull_method = "pandas_datareader (public FRED endpoint), src/pull_other_series.p
 tags = ["Treasury yields", "VIX", "Raw"]
 date_col = "date"
 path = "_data/other_series_fred.parquet"
-docs = "Raw daily FRED series, exactly as downloaded by src/pull_other_series.py. Columns: date, DGS3MO, DGS2, DGS5, DGS10 (yield levels, percent) and VIXCLS (VIX close). Holidays are NaN. Cleaned in src/clean_other_series.py."
+docs = "Raw daily FRED series, exactly as downloaded by src/pull_other_series.py. Columns: date, DGS3MO, DGS2, DGS5, DGS10 (yield levels, percent), VIXCLS (VIX close) and DTB3 (3-month bill secondary-market rate on a discount basis, used only to extend the 3-month yield before DGS3MO starts). Holidays are NaN. Cleaned in src/clean_other_series.py."
 
 
 [dataframes.other_series_fred_monthly]

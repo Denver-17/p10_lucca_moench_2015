@@ -2,6 +2,8 @@
 
 Daily Treasury yield changes, the VIX level, and international stock index returns, one row per NYSE trading day.
 
+The 3-month yield change comes from FRED's constant-maturity series (DGS3MO), which starts in September 1981; the paper's post-1980 panel starts in January 1980, so earlier days use the 3-month bill rate (DTB3) converted to a bond-equivalent yield. Changes are never taken across the switch.
+
 Yield changes are measured between NYSE trading days, so each one spans the same window as a stock close-to-close return (the Monday after Good Friday is measured from Thursday). On days when stocks trade but the bond market is closed, the yield change is NaN and the next day's change spans both days.
 
 The VIX is the closing level. The paper uses the previous day's VIX at 2pm, which needs intraday data we do not have.
@@ -13,7 +15,7 @@ The paper used Bloomberg; we use Refinitiv Datastream through WRDS (`pi_` in `tr
 ## Data Dictionary
 
 - **date**: `datetime64[ns]` NYSE trading day
-- **tsy_3m**: `float64` Daily change in the 3-month constant-maturity Treasury yield, percentage points (FRED DGS3MO)
+- **tsy_3m**: `float64` Daily change in the 3-month Treasury yield, percentage points (FRED DGS3MO from 1981-09-02; before that FRED DTB3 converted from a discount rate to a bond-equivalent yield)
 - **tsy_2y**: `float64` Daily change in the 2-year yield, percentage points (FRED DGS2)
 - **tsy_5y**: `float64` Daily change in the 5-year yield, percentage points (FRED DGS5)
 - **tsy_10y**: `float64` Daily change in the 10-year yield, percentage points (FRED DGS10)
