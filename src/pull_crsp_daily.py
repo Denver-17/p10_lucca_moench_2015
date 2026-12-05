@@ -1,6 +1,12 @@
 """Pull daily CRSP data from WRDS: the S&P 500 index file and SPY.
 
-- S&P 500 index (crsp.dsp500): returns with and without dividends.
+- S&P 500 (crsp.dsp500, CRSP's index file for the S&P 500 universe). In this
+  table vwretd and vwretx are the value-weighted return on the S&P 500
+  constituents, with and without dividends (the table has about 500 stocks a
+  day). They are NOT the CRSP total-market returns, which have the same column
+  names in a different table (crsp.dsi, about 7,500 stocks). sprtrn is the
+  return on the published S&P 500 index, which has no dividends; it is kept so
+  that test_daily_returns.py can check vwretx against it.
 - SPY (crsp.dsf, permno 84398): returns with and without dividends, and volume.
 Saves crsp_sp500_daily.parquet and crsp_spy_daily.parquet in DATA_DIR.
 """

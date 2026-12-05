@@ -203,6 +203,7 @@ def task_clean_daily_returns():
     return {
         "actions": ["python ./src/clean_daily_returns.py"],
         "file_dep": [
+            "./src/settings.py",
             "./src/clean_daily_returns.py",
             DATA_DIR / "crsp_sp500_daily.parquet",
             DATA_DIR / "crsp_spy_daily.parquet",
