@@ -55,6 +55,38 @@ TABLE_1_POST1980 = {
     "TSY-10Y": _row((-0.009, 0.07, 0.33, -0.33, 245), (-0.001, 0.08, 0.65, -0.75, 7741)),
 }
 
+# ---- Table 6: international stock index regressions (pre-FOMC dummy and a constant) ----
+# Transcribed from the paper's Table 6. Daily close-to-close log returns in percent.
+# "coef"/"se" are the pre-FOMC dummy and its robust standard error; "sharpe" is the
+# FOMC Sharpe ratio; "obs" the number of days; "n_fomc" the number of announcements.
+def _t6(coef, se, const, const_se, sharpe, obs, n_fomc):
+    return {"coef": coef, "se": se, "const": const, "const_se": const_se,
+            "sharpe": sharpe, "obs": obs, "n_fomc": n_fomc}
+
+
+TABLE_6_POST1994 = {  # September 1, 1994 to March 31, 2011
+    "DAX": _t6(0.43, 0.11, 0.01, 0.02, 1.04, 4096, 131),
+    "FTSE100": _t6(0.34, 0.11, 0.00, 0.02, 0.81, 4100, 132),
+    "CAC40": _t6(0.52, 0.13, -0.00, 0.02, 1.03, 4102, 132),
+    "IBEX": _t6(0.48, 0.12, 0.01, 0.02, 1.01, 4071, 132),
+    "SMI": _t6(0.29, 0.10, 0.01, 0.02, 0.75, 4074, 132),
+    "TSX": _t6(0.21, 0.09, 0.02, 0.02, 0.67, 4087, 131),
+    "NKY": _t6(0.03, 0.16, -0.02, 0.03, 0.01, 3943, 125),
+}
+TABLE_6_POST1980 = {  # each index from the start date below to March 31, 2011
+    "DAX": _t6(0.16, 0.08, 0.03, 0.02, 0.44, 7686, 244),
+    "FTSE100": _t6(0.21, 0.08, 0.02, 0.01, 0.57, 6753, 211),
+    "CAC40": _t6(0.38, 0.10, 0.01, 0.02, 0.78, 5842, 182),
+    "IBEX": _t6(0.38, 0.10, 0.01, 0.02, 0.79, 5930, 185),
+    "SMI": _t6(0.20, 0.09, 0.02, 0.02, 0.55, 5585, 175),
+    "TSX": _t6(0.14, 0.06, 0.02, 0.01, 0.54, 7716, 241),
+    "NKY": _t6(0.03, 0.11, 0.00, 0.02, 0.05, 7453, 235),
+}
+TABLE_6_POST1980_START = {
+    "DAX": "1980-01-01", "FTSE100": "1984-01-01", "CAC40": "1987-07-01", "IBEX": "1987-01-01",
+    "SMI": "1988-07-01", "TSX": "1980-01-01", "NKY": "1980-01-01",
+}
+
 # ---- Table 2: regressions of SPX log excess returns, Sep 1 1994 to Mar 2011 ----
 # Column keys: window. "coef" is the dummy coefficient, "se" its robust (Huber-
 # White) standard error. "dummy" says which dummy the coefficient belongs to.

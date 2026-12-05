@@ -467,6 +467,28 @@ def task_table_4_alternative_samples():
     }
 
 
+def task_table_2_main_regression():
+    """Table 2: daily S&P 500 returns around scheduled FOMC announcements"""
+    return {
+        "actions": ["python ./src/table_2_main_regression.py"],
+        "file_dep": [
+            "./src/table_2_main_regression.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_2.tex",
+            OUTPUT_DIR / "table_2_vs_paper.tex",
+            DATA_DIR / "table_2.parquet",
+        ],
+        "clean": True,
+    }
+
+
 def task_figure_1_cumulative_returns():
     """Figure 1: cumulative returns around FOMC announcements"""
     return {
@@ -518,5 +540,52 @@ def task_table_12_out_of_sample():
             DATA_DIR / "fomc_scheduled_meetings.csv",
         ],
         "targets": [OUTPUT_DIR / "table_12.tex", DATA_DIR / "table_12.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_1_summary_stats():
+    """Table 1: summary statistics on pre-FOMC days and other days"""
+    return {
+        "actions": ["python ./src/table_1_summary_stats.py"],
+        "file_dep": [
+            "./src/table_1_summary_stats.py",
+            "./src/fomc_dates.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_1_post1994.tex",
+            OUTPUT_DIR / "table_1_post1980.tex",
+            OUTPUT_DIR / "table_1_vs_paper.tex",
+            DATA_DIR / "table_1_post1994.parquet",
+            DATA_DIR / "table_1_post1980.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_6_international():
+    """Table 6: pre-FOMC dummy regressions on international stock indexes"""
+    return {
+        "actions": ["python ./src/table_6_international.py"],
+        "file_dep": [
+            "./src/table_6_international.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_6_post1994.tex",
+            OUTPUT_DIR / "table_6_post1980.tex",
+            OUTPUT_DIR / "table_6_vs_paper.tex",
+            DATA_DIR / "table_6_post1994.parquet",
+            DATA_DIR / "table_6_post1980.parquet",
+        ],
         "clean": True,
     }
