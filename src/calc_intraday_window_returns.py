@@ -4,6 +4,12 @@ Reads DATA_DIR/clean_intraday_prices.parquet and computes, for SPY and E-mini,
 log price returns (in percent) over the windows used in Table 2 of Lucca and
 Moench (2015), plus volume relative to its prior 21-day average.
 Saves DATA_DIR/intraday_window_returns.parquet.
+
+Excess returns (rx_ columns): for SPY, the dividend paid on the day (ret minus
+retx from CRSP) is added to windows that cross the overnight, and the risk-free
+rate is subtracted. For the E-mini future the price return is used as the excess
+return: a futures position needs no capital, so its return is already in excess
+of the risk-free rate, and the futures price already reflects expected dividends.
 """
 
 from pathlib import Path
@@ -54,6 +60,7 @@ def add_dividends_and_rf(window_returns, daily):
 
 if __name__ == "__main__":
     prices = pd.read_parquet(DATA_DIR / "clean_intraday_prices.parquet")
+    spy_daily = pd.read_parquet(DATA_DIR / "clean_spy_daily.parquet")
     trading_days = prices.loc[prices["source"] == "spy", "date"].sort_values()
 
     results = []
@@ -62,9 +69,16 @@ if __name__ == "__main__":
         group = group.set_index("date").reindex(days).rename_axis("date").reset_index()
         returns = calc_window_returns(group)
         returns["volume_rel"] = calc_relative_volume(group)
+        if source == "spy":
+            returns = add_dividends_and_rf(returns, spy_daily)
+        else:
+            # Futures prices already reflect dividends and financing costs, so
+            # futures returns approximate excess returns without adjustment.
+            for window in ["2pm2pm", "close_2pm", "close2_2pm"]:
+                returns[f"rx_{window}"] = returns[f"r_{window}"]
         returns["source"] = source
         results.append(returns)
 
     df = pd.concat(results, ignore_index=True)
     df.to_parquet(DATA_DIR / "intraday_window_returns.parquet")
-    print(df.groupby("source")[["r_2pm2pm", "r_2pm_close", "r_close_2pm"]].mean())
+    print(df.groupby("source")[["r_2pm2pm", "rx_2pm2pm", "rx_close_2pm"]].mean())
