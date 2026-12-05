@@ -54,6 +54,7 @@ def add_dividends_and_rf(window_returns, daily):
 
 if __name__ == "__main__":
     prices = pd.read_parquet(DATA_DIR / "clean_intraday_prices.parquet")
+    spy_daily = pd.read_parquet(DATA_DIR / "clean_spy_daily.parquet")
     trading_days = prices.loc[prices["source"] == "spy", "date"].sort_values()
 
     results = []
@@ -62,9 +63,16 @@ if __name__ == "__main__":
         group = group.set_index("date").reindex(days).rename_axis("date").reset_index()
         returns = calc_window_returns(group)
         returns["volume_rel"] = calc_relative_volume(group)
+        if source == "spy":
+            returns = add_dividends_and_rf(returns, spy_daily)
+        else:
+            # Futures prices already reflect dividends and financing costs, so
+            # futures returns approximate excess returns without adjustment.
+            for window in ["2pm2pm", "close_2pm", "close2_2pm"]:
+                returns[f"rx_{window}"] = returns[f"r_{window}"]
         returns["source"] = source
         results.append(returns)
 
     df = pd.concat(results, ignore_index=True)
     df.to_parquet(DATA_DIR / "intraday_window_returns.parquet")
-    print(df.groupby("source")[["r_2pm2pm", "r_2pm_close", "r_close_2pm"]].mean())
+    print(df.groupby("source")[["r_2pm2pm", "rx_2pm2pm", "rx_close_2pm"]].mean())
