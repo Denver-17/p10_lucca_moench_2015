@@ -118,6 +118,17 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "futures",
+        "doc": "Pull Eurodollar and SOFR futures settlements from WRDS Datastream (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_futures.py"],
+        "targets": [
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_futures.py", "./src/pull_databento_sofr.py"],
+        "clean": [],
+    }
+    yield {
         "name": "crsp_stock",
         "doc": "Pull CRSP stock data from WRDS",
         "actions": [
@@ -195,9 +206,13 @@ def task_clean_other_series():
             "./src/settings.py",
             "./src/pull_other_series.py",
             "./src/pull_intl_indices.py",
+            "./src/pull_futures.py",
+            "./src/clean_futures.py",
             "./src/clean_other_series.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_indices.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
         ],
         "clean": [],
     }

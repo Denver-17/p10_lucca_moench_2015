@@ -4,8 +4,8 @@ Clean the Part 4 "other series" into one row per NYSE trading day.
 Input:  raw FRED pull from pull_other_series.py (other_series_fred.parquet).
 Output: clean_other_series.parquet with columns
     date, tsy_3m, tsy_2y, tsy_5y, tsy_10y, vix,
-    dax, ftse, cac, ibex, smi, tsx, nikkei
-Fed funds and ED4/SOFR futures columns will be added when that part is ready.
+    dax, ftse, cac, ibex, smi, tsx, nikkei, ed4
+The fed funds futures column will be added when that part is ready.
 
 Conventions:
   - Treasury yields: daily CHANGE in the yield, in percentage points. Levels are
@@ -20,6 +20,10 @@ Conventions:
     only on NYSE trading days. So on a day when NYSE is open but the foreign
     market is closed the return is NaN, and the next local day's return spans
     the closure.
+  - ED4: daily change in the implied rate of the fourth quarterly Eurodollar futures
+    contract, in percentage points, measured on the same contract each day (roll-safe);
+    the fifth SOFR (SR3) contract (same horizon) once Eurodollar futures stop. See
+    clean_futures.py.
   - VIX: the closing LEVEL (not a return). The paper uses the previous day's
     VIX at 2pm, which needs intraday data. We use the close instead; any lag is
     applied later when the regression is built.
@@ -32,6 +36,8 @@ import numpy as np
 import pandas as pd
 import pandas_market_calendars as mcal
 
+import clean_futures
+import pull_futures
 import pull_intl_indices
 import pull_other_series
 from settings import config
@@ -92,7 +98,13 @@ def build_clean_other_series(start_date=START_DATE, end_date=END_DATE):
     days = nyse_trading_days(start_date, end_date)
     fred = clean_fred_other_series(pull_other_series.load_fred_other_series(), days)
     indices = clean_index_returns(pull_intl_indices.load_index_levels(), days)
-    return fred.merge(indices, on="date", how="left")
+    futures = clean_futures.clean_futures_changes(
+        pull_futures.load_settlements("ed"),
+        pull_futures.load_settlements("sofr"),
+        days,
+        first_date=config("ED4_FIRST_DATE"),
+    )
+    return fred.merge(indices, on="date", how="left").merge(futures, on="date", how="left")
 
 
 if __name__ == "__main__":
