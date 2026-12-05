@@ -161,6 +161,48 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_databento_es.py"],
         "clean": [],
     }
+    yield {
+        "name": "crsp_daily",
+        "doc": "Pull daily S&P 500 index and SPY data from CRSP",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_crsp_daily.py",
+        ],
+        "targets": [
+            DATA_DIR / "crsp_sp500_daily.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_crsp_daily.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "french_rf",
+        "doc": "Pull the daily risk-free rate from Ken French's data library",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_french_rf.py",
+        ],
+        "targets": [DATA_DIR / "french_factors_daily.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_french_rf.py"],
+        "clean": [],
+    }
+
+def task_clean_daily_returns():
+    """Clean daily S&P 500 and SPY returns and add the risk-free rate"""
+    return {
+        "actions": ["python ./src/clean_daily_returns.py"],
+        "file_dep": [
+            "./src/clean_daily_returns.py",
+            DATA_DIR / "crsp_sp500_daily.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+            DATA_DIR / "french_factors_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_spy_daily.parquet",
+        ],
+        "clean": [],
+    }
 
 def task_clean_intraday_prices():
     """Clean minute bars into daily open, 2pm and close prices"""
@@ -180,6 +222,7 @@ def task_calc_intraday_window_returns():
         "file_dep": [
             "./src/calc_intraday_window_returns.py",
             DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "clean_spy_daily.parquet",
         ],
         "targets": [DATA_DIR / "intraday_window_returns.parquet"],
         "clean": [],
@@ -404,4 +447,76 @@ def task_run_pytest():
         "file_dep": src_py_files,
         "clean": True,
         "verbosity": 2,
+    }
+
+
+def task_table_4_alternative_samples():
+    """Table 4: pre-FOMC dummy regressions in alternative samples"""
+    return {
+        "actions": ["python ./src/table_4_alternative_samples.py"],
+        "file_dep": [
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_4.tex", DATA_DIR / "table_4.parquet"],
+        "clean": True,
+    }
+
+
+def task_figure_1_cumulative_returns():
+    """Figure 1: cumulative returns around FOMC announcements"""
+    return {
+        "actions": ["python ./src/figure_1_cumulative_returns.py"],
+        "file_dep": [
+            "./src/figure_1_cumulative_returns.py",
+            "./src/fomc_dates.py",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure_1.png",
+            OUTPUT_DIR / "figure_1.pdf",
+            DATA_DIR / "figure_1.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_5_event_window():
+    """Table 5: returns before, at and after the FOMC news"""
+    return {
+        "actions": ["python ./src/table_5_event_window.py"],
+        "file_dep": [
+            "./src/table_5_event_window.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_5.tex", DATA_DIR / "table_5.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_12_out_of_sample():
+    """Table 12: rolling and exponentially weighted regressions"""
+    return {
+        "actions": ["python ./src/table_12_out_of_sample.py"],
+        "file_dep": [
+            "./src/table_12_out_of_sample.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_12.tex", DATA_DIR / "table_12.parquet"],
+        "clean": True,
     }
