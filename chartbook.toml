@@ -64,14 +64,38 @@ date_col = "date"
 path = "_data/other_series_indices.parquet"
 docs = "Raw closing levels by local trading date, one column per index (dax, ftse, cac, ibex, smi, tsx, nikkei). Each market's holidays are gaps. Returns are computed in src/clean_other_series.py."
 
+[dataframes.other_series_futures_ed]
+name = "3-month Eurodollar futures settlements (raw)"
+description = "Raw daily settlement prices of CME 3-month Eurodollar futures, one row per contract and day, from Refinitiv Datastream through WRDS."
+sources = ["Refinitiv Datastream via WRDS (tr_ds_fut, class 3907)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "wrds, src/pull_futures.py"
+tags = ["Futures", "Interest rates", "Raw"]
+date_col = "date"
+path = "_data/other_series_futures_ed.parquet"
+docs = "Columns: date, expiry (the contract's last trading day) and settle (futures price, 100 minus the implied rate). Pit and electronic trading combined, December 1981 to June 2023. Duplicate rows in the source are collapsed. Cleaned in src/clean_futures.py."
+
+[dataframes.other_series_futures_sofr]
+name = "3-month SOFR futures settlements (raw)"
+description = "Raw daily settlement prices of CME 3-month SOFR futures, one row per contract and day, from Refinitiv Datastream through WRDS."
+sources = ["Refinitiv Datastream via WRDS (tr_ds_fut, class 4368)", "Databento GLBX.MDP3 (SR3), from April 2026"]
+providers = ["WRDS", "Databento"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com"]
+pull_method = "wrds and databento, src/pull_futures.py and src/pull_databento_sofr.py"
+tags = ["Futures", "Interest rates", "Raw"]
+date_col = "date"
+path = "_data/other_series_futures_sofr.parquet"
+docs = "Columns: date, expiry (the contract's last trading day) and settle (futures price, 100 minus the implied rate), from April 2018. Datastream's table ends 2026-04-03; later days come from Databento, which matched it exactly where they overlap. Used for ED4 once Eurodollar futures stop. Cleaned in src/clean_futures.py."
+
 [dataframes.clean_other_series]
 name = "Other series, cleaned (Part 4)"
-description = "One row per NYSE trading day: Treasury yield changes, VIX level and international index returns."
+description = "One row per NYSE trading day: Treasury yield changes, VIX level, international index returns and the ED4 futures rate change."
 sources = ["FRED (Federal Reserve Bank of St. Louis)", "Refinitiv Datastream via WRDS"]
 providers = ["FRED", "WRDS"]
 provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu"]
-pull_method = "src/pull_other_series.py and src/pull_intl_indices.py, then src/clean_other_series.py"
-tags = ["Treasury yields", "VIX", "Equity indices", "Cleaned"]
+pull_method = "src/pull_other_series.py, src/pull_intl_indices.py and src/pull_futures.py, then src/clean_other_series.py"
+tags = ["Treasury yields", "VIX", "Equity indices", "Futures", "Cleaned"]
 date_col = "date"
 path = "_data/clean_other_series.parquet"
 docs_path = "./docs_src/dataframes/clean_other_series.md"
