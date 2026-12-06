@@ -1,0 +1,126 @@
+"""Tests for report_numbers: formatting, and that the report only uses keys the code defines."""
+
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import report_numbers as rn
+from settings import config
+
+REPORT = Path(config("BASE_DIR")) / "reports" / "report.tex"
+
+
+def test_numbers_get_a_proper_minus_sign_and_no_negative_zero():
+    assert rn.fmt(0.4876) == "0.49"
+    assert rn.fmt(-0.081) == "$-$0.08"
+    assert rn.fmt(-0.001) == "0.00"
+    assert rn.fmt(-0.0209, 3) == "$-$0.021"
+    assert rn.fmt_count(4175.0) == "4,175"
+
+
+def test_latex_file_has_one_sorted_line_per_key():
+    latex = rn.format_latex({"b-key": "2", "a-key": "$-$0.10"})
+    lines = latex.strip().splitlines()
+    assert lines[0].startswith("%")
+    assert lines[1:] == ["\\statdef{a-key}{$-$0.10}", "\\statdef{b-key}{2}"]
+
+
+def test_table_7_numbers_summarize_each_panel():
+    table = pd.DataFrame(
+        {
+            "release": ["NFPAY", "CPI", "ALL"],
+            "Pre-news dummy": [-0.08, 0.13, -0.04],
+            "s.e.": [0.09, 0.09, 0.04],
+            "t-stat": [-0.9, 1.4, -1.0],
+            "No. of events": [198.0, 206.0, 1866.0],
+            "panel": "post1994",
+        }
+    )
+    numbers = rn.table_7_numbers(table)
+    assert numbers["t7-post1994-all-coef"] == "$-$0.04"
+    assert numbers["t7-post1994-all-events"] == "1,866"
+    assert numbers["t7-post1994-min-coef"] == "$-$0.08" and numbers["t7-post1994-max-coef"] == "0.13"
+    assert numbers["t7-post1994-positive"] == "none"
+    table.loc[1, "t-stat"] = 2.5
+    assert rn.table_7_numbers(table)["t7-post1994-positive"] == "1"
+
+
+def _write_every_source(data_dir):
+    """Small files with the layout each table script saves, so every key can be built."""
+
+    def ones(rows, columns):
+        return pd.DataFrame(1.0, index=rows, columns=columns)
+
+    ones(
+        ["Obs.", "N. of FOMC", "Sharpe ratio", "coef", "se", "Annual ex-return FOMC",
+         "Annual ex-return non-FOMC"],
+        ["2pm-to-2pm (1)", "2pm-to-close", "close-to-close"],
+    ).to_parquet(data_dir / "table_2.parquet")  # fmt: skip
+    ones(
+        ["pre-FOMC dummy", "pre-FOMC dummy s.e."],
+        ["1960-2011", "1960-1979", "1980-1993", "1980-2011"],
+    ).to_parquet(data_dir / "table_4.parquet")
+    ones(
+        ["t+1", "Sum before", "Sum before p-value", "Sum after", "Sum after p-value"],
+        ["Post-1994 coef.", "Post-1980 coef."],
+    ).to_parquet(data_dir / "table_5.parquet")
+    ones(["pre-FOMC dummy", "pre-FOMC dummy s.e."], [*rn.EUROPE, "TSX", "NKY"]).to_parquet(
+        data_dir / "table_6_post1994.parquet"
+    )
+    panels = ["Five years rolling", "Ten years exponential"]
+    rows = pd.MultiIndex.from_product([panels, ["pre-FOMC dummy", "t-stat"]])
+    ones(rows, ["1990", "1995", "2000", "2005", "2010"]).to_parquet(data_dir / "table_12.parquet")
+    pd.DataFrame({"fomc_mean": np.zeros(3 * 391), "other_mean": np.zeros(3 * 391)}).to_parquet(
+        data_dir / "figure_1.parquet"
+    )
+    pd.DataFrame(
+        {"date": pd.to_datetime(["2003-09-10"]), "source": "spy", "rx_2pm2pm": 0.1}
+    ).to_parquet(data_dir / "intraday_window_returns.parquet")
+    pd.DataFrame({"date": pd.to_datetime(["1982-02-12"]), "event": "PPI"}).to_parquet(
+        data_dir / "macro_release_dates.parquet"
+    )
+    pd.DataFrame({"meeting_date": ["1995-02-01", "2015-03-18"]}).to_csv(
+        data_dir / rn.CALENDAR_FILE, index=False
+    )
+    seven = pd.DataFrame(
+        {"release": ["NFPAY", "ALL"], "Pre-news dummy": 0.0, "s.e.": 0.1, "t-stat": 0.0,
+         "No. of events": 100.0}
+    )  # fmt: skip
+    pd.concat([seven.assign(panel=p) for p in ("post1994", "post1980")]).to_parquet(
+        data_dir / "table_7.parquet"
+    )
+    eight = pd.DataFrame(
+        {"instrument": ["ED4", *rn.TREASURIES], "pre-FOMC dummy": 0.0,
+         "pre-FOMC dummy s.e.": 0.005, "t-stat": 0.0}
+    )  # fmt: skip
+    pd.concat(
+        [
+            eight.assign(panel=p, timing=t)
+            for p in ("post1994", "post1980")
+            for t in ("before_announcement", "announcement_day")
+        ]
+    ).to_parquet(data_dir / "table_8.parquet")
+
+
+def test_missing_tables_are_skipped_not_an_error(tmp_path):
+    numbers = rn.collect_numbers(tmp_path)
+    assert "paper-t2-2pm-coef" in numbers
+    assert not any(key.startswith("t7-") for key in numbers)
+
+
+def test_every_key_used_in_the_report_is_defined_by_the_code(tmp_path):
+    """A key the code never defines would print as ?? in the report."""
+    _write_every_source(tmp_path)
+    defined = set(rn.collect_numbers(tmp_path))
+    used = set(re.findall(r"\\stat\{([^}]+)\}", REPORT.read_text()))
+    assert used, "the report quotes no generated numbers"
+    assert used <= defined, sorted(used - defined)
+
+
+def test_report_has_no_code_and_every_exhibit_has_a_caption():
+    text = REPORT.read_text()
+    assert "\\begin{verbatim}" not in text and "\\begin{lstlisting}" not in text
+    floats = len(re.findall(r"\\begin\{(?:table|figure)\}", text))
+    assert floats == len(re.findall(r"\\caption\{", text)) > 0

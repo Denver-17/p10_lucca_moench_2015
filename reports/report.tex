@@ -1,0 +1,458 @@
+% !TeX root = report.tex
+\newcommand*{\PathToAssets}{../assets}%
+\newcommand*{\PathToOutput}{../_output}%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% The project report. Compiles with XeLaTeX (what dodo.py uses) and
+%% with pdfLaTeX.
+%%
+%% No number is typed by hand in this file. Every result in the text is
+%% written with the \stat command and a key; the keys are defined in
+%% _output/report_numbers.tex, which src/report_numbers.py writes from
+%% the saved tables. A key that has not been generated prints as ??.
+%% Tables and figures are read from _output; a missing one prints a
+%% placeholder that names the file.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[11pt]{article}
+\usepackage{my_article_header}
+\usepackage{my_common_header}
+
+\newcommand{\statdef}[2]{\expandafter\gdef\csname stat@#1\endcsname{#2}}
+\newcommand{\stat}[1]{\ifcsname stat@#1\endcsname\csname stat@#1\endcsname\else\textbf{??}\fi}
+\IfFileExists{\PathToOutput/report_numbers.tex}{\input{\PathToOutput/report_numbers.tex}}{}
+% A generated table, shrunk to the text width when it is wider than the page.
+\newcommand{\generatedtable}[1]{\adjustbox{max width=\textwidth}{\inputifexists{\PathToOutput/#1}}}
+
+\begin{document}
+
+\title{Replication and Extension of Lucca and Moench (2015),\\
+``The Pre-FOMC Announcement Drift''}
+\author{Jonas Lu \and Defne {\"O}zus \and C. Denver Shepherd \and Zhengtai Zheng}
+\date{FINM 32800, Autumn 2026}
+\maketitle
+
+\begin{abstract}
+\citet{lucca2015pre} report that the S\&P 500 index rises by about
+\stat{paper-t2-2pm-coef} percent on average in the 24 hours before scheduled
+announcements of the Federal Open Market Committee (FOMC), and that this short window
+accounts for most of the excess return on U.S. stocks since 1994. We rebuild the
+paper's main tables and its first figure from raw data, extend the sample from
+March 2011 to \stat{update-end}, and add an extension. This report describes the data,
+shows every table and figure that the code produces, and says where our numbers
+match the paper and where they do not.
+\end{abstract}
+
+\section{What the paper claims}
+
+The FOMC is the committee of the Federal Reserve that sets U.S. monetary policy. It
+holds eight scheduled meetings a year. Since 1994 it has announced its decision on the
+last day of each meeting, at about 2:15pm New York time during the paper's sample.
+
+The paper's main result is an average return, not a reaction to news. From 2pm on the
+day before a scheduled announcement to 2pm on the announcement day, a window that ends
+before the decision is known, the S\&P 500 earns \stat{paper-t2-2pm-coef} percent in
+excess of the risk-free rate, on \stat{paper-t2-2pm-meetings} announcements between
+September 1994 and March 2011. On all other days the average is close to zero. Eight
+such windows a year add up to \stat{paper-t2-annual-fomc} percent, against
+\stat{paper-t2-annual-other} percent for the rest of the year. The return does not
+reverse on the following days. The same pattern holds in other countries' stock
+indexes, but not in U.S. interest rates and not before other macroeconomic data
+releases. The authors call the result a puzzle because the return is earned while no
+policy news arrives.
+
+All returns in this report are log returns in percent. An excess return is the return
+minus the risk-free rate. A ``pre-FOMC dummy'' is a variable equal to one in the
+pre-FOMC window and zero otherwise; in a regression of the return on a constant and
+this dummy, the coefficient is the difference between the average return in pre-FOMC
+windows and the average return at all other times. Standard errors are robust to
+heteroskedasticity (Huber-White).
+
+\section{Data}
+
+Table \ref{tab:sources} lists the data sources. The FOMC calendar has
+\stat{meetings-post1960} scheduled meetings from 1960 to March 2011,
+\stat{meetings-post1980} from 1980, and \stat{meetings-post1994} from September 1994,
+after removing the days that the paper removes. A further \stat{meetings-after-paper}
+scheduled meetings fall between April 2011 and \stat{update-end}.
+
+\begin{table}[H]
+\caption{Data sources. Each series comes from the source closest to the one the paper
+names that we have access to. The two limits that matter most for the results are in the
+last column: intraday stock prices start in \stat{intraday-first-month}, and there are
+no intraday interest rates.}
+\label{tab:sources}
+\centering
+\small
+\begin{tabular}{p{0.24\textwidth}p{0.33\textwidth}p{0.35\textwidth}}
+\toprule
+Series & Source & Difference from the paper \\
+\midrule
+Scheduled FOMC meetings and release times & Federal Reserve Board website & None for the
+dates. Release times are the scheduled times. \\
+S\&P 500 daily returns, with and without dividends & CRSP index file for the S\&P 500
+(WRDS) & None that we know of. \\
+Risk-free rate & Ken French's data library, daily & Same source as the paper. \\
+Intraday stock prices & SPY one-minute prices from Daily TAQ (WRDS); E-mini S\&P 500
+futures from Databento & The paper has the index itself from September 1994. Ours start
+in \stat{intraday-first-month}. \\
+International stock indexes & Datastream (WRDS) & The paper uses Bloomberg. \\
+Treasury yields and VIX & FRED & Constant-maturity yields, daily closing values only.
+The paper uses on-the-run issues and 2pm values. \\
+Eurodollar and SOFR futures & Datastream (WRDS) and Databento & Daily settlement
+prices only. \\
+Fed funds futures & Datastream (WRDS) and Databento & Daily settlement prices before
+2010. \\
+Release dates of other macroeconomic data & ALFRED (Federal Reserve Bank of St.\ Louis)
+& The paper does not name its source. Claims and ISM dates follow a calendar rule. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data validation}
+
+Unit tests check the code against inputs that we built. Validation checks the data
+against something known independently of our code. Each check runs as a test in the
+pipeline with a tolerance that was fixed before the result was seen. Tables
+\ref{tab:validation}, \ref{tab:index-check} and \ref{tab:ed4-check} and Figures
+\ref{fig:coverage} and \ref{fig:ed4-scatter} show what the checks on the interest rate,
+volatility, stock index and futures series found. The daily stock returns and the
+intraday prices are checked in the same way inside the test suite: the ex-dividend
+CRSP return against the published index return, SPY against the E-mini future, and
+TAQ volume against CRSP volume.
+
+\begin{table}[H]
+\caption{Validation of the Treasury yield and VIX series. Each row is one check with
+its tolerance and result. The daily yields reproduce the monthly averages that FRED
+publishes separately, the daily changes add back up to the yield levels, and the only
+gaps are bond market holidays, so the series can be trusted as inputs.}
+\label{tab:validation}
+\centering
+\generatedtable{other_series_validation.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{International stock indexes against the paper's Table 1. For each index the
+table compares the mean, standard deviation and number of daily returns over
+September 1994 to March 2011 with the paper's. Agreement here means that our index
+series are the same series the paper used before any regression is run.}
+\label{tab:index-check}
+\centering
+\generatedtable{other_series_index_check.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Validation of the Eurodollar futures rate (ED4). The checks compare its
+moments with the paper's Table 1, its co-movement with the 2-year Treasury yield, and
+its behavior on the day after a contract expires. A shifted date, a flipped sign or a
+mishandled contract roll would fail one of these checks.}
+\label{tab:ed4-check}
+\centering
+\generatedtable{other_series_ed4_check.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.8\textwidth]{\PathToOutput/other_series_coverage.png}
+\caption{Coverage of each series by year. Each cell is the number of trading days in
+that year on which the series is missing. After a series starts there are no
+unexplained breaks: the remaining gaps are days on which the stock market was open and
+the other market was closed.}
+\label{fig:coverage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.65\textwidth]{\PathToOutput/other_series_ed4_scatter.png}
+\caption{Daily changes in the ED4 rate against daily changes in the 2-year Treasury
+yield. The two are measured from unrelated sources and move together closely, which
+confirms that the futures series is dated and signed correctly.}
+\label{fig:ed4-scatter}
+\end{figure}
+
+\section{Replication}
+
+The tolerances for calling a number a match were written into
+\texttt{src/paper\_values.py} before our own numbers were computed: \stat{tol-t2-coef} percentage points for
+regression coefficients on stock returns, and one basis point for coefficients on
+interest rate changes. The tests in the pipeline compare every number that is
+measured on the same basis as the paper's.
+
+One limit shapes most of the differences. Our intraday prices start in
+\stat{intraday-first-month}, so the 2pm-to-2pm window is available for
+\stat{t2-2pm-meetings} announcements and not for the paper's
+\stat{paper-t2-2pm-meetings}. Wherever the paper uses the 2pm-to-2pm return between
+September 1994 and that month, we use the close-to-close return on the announcement
+day instead. That return includes the two hours after the announcement, which the
+paper shows are close to zero on average but add noise.
+
+\subsection{Summary statistics and the main result}
+
+\begin{table}[H]
+\caption{Summary statistics, September 1994 to March 2011 (the paper's Table 1, top
+panel). Stock returns are higher before FOMC announcements than on other days in the
+United States and in Europe, with about the same standard deviation. Interest rate
+changes have a mean near zero in both groups.}
+\label{tab:t1-post1994}
+\centering
+\generatedtable{table_1_post1994.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Summary statistics, January 1980 to March 2011 (the paper's Table 1, bottom
+panel). The higher stock return before FOMC meetings is also present in the longer
+sample, where the pre-1994 observations are close-to-close returns on meeting days.}
+\label{tab:t1-post1980}
+\centering
+\generatedtable{table_1_post1980.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Table 1, ours next to the paper's. Rows that are measured on the same basis
+agree within the tolerance. Rows that need intraday data before
+\stat{intraday-first-month} are shown but cannot be compared.}
+\label{tab:t1-vs-paper}
+\centering
+\generatedtable{table_1_vs_paper.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Returns on the S\&P 500 around scheduled FOMC announcements (the paper's
+Table 2). In our sample of \stat{t2-2pm-meetings} announcements the 2pm-to-2pm excess
+return is \stat{t2-2pm-coef} percent (standard error \stat{t2-2pm-se}), against
+\stat{paper-t2-2pm-coef} in the paper, and the return from 2pm to the close is
+\stat{t2-after-coef} percent (standard error \stat{t2-after-se}): the return is earned
+before the announcement, not at it. The close-to-close column covers the paper's full
+sample and gives \stat{t2-close-coef} percent against the paper's
+\stat{paper-t2-close-coef}.}
+\label{tab:t2}
+\centering
+\generatedtable{table_2.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Table 2, ours next to the paper's. Only the close-to-close column uses the
+same sample as the paper; it is the column the tests compare.}
+\label{tab:t2-vs-paper}
+\centering
+\generatedtable{table_2_vs_paper.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/figure_1.pdf}
+\caption{Average cumulative return on SPY over three days centered on scheduled FOMC
+announcements, and over all other three-day windows (the paper's Figure 1). By 2pm on
+the announcement day the average cumulative return is \stat{f1-fomc-at-2pm} percent,
+against \stat{f1-other-at-2pm} percent at the same point of other windows. The line is
+flat after the announcement, so the gain is not given back.}
+\label{fig:f1}
+\end{figure}
+
+\subsection{Other samples, persistence and real-time detection}
+
+\begin{table}[H]
+\caption{Pre-FOMC returns in alternative samples (the paper's Table 4). The effect is
+absent before 1980 (\stat{t4-1960-1979-coef} percent) and present in 1980 to 1993
+(\stat{t4-1980-1993-coef} percent). These two columns use daily data only and are
+directly comparable with the paper. The columns that include 1994 to 2003 are lower
+than the paper's because we use close-to-close returns for those years.}
+\label{tab:t4}
+\centering
+\generatedtable{table_4.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Returns on the five days before and after the pre-FOMC window (the paper's
+Table 5). Row ``t+1'' is the pre-FOMC window itself. The sums of the coefficients on
+the five earlier and the five later days are \stat{t5-post1980-sum-before} (p-value
+\stat{t5-post1980-sum-before-p}) and \stat{t5-post1980-sum-after} (p-value
+\stat{t5-post1980-sum-after-p}) in the post-1980 sample: the pre-FOMC return is neither
+borrowed from the days before nor reversed on the days after.}
+\label{tab:t5}
+\centering
+\generatedtable{table_5.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Rolling and exponentially weighted estimates (the paper's Table 12). Each
+column re-estimates the main regression using only data available at the first meeting
+of the year shown. With a five-year window the coefficient is
+\stat{t12-roll5-1990-coef} in 1990 (t-statistic \stat{t12-roll5-1990-t}) and
+\stat{t12-roll5-2010-coef} in 2010 (t-statistic \stat{t12-roll5-2010-t}): an investor
+running this regression in real time would have found the effect, and it grew over
+time.}
+\label{tab:t12}
+\centering
+\generatedtable{table_12.tex}
+\end{table}
+
+\subsection{Other countries, other news and other assets}
+
+\begin{table}[H]
+\caption{International stock indexes, September 1994 to March 2011 (the paper's
+Table 6, top panel). The five European indexes rise by \stat{t6-europe-min} to
+\stat{t6-europe-max} percent on the day of a scheduled FOMC announcement; their
+trading day ends before the announcement, so these are pre-announcement returns. The
+Nikkei, which closes about thirteen hours earlier, shows no effect
+(\stat{t6-nikkei-coef}, standard error \stat{t6-nikkei-se}).}
+\label{tab:t6-post1994}
+\centering
+\generatedtable{table_6_post1994.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{International stock indexes from 1980, or from the first date each index is
+available (the paper's Table 6, bottom panel). The effect is smaller in the longer
+sample, as it is for the S\&P 500.}
+\label{tab:t6-post1980}
+\centering
+\generatedtable{table_6_post1980.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Table 6, ours next to the paper's, for both panels. The coefficients, Sharpe
+ratios and counts agree within the tolerances, after replacing the Yahoo Finance index
+series we first used with Datastream.}
+\label{tab:t6-vs-paper}
+\centering
+\generatedtable{table_6_vs_paper.tex}
+\end{table}
+
+Table \ref{tab:t7} is the placebo that makes the main result specific to the Federal
+Reserve. If stocks simply rose before any scheduled macroeconomic news, the pre-FOMC
+return would have an ordinary explanation. We regress the daily S\&P 500 excess return
+on a dummy for the trading day before each of nine releases. The paper does not name
+its source for the release dates. We take them from ALFRED, the archive of data
+vintages at the Federal Reserve Bank of St.\ Louis, and date weekly jobless claims and
+the ISM index with a calendar rule, because ALFRED does not cover them over the sample.
+
+\begin{table}[H]
+\caption{S\&P 500 returns on the day before other economic news (the paper's Table 7).
+Number of significantly positive coefficients at the 5 percent level, out of ten:
+\stat{t7-post1994-positive} in the post-1994 sample and \stat{t7-post1980-positive} in
+the post-1980 sample. The dummy for the day before any release (ALL) is
+\stat{t7-post1994-all-coef} percent with a standard error of \stat{t7-post1994-all-se}
+on \stat{t7-post1994-all-events} days since 1994, and the largest t-statistic in that
+panel is \stat{t7-post1994-max-t}. Stocks do not drift up before other major releases;
+the drift is specific to FOMC announcements.}
+\label{tab:t7}
+\centering
+\generatedtable{table_7.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Table 7, ours next to the paper's. A coefficient counts as a match if it is
+within the larger of \stat{tol-t7-floor} and the paper's own standard error for that
+column, because a few differently dated releases move an estimate based on as few as
+\stat{paper-t7-min-events} events by a fraction of a standard error. The post-1980 PPI
+column is not compared: our PPI dates start in \stat{ppi-first-year}.}
+\label{tab:t7-vs-paper}
+\centering
+\generatedtable{table_7_vs_paper.tex}
+\end{table}
+
+Table \ref{tab:t8} asks the same question of interest rates. Rates are the prices most
+directly tied to monetary policy, so a drift caused by leaked or anticipated policy
+news should show up there first. The paper measures rate changes from 2pm to 2pm. We
+only have daily closing values, so we had to choose which daily change stands in for
+that window. Our main table puts the dummy on the last full trading day before the
+news: the meeting day itself before 1994, when decisions were not announced, and the
+day before the announcement from 1994 on. That change ends at the previous close and
+cannot contain the reaction to the statement. Table \ref{tab:t8-announcement-day}
+uses the announcement day itself in all years.
+
+We state the order of events plainly. The tolerance of one basis point was fixed first.
+We first ran the announcement-day version. In the post-1994 sample its coefficient on
+the 3-month yield was \stat{t8-announcement-day-post1994-3m-coef} (t-statistic
+\stat{t8-announcement-day-post1994-3m-t}), against the paper's
+\stat{paper-t8-post1994-3m-coef}, which is outside the tolerance. Bill yields fell on
+average on announcement days in this sample. That is a reaction to the statements,
+which the close-to-close change includes and the paper's window excludes. We did not
+change the tolerance. The tests compare the paper with the version that, like the
+paper's window, ends before the statement.
+
+\begin{table}[H]
+\caption{Interest rates before FOMC news (the paper's Table 8), with the dummy on the
+last full trading day before the news. Since 1994 the coefficients on the four
+Treasury yields lie between \stat{t8-before-announcement-post1994-min-coef} and
+\stat{t8-before-announcement-post1994-max-coef} percentage points, less than one basis
+point in either direction, and the largest absolute t-statistic is
+\stat{t8-before-announcement-post1994-max-abs-t}. There is no counterpart in interest
+rates to the pre-FOMC drift in stocks. In the post-1980 sample the largest absolute
+t-statistic is \stat{t8-before-announcement-post1980-max-abs-t}; the paper also finds a
+marginally significant negative coefficient there and traces it to a few days in 1980.}
+\label{tab:t8}
+\centering
+\generatedtable{table_8.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{The same regressions with the dummy on the scheduled meeting date in every
+year. From 1994 this change includes the market's reaction to the statement. The
+3-month yield falls by \stat{t8-announcement-day-post1994-3m-coef} percentage points
+on average on announcement days since 1994: a response to the announcements, not a
+drift ahead of them. This table shows why the window must end before the statement.}
+\label{tab:t8-announcement-day}
+\centering
+\generatedtable{table_8_announcement_day.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Table 8, ours next to the paper's, for both ways of dating the dummy. With
+the dummy before the announcement every Treasury coefficient is within one basis point
+of the paper's. The fed funds futures column is shown when available but is not
+compared, because the paper's Table 8 and Table 1 disagree on that series.}
+\label{tab:t8-vs-paper}
+\centering
+\generatedtable{table_8_vs_paper.tex}
+\end{table}
+
+\section{Update to \stat{update-end}}
+
+The update reruns the same exhibits on data through \stat{update-end}. One change is
+needed. From April 2011 the statement is no longer released at 2:15pm on every
+meeting day, so the pre-FOMC window ends shortly before each meeting's own scheduled
+release time and not at a fixed 2pm.
+
+\emph{The updated exhibits and the sentence on whether the drift held up after
+publication are added here when the update is merged.}
+
+\section{Extension}
+
+\emph{This section is written when the extension agreed at the consultation, and
+recorded in the Extension section of the README, is merged.}
+
+\section{How the project went}
+
+\paragraph{What worked.} Every exhibit that depends only on daily data matches the
+paper within the tolerances fixed in advance: the pre-1994 columns of Table 4, the
+close-to-close column of Table 2, the comparable columns of Table 12, the
+international indexes, and the placebo on other macroeconomic releases. The counts of
+scheduled meetings in each sample match the paper's. Splitting the work into separate
+data pulls, each with its own tests and its own pull request, let four people work at
+the same time and review each other's parts.
+
+\paragraph{What was hard.} The paper's headline number is an intraday return, and the
+intraday data we have access to start in \stat{intraday-first-month}. We could confirm
+the 2pm-to-2pm result on the second half of the paper's sample only. The same limit
+applies to interest rates, where we have no intraday data at all; Table \ref{tab:t8}
+and the paragraph before it describe what we did about it. Several series are not
+available from the source the paper names. Yahoo Finance index levels did not
+reproduce the paper's summary statistics and were replaced with Datastream. Eurodollar
+futures stopped trading in 2023 and are continued with SOFR futures for the update.
+The paper does not say where its macroeconomic release dates come from, so those had
+to be rebuilt from data vintages and a calendar rule. Finally, the paper is not
+always consistent with itself: its fixed income table and its summary statistics
+disagree on the fed funds futures series, which we found by testing the transcribed
+numbers against each other before using them as targets.
+
+\paragraph{Choices a reader should know about.} Days that the paper removes from its
+sample are removed from ours. Where our data differ from the paper's, we say so next
+to the table and do not compare that number in the tests. Tolerances were fixed before
+results were computed and were not changed afterwards; where a first specification
+missed its tolerance, as for the 3-month yield, the report says so.
+
+\bibliographystyle{jpe}
+\bibliography{bibliography.bib}
+
+\end{document}
