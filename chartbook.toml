@@ -27,6 +27,30 @@ path = "_output/02_example_with_dependencies.ipynb"
 
 
 [dataframes]
+[dataframes.macro_release_dates_fred]
+name = "Macro release dates from FRED/ALFRED (raw)"
+description = "Days on which seven monthly series were published or revised, and the first publication day of each quarter's GNP and GDP, as downloaded from the FRED API."
+sources = ["ALFRED (Federal Reserve Bank of St. Louis)"]
+providers = ["FRED"]
+provider_links = ["https://alfred.stlouisfed.org"]
+pull_method = "FRED API (series/vintagedates and series/observations), src/pull_macro_release_dates.py"
+tags = ["Macro announcements", "Raw"]
+date_col = "release_date"
+path = "_data/macro_release_dates_fred.parquet"
+docs = "Columns: series_id (PAYEMS, INDPRO, HOUST, PPIFGS, PPIACO, CPIAUCSL, PI, GNP, GDP), release_date, and observation_date (the quarter the figure refers to; only for GNP and GDP)."
+
+[dataframes.macro_release_dates]
+name = "Macro release dates, cleaned (Table 7)"
+description = "One row per release of nine U.S. macroeconomic announcements: employment report, initial claims, advance GDP, ISM, industrial production, housing starts, PPI, CPI and personal income."
+sources = ["ALFRED (Federal Reserve Bank of St. Louis)", "Calendar rule for initial claims and ISM"]
+providers = ["FRED"]
+provider_links = ["https://alfred.stlouisfed.org"]
+pull_method = "src/pull_macro_release_dates.py, then src/clean_macro_release_dates.py"
+tags = ["Macro announcements", "Cleaned"]
+date_col = "date"
+path = "_data/macro_release_dates.parquet"
+docs = "Columns: date and event (NFPAY, INCLM, GDPADV, ISM, IP, HS, PPI, CPI, PI). Initial claims (every Thursday, or the trading day before a market holiday) and ISM (first trading day of the month) are built from a rule because ALFRED does not cover them. PPI starts in February 1982."
+
 [dataframes.other_series_fred]
 name = "FRED daily Treasury yields and VIX (raw)"
 description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent), the 3-month bill discount rate (DTB3) and the VIX close, as downloaded from FRED. Holidays are NaN."
