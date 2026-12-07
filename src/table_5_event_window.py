@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from fomc_dates import EXCLUDED_DATES, load_announcement_dates
-from fomc_regression import add_event_dummy, run_dummy_regression
+from fomc_regression import add_event_dummy, format_table, run_dummy_regression
 from settings import config
 from table_4_alternative_samples import build_return_series
 
@@ -103,5 +103,6 @@ if __name__ == "__main__":
     table = build_table()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     table.to_parquet(DATA_DIR / "table_5.parquet")
-    (OUTPUT_DIR / "table_5.tex").write_text(table.to_latex(float_format="%.3f", na_rep=""))
-    print(table.round(3).fillna("").to_string())
+    printed = format_table(table)
+    (OUTPUT_DIR / "table_5.tex").write_text(printed.to_latex())
+    print(printed.to_string())
