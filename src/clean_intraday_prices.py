@@ -15,6 +15,11 @@ so the window ends 15 minutes before the release time in force:
 Through March 2011 every release is at 2:15pm, so price_pre equals price_2pm and
 the replication is not affected. Consecutive windows never overlap or leave a gap.
 
+The E-mini series is a continuous series: it follows the most traded contract and
+switches to the next one every quarter. The two contracts have different prices, so
+the day's contract (column contract) is kept, and calc_intraday_window_returns.py
+leaves out every return that would be measured across two contracts.
+
 Reads the release times from DATA_DIR/fomc_scheduled_meetings.csv.
 Saves DATA_DIR/clean_intraday_prices.parquet.
 """
@@ -52,9 +57,9 @@ def load_es_bars(data_dir=DATA_DIR):
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     eastern = df["ts_event"].dt.tz_convert("America/New_York")
     df["minute"] = eastern.dt.tz_localize(None)
-    df = df.rename(columns={"close": "price"})
-    df[["price", "volume"]] = df[["price", "volume"]].astype(float)
-    return df[["minute", "price", "volume"]]
+    df = df.rename(columns={"close": "price", "instrument_id": "contract"})
+    df[["price", "volume", "contract"]] = df[["price", "volume", "contract"]].astype(float)
+    return df[["minute", "price", "volume", "contract"]]
 
 
 def get_price_at_time(bars, cutoff):
@@ -112,6 +117,11 @@ def build_daily_prices(bars, release_times):
     window_ends = calc_window_ends(daily.index, release_times)
     daily["price_pre"] = get_price_at_window_end(bars, window_ends)
     daily["window_end"] = window_ends
+    # The contract the day's prices belong to (futures only; missing for SPY).
+    if "contract" in bars.columns:
+        daily["contract"] = bars.groupby(bars["minute"].dt.date)["contract"].last()
+    else:
+        daily["contract"] = np.nan
     return daily.rename_axis("date").reset_index()
 
 

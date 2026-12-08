@@ -209,10 +209,15 @@ def task_calc_intraday_window_returns():
         "actions": ["python ./src/calc_intraday_window_returns.py"],
         "file_dep": [
             "./src/calc_intraday_window_returns.py",
+            "./src/fomc_dates.py",
             DATA_DIR / "clean_intraday_prices.parquet",
             DATA_DIR / "clean_spy_daily.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
         ],
-        "targets": [DATA_DIR / "intraday_window_returns.parquet"],
+        "targets": [
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "intraday_roll_check.parquet",
+        ],
         "clean": [],
     }
 
@@ -687,6 +692,7 @@ REPORT_NUMBER_SOURCES = [
     "table_7.parquet",
     "table_8.parquet",
     "table_12.parquet",
+    "intraday_roll_check.parquet",
     "update_meetings.parquet",
     "figure_1_update.parquet",
     "table_2_update.parquet",
