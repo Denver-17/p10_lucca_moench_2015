@@ -58,6 +58,7 @@ def paper_numbers():
             min(row["n_events"] for row in pv.TABLE_7_POST1994.values())
         ),
         "paper-t8-post1994-3m-coef": fmt(pv.TABLE_8_POST1994["TSY-3M"]["coef"], 3),
+        "paper-t8-post1994-ed4-coef": fmt(pv.TABLE_8_POST1994["ED4"]["coef"], 3),
         "tol-t7-floor": fmt(pv.TOLERANCES["table7_coef_floor"]),
         "tol-t8-coef": fmt(pv.TOLERANCES["table8_coef"]),
         "tol-t2-coef": fmt(pv.TOLERANCES["table2_coef"]),

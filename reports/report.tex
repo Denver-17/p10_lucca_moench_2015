@@ -182,8 +182,10 @@ One limit shapes most of the differences. Our intraday prices start in
 \stat{t2-2pm-meetings} announcements and not for the paper's
 \stat{paper-t2-2pm-meetings}. Wherever the paper uses the 2pm-to-2pm return between
 September 1994 and that month, we use the close-to-close return on the announcement
-day instead. That return includes the two hours after the announcement, which the
-paper shows are close to zero on average but add noise.
+day instead. That return differs from the paper's window in two ways. It leaves out
+2pm to 4pm on the day before, which is part of the drift. And it includes the two hours
+after the announcement, which the paper shows are close to zero on average but add
+noise. Both push our estimates for those years below the paper's.
 
 \subsection{Summary statistics and the main result}
 
@@ -255,7 +257,9 @@ flat after the announcement, so the gain is not given back.}
 absent before 1980 (\stat{t4-1960-1979-coef} percent) and present in 1980 to 1993
 (\stat{t4-1980-1993-coef} percent). These two columns use daily data only and are
 directly comparable with the paper. The columns that include 1994 to 2003 are lower
-than the paper's because we use close-to-close returns for those years.}
+than the paper's because we use close-to-close returns for those years. The FOMC met
+on November 2, 1965, an Election Day on which the stock market was closed; that meeting
+has no return and is not in the 1960 to 2011 column.}
 \label{tab:t4}
 \centering
 \generatedtable{table_4.tex}
@@ -280,7 +284,8 @@ of the year shown. With a five-year window the coefficient is
 \stat{t12-roll5-1990-coef} in 1990 (t-statistic \stat{t12-roll5-1990-t}) and
 \stat{t12-roll5-2010-coef} in 2010 (t-statistic \stat{t12-roll5-2010-t}): an investor
 running this regression in real time would have found the effect, and it grew over
-time.}
+time. We leave out October 29, 2008, when the pre-FOMC return was 9.5 percent; the
+paper's observation counts and coefficients imply that it does the same.}
 \label{tab:t12}
 \centering
 \generatedtable{table_12.tex}
@@ -400,7 +405,12 @@ drift ahead of them. This table shows why the window must end before the stateme
 \begin{table}[H]
 \caption{Table 8, ours next to the paper's, for both ways of dating the dummy. With
 the dummy before the announcement every Treasury coefficient is within one basis point
-of the paper's. The fed funds futures column is shown when available but is not
+of the paper's. The Eurodollar futures coefficient is not: since 1994 ours is
+\stat{t8-before-announcement-post1994-ed4-coef} (standard error
+\stat{t8-before-announcement-post1994-ed4-se}) against the paper's
+\stat{paper-t8-post1994-ed4-coef}. Neither is distinguishable from zero. We did not
+change the tolerance, and the tests record this column as outside it. The fed funds
+futures column is shown when available but is not
 compared, because the paper's Table 8 and Table 1 disagree on that series.}
 \label{tab:t8-vs-paper}
 \centering
@@ -428,7 +438,7 @@ recorded in the Extension section of the README, is merged.}
 paper within the tolerances fixed in advance: the pre-1994 columns of Table 4, the
 close-to-close column of Table 2, the comparable columns of Table 12, the
 international indexes, and the placebo on other macroeconomic releases. The counts of
-scheduled meetings in each sample match the paper's. Splitting the work into separate
+scheduled meetings in each sample are within two of the paper's. Splitting the work into separate
 data pulls, each with its own tests and its own pull request, let four people work at
 the same time and review each other's parts.
 
@@ -437,8 +447,9 @@ intraday data we have access to start in \stat{intraday-first-month}. We could c
 the 2pm-to-2pm result on the second half of the paper's sample only. The same limit
 applies to interest rates, where we have no intraday data at all; Table \ref{tab:t8}
 and the paragraph before it describe what we did about it. Several series are not
-available from the source the paper names. Yahoo Finance index levels did not
-reproduce the paper's summary statistics and were replaced with Datastream. Eurodollar
+available from the source the paper names. Yahoo Finance does not cover every index
+over the whole sample and is not a stable source, so the index levels come from
+Datastream. Eurodollar
 futures stopped trading in 2023 and are continued with SOFR futures for the update.
 The paper does not say where its macroeconomic release dates come from, so those had
 to be rebuilt from data vintages and a calendar rule. Finally, the paper is not

@@ -73,6 +73,9 @@ COLUMNS = {
 }  # fmt: skip
 # Columns whose coefficient is compared with the paper's in the tests.
 COMPARABLE = ["ED4", "TSY-3M", "TSY-2Y", "TSY-5Y", "TSY-10Y"]
+# Compared, and found outside the one-basis-point tolerance. The tolerance was fixed
+# first and is not changed; the column stays in the tables and the report says it misses.
+OUTSIDE_TOLERANCE = ["ED4"]
 END = "2011-03-30"
 POST1994_START = "1994-09-01"
 # Panel name -> (paper's numbers, label for the printed table)

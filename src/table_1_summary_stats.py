@@ -62,6 +62,10 @@ COMPARABLE = {
                  "ED4", "TSY-3M", "TSY-2Y", "TSY-5Y", "TSY-10Y"],
     "post1980": ["SPX-pre", "ED4", "TSY-3M", "TSY-2Y", "TSY-5Y", "TSY-10Y"],
 }  # fmt: skip
+# Compared on counts only. This row uses 2pm-to-2pm returns from September 1994 in the
+# paper and from September 2003 in ours, so our mean is below the paper's for the reason
+# given in Table 4. It needs intraday data we do not have and cannot be compared.
+COUNTS_ONLY = {"post1994": [], "post1980": ["SPX-pre"]}
 # Rows whose observation counts are on the same basis as ours (NYSE days, not every weekday).
 COMPARABLE_COUNTS = {
     "post1994": ["SPX", "DAX", "FTSE100", "CAC40", "IBEX", "SMI", "TSX", "NKY"],

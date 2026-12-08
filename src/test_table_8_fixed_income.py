@@ -183,9 +183,22 @@ def test_coefficients_are_within_one_basis_point_of_the_paper(tables, name):
     """The window that ends before the statement, against the paper's 2pm-to-2pm window."""
     paper = t8.PANELS[name][0]
     for instrument in t8.COMPARABLE:
+        if instrument in t8.OUTSIDE_TOLERANCE:
+            continue
         ours = tables[name].loc["pre-FOMC dummy", instrument]
         gap = abs(ours - paper[instrument]["coef"])
         assert gap <= pv.TOLERANCES["table8_coef"], (instrument, ours)
+
+
+@needs_data
+@pytest.mark.parametrize("instrument", t8.OUTSIDE_TOLERANCE)
+def test_a_column_reported_as_a_miss_really_misses(tables, instrument):
+    """If this fails the column now matches: take it off the list and out of the report."""
+    gaps = [
+        abs(tables[name].loc["pre-FOMC dummy", instrument] - t8.PANELS[name][0][instrument]["coef"])
+        for name in t8.PANELS
+    ]
+    assert max(gaps) > pv.TOLERANCES["table8_coef"], (instrument, gaps)
 
 
 @needs_data
