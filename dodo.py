@@ -566,6 +566,41 @@ def task_table_5_event_window():
     }
 
 
+def task_update_equity_exhibits():
+    """Update of Figure 1 and Tables 4, 5 and 12 through END_DATE"""
+    return {
+        "actions": ["python ./src/update_equity_exhibits.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/update_equity_exhibits.py",
+            "./src/figure_1_cumulative_returns.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/table_5_event_window.py",
+            "./src/table_12_out_of_sample.py",
+            "./src/clean_intraday_prices.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_4_update.tex",
+            OUTPUT_DIR / "table_5_update.tex",
+            OUTPUT_DIR / "table_12_update.tex",
+            OUTPUT_DIR / "figure_1_update.png",
+            OUTPUT_DIR / "figure_1_update.pdf",
+            DATA_DIR / "table_4_update.parquet",
+            DATA_DIR / "table_5_update.parquet",
+            DATA_DIR / "table_12_update.parquet",
+            DATA_DIR / "figure_1_update.parquet",
+            DATA_DIR / "update_meetings.parquet",
+        ],
+        "clean": True,
+    }
+
+
 def task_table_12_out_of_sample():
     """Table 12: rolling and exponentially weighted regressions"""
     return {

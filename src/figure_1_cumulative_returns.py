@@ -77,7 +77,13 @@ def mean_and_band(paths, overlap_lags=0):
     return mean, mean - half_width, mean + half_width
 
 
-def plot_figure(fomc, other, n_fomc, n_other, path_stem):
+PAPER_TITLE = "SPY cumulative returns around FOMC announcements, Sep 2003 to Mar 2011"
+
+
+def plot_figure(
+    fomc, other, n_fomc, n_other, path_stem,
+    announcement_minute=ANNOUNCEMENT_MINUTE, announcement_label="2:15pm", title=PAPER_TITLE,
+):  # fmt: skip
     """Draw the two average paths with their confidence bands and save the figure."""
     x = np.arange(3 * MINUTES_PER_DAY)
     fig, ax = plt.subplots(figsize=(10, 5))
@@ -92,10 +98,10 @@ def plot_figure(fomc, other, n_fomc, n_other, path_stem):
     ax.axhline(0, color="#888888", linewidth=0.8)
     for boundary in (MINUTES_PER_DAY, 2 * MINUTES_PER_DAY):
         ax.axvline(boundary, color="#cccccc", linewidth=0.8)
-    ax.axvline(ANNOUNCEMENT_MINUTE, color="#444444", linestyle=":", linewidth=1.2)
+    ax.axvline(announcement_minute, color="#444444", linestyle=":", linewidth=1.2)
     ax.annotate(
-        "2:15pm\nannouncement",
-        xy=(ANNOUNCEMENT_MINUTE, ax.get_ylim()[1]),
+        f"{announcement_label}\nannouncement",
+        xy=(announcement_minute, ax.get_ylim()[1]),
         xytext=(6, -4),
         textcoords="offset points",
         va="top",
@@ -117,7 +123,7 @@ def plot_figure(fomc, other, n_fomc, n_other, path_stem):
 
     ax.set_xlim(0, 3 * MINUTES_PER_DAY - 1)
     ax.set_ylabel("Cumulative return (%)")
-    ax.set_title("SPY cumulative returns around FOMC announcements, Sep 2003 to Mar 2011")
+    ax.set_title(title)
     ax.grid(axis="y", color="#eeeeee", linewidth=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(loc="upper left", frameon=False)
@@ -127,29 +133,45 @@ def plot_figure(fomc, other, n_fomc, n_other, path_stem):
     plt.close(fig)
 
 
-if __name__ == "__main__":
-    log_prices = load_log_price_grid()
+def average_paths(start, end, fomc_dates, all_fomc_dates=None):
+    """Average three-day paths for windows centered on fomc_dates and for windows with no meeting.
+
+    all_fomc_dates: every scheduled meeting in the period, if fomc_dates is only some of
+    them, so that a window around any meeting is kept out of the comparison group.
+    Returns (fomc, other, number of FOMC windows, number of other windows); fomc and
+    other are (mean, low, high) from mean_and_band.
+    """
+    log_prices = load_log_price_grid(start=start, end=end)
     paths = build_three_day_paths(log_prices)
+    is_event = log_prices.index.isin(fomc_dates)
+    is_meeting = log_prices.index.isin(fomc_dates if all_fomc_dates is None else all_fomc_dates)
+    contains_meeting = is_meeting[:-2] | is_meeting[1:-1] | is_meeting[2:]
 
-    is_fomc_day = log_prices.index.isin(load_announcement_dates())
-    centered_on_fomc = is_fomc_day[1:-1]
-    contains_fomc = is_fomc_day[:-2] | is_fomc_day[1:-1] | is_fomc_day[2:]
-
-    fomc_paths = paths[centered_on_fomc]
-    other_paths = paths[~contains_fomc]
+    fomc_paths = paths[is_event[1:-1]]
+    other_paths = paths[~contains_meeting]
     fomc = mean_and_band(fomc_paths)
     other = mean_and_band(other_paths, overlap_lags=2)
+    return fomc, other, len(fomc_paths), len(other_paths)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    plot_figure(fomc, other, len(fomc_paths), len(other_paths), OUTPUT_DIR / "figure_1")
+
+def save_paths(fomc, other, path):
+    """Save the two average paths and their bands, one row per minute."""
     pd.DataFrame(
         {
             "fomc_mean": fomc[0], "fomc_low": fomc[1], "fomc_high": fomc[2],
             "other_mean": other[0], "other_low": other[1], "other_high": other[2],
         }
-    ).to_parquet(DATA_DIR / "figure_1.parquet")
+    ).to_parquet(path)  # fmt: skip
 
-    print("FOMC windows:", len(fomc_paths), " other windows:", len(other_paths))
+
+if __name__ == "__main__":
+    fomc, other, n_fomc, n_other = average_paths(SAMPLE_START, SAMPLE_END, load_announcement_dates())
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    plot_figure(fomc, other, n_fomc, n_other, OUTPUT_DIR / "figure_1")
+    save_paths(fomc, other, DATA_DIR / "figure_1.parquet")
+
+    print("FOMC windows:", n_fomc, " other windows:", n_other)
     print("FOMC path at 2pm on announcement day:", round(fomc[0][TWO_PM_MINUTE], 3))
     print("FOMC path at final close:", round(fomc[0][-1], 3))
     print("Other path at final close:", round(other[0][-1], 3))
