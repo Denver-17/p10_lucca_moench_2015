@@ -194,6 +194,20 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "compustat_daily",
+        "doc": "Pull daily S&P 500 levels and SPY prices from Compustat (days after CRSP ends)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_compustat_daily.py",
+        ],
+        "targets": [
+            DATA_DIR / "comp_sp500_daily.parquet",
+            DATA_DIR / "comp_spy_daily.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_compustat_daily.py"],
+        "clean": [],
+    }
+    yield {
         "name": "french_rf",
         "doc": "Pull the daily risk-free rate from Ken French's data library",
         "actions": [
@@ -214,6 +228,8 @@ def task_clean_daily_returns():
             "./src/clean_daily_returns.py",
             DATA_DIR / "crsp_sp500_daily.parquet",
             DATA_DIR / "crsp_spy_daily.parquet",
+            DATA_DIR / "comp_sp500_daily.parquet",
+            DATA_DIR / "comp_spy_daily.parquet",
             DATA_DIR / "french_factors_daily.parquet",
         ],
         "targets": [
