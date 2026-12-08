@@ -1,5 +1,4 @@
 """
-[More documentation coming soon]
 What this pulls:
 - LSEG Datastream Futures on WRDS (library tr_ds_fut), contract family 331:
   CBOT 30-Day Federal Funds futures, mnemonics CFF + MMYY. Daily values from
@@ -21,12 +20,12 @@ Tables in tr_ds_fut:
 from pathlib import Path
 
 import pandas as pd
-import wrds
 
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
-WRDS_USERNAME = config("WRDS_USERNAME")
+# Without them, a missing variable crashes the import (no .env in CI); __main__ still stops a real run
+WRDS_USERNAME = config("WRDS_USERNAME", default="", cast=str)
 START_DATE = config("START_DATE")
 END_DATE = config("END_DATE")
 
@@ -79,6 +78,8 @@ def pull_fed_funds_futures_wrds(
     Pulls the Federal Funds Futures data from WRDS.
     This is necessary before the Databento dataset starts in 2010.
     """
+    import wrds
+
     db = wrds.Connection(wrds_username=wrds_username)
     df = db.raw_sql(build_query(start_date, end_date), date_cols=["date_", "lasttrddate"])
     db.close()

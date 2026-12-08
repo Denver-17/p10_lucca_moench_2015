@@ -23,7 +23,7 @@ from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
 
-# Minute bars are stamped at the end of their minute. 
+# Minute bars are stamped at the start of their minute.
 CUTOFF_2PM = "13:59"
 CUTOFF_145PM = "13:44"
 CUTOFF_1215PM = "12:14" # Important for our update
