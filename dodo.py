@@ -227,7 +227,11 @@ def task_clean_intraday_prices():
     """Clean minute bars into daily open, 2pm and close prices"""
     return {
         "actions": ["python ./src/clean_intraday_prices.py"],
-        "file_dep": ["./src/settings.py", "./src/clean_intraday_prices.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/clean_intraday_prices.py",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
         "targets": [DATA_DIR / "clean_intraday_prices.parquet"],
         "task_dep": ["pull:taq_spy_minute", "pull:databento_es_minute"],
         "clean": [],
