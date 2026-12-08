@@ -136,7 +136,8 @@ def pull_dates():
             if scheduled:
                 scheduled_meetings.loc[len(scheduled_meetings)] = [meeting_date]
 
-    # Checks the CALENDAR_URL to search meeting information from 2021-2026
+    # Checks the CALENDAR_URL to search meeting information starting from the earliest date listed on this page, probably 5 years ago.
+    # Note: 2027 dates are tentative and subject to change, but are currently what the market is pricing in.
     response = session.get(CALENDAR_URL, timeout=TIMEOUT)
     response.raise_for_status()
     time.sleep(delay)
@@ -147,8 +148,8 @@ def pull_dates():
         if len(h4_words) != 3 or h4_words[1:] != ["FOMC", "Meetings"]:
             continue
         year = int(h4_words[0])
-        # Any future years (or past years that shouldn't be here) are skipped.
-        if year < 2021 or year > 2026:
+        # Years before 2021 are skipped, since those come from the historical pages above.
+        if year < 2021:
             continue
 
         year_box = h4.find_parent("div", class_="panel")
@@ -245,7 +246,7 @@ def filter_exceptions(df=scheduled_meetings):
         format="%d-%m-%Y",
     )
 
-    # Lucca and Moench (2015) exclude this paper as the announcement was released early
+    # Lucca and Moench (2015) exclude this date as the announcement was released early
     # to accomodate the Chairman testifying to Congress later that day.
     exception_1996 = pd.to_datetime(["26-03-1996"], format="%d-%m-%Y")
 

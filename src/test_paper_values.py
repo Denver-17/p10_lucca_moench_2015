@@ -84,3 +84,44 @@ def test_table6_dummy_plus_constant_is_the_table1_pre_fomc_mean():
 
 def test_table6_has_one_row_per_index_and_start_date():
     assert set(pv.TABLE_6_POST1994) == set(pv.TABLE_6_POST1980) == set(pv.TABLE_6_POST1980_START)
+
+
+def test_table7_panels_have_the_same_releases_and_all_is_a_union():
+    assert list(pv.TABLE_7_POST1994) == list(pv.TABLE_7_POST1980)
+    for panel in (pv.TABLE_7_POST1994, pv.TABLE_7_POST1980):
+        single = [row["n_events"] for name, row in panel.items() if name != "ALL"]
+        # ALL counts distinct days: more than any one release, fewer than their sum
+        assert max(single) < panel["ALL"]["n_events"] < sum(single)
+        assert all(row["se"] > 0 for row in panel.values())
+
+
+def test_table7_long_sample_has_more_events_than_the_short_one():
+    for name, row in pv.TABLE_7_POST1980.items():
+        assert row["n_events"] > pv.TABLE_7_POST1994[name]["n_events"], name
+
+
+def test_table8_rate_columns_agree_with_table1():
+    """Obs = pre-FOMC + other days, and the dummy is the difference of the Table 1 means."""
+    pairs = [(pv.TABLE_8_POST1994, pv.TABLE_1_POST1994), (pv.TABLE_8_POST1980, pv.TABLE_1_POST1980)]
+    for table8, table1 in pairs:
+        for name in ("ED4", "TSY-3M", "TSY-2Y", "TSY-5Y", "TSY-10Y"):
+            row, pre, other = table8[name], table1[name]["pre"], table1[name]["other"]
+            assert row["obs"] == pre["n"] + other["n"], name
+            assert row["n_fomc"] == pre["n"], name
+            # each number is printed to three decimals, so allow for the rounding of three
+            assert abs(row["coef"] - (pre["mean"] - other["mean"])) < 0.0016, name
+
+
+def test_table8_ff_column_does_not_agree_with_table1():
+    """Why FF is not a replication target: the paper's two tables disagree on it."""
+    for table8, table1 in [
+        (pv.TABLE_8_POST1994, pv.TABLE_1_POST1994),
+        (pv.TABLE_8_POST1980, pv.TABLE_1_POST1980),
+    ]:
+        row, pre, other = table8["FF"], table1["FF"]["pre"], table1["FF"]["other"]
+        assert row["obs"] != pre["n"] + other["n"]
+        assert abs(row["coef"] - (pre["mean"] - other["mean"])) > 0.0016
+
+
+def test_table8_has_a_start_date_for_every_column():
+    assert set(pv.TABLE_8_POST1994) == set(pv.TABLE_8_POST1980) == set(pv.TABLE_8_POST1980_START)

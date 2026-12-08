@@ -218,6 +218,33 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_french_rf.py"],
         "clean": [],
     }
+    yield {
+        "name": "fomc_dates",
+        "doc": "Scrape the Fed's historical and current calendar pages for FOMC meeting dates",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fomc_dates.py"],
+        "targets": [DATA_DIR / "fomc_scheduled_meetings.csv"],
+        "file_dep": ["./src/settings.py", "./src/pull_fomc_dates.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fed_funds_futures_wrds",
+        "doc": "Pull the daily fed funds futures from WRDS Datastream family 331, 1988-2015",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fed_funds_futures_wrds.py"],
+        "targets": [DATA_DIR / "fed_funds_futures_wrds.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_fed_funds_futures_wrds.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fed_funds_futures_databento",
+        "doc": "Pull ZQ settlements and 1:30-1:59pm minute bars, CME via Databento, 2010 onwards",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fed_funds_futures_databento.py"],
+        "targets": [
+            DATA_DIR / "fed_funds_settlements_databento.parquet",
+            DATA_DIR / "fed_funds_minute_bars_databento.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_fed_funds_futures_databento.py"],
+        "clean": [],
+    }
 
 def task_clean_daily_returns():
     """Clean daily S&P 500 and SPY returns and add the risk-free rate"""
@@ -326,6 +353,46 @@ def task_clean_macro_release_dates():
             DATA_DIR / "macro_release_dates_fred.parquet",
         ],
         "targets": [DATA_DIR / "macro_release_dates.parquet"],
+        "clean": [],
+    }
+
+
+def task_clean_fed_funds_futures():
+    """Undupes the WRDS rows, builds the 2pm and 1:45 prices from minute bars"""
+    return {
+        "actions": ["python ./src/clean_fed_funds_futures.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_fed_funds_futures_wrds.py",
+            "./src/pull_fed_funds_futures_databento.py",
+            "./src/clean_fed_funds_futures.py",
+            DATA_DIR / "fed_funds_futures_wrds.parquet",
+            DATA_DIR / "fed_funds_settlements_databento.parquet",
+            DATA_DIR / "fed_funds_minute_bars_databento.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "fed_funds_wrds_clean.parquet",
+            DATA_DIR / "fed_funds_databento_clean.parquet",
+        ],
+        "clean": [],
+    }
+
+
+def task_merge_fed_funds_futures():
+    """Joins WRDS (before June 7, 2010) and Databento into the panel and selected series"""
+    return {
+        "actions": ["python ./src/merge_fed_funds_futures.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/merge_fed_funds_futures.py",
+            DATA_DIR / "fed_funds_wrds_clean.parquet",
+            DATA_DIR / "fed_funds_databento_clean.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            DATA_DIR / "fed_funds_futures_panel.parquet",
+            DATA_DIR / "fed_funds_futures_selected.parquet",
+        ],
         "clean": [],
     }
 
@@ -714,5 +781,122 @@ def task_table_6_international():
             DATA_DIR / "table_6_post1994.parquet",
             DATA_DIR / "table_6_post1980.parquet",
         ],
+        "clean": True,
+    }
+
+
+def task_table_7_other_news():
+    """Table 7: S&P 500 returns on the day before other economic news"""
+    return {
+        "actions": ["python ./src/table_7_other_news.py"],
+        "file_dep": [
+            "./src/table_7_other_news.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "macro_release_dates.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_7.tex",
+            OUTPUT_DIR / "table_7_vs_paper.tex",
+            DATA_DIR / "table_7.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_8_fixed_income():
+    """Table 8: pre-FOMC dummy regressions on Treasury yields and money market futures"""
+    return {
+        "actions": ["python ./src/table_8_fixed_income.py"],
+        # The fed funds futures panel is read when it exists (see the script). Add it
+        # here once the task that builds it is in this file.
+        "file_dep": [
+            "./src/table_8_fixed_income.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_8.tex",
+            OUTPUT_DIR / "table_8_announcement_day.tex",
+            OUTPUT_DIR / "table_8_vs_paper.tex",
+            DATA_DIR / "table_8.parquet",
+        ],
+        "clean": True,
+    }
+
+
+REPORT_TABLES = [
+    "other_series_validation.tex",
+    "other_series_index_check.tex",
+    "other_series_ed4_check.tex",
+    "table_1_post1994.tex",
+    "table_1_post1980.tex",
+    "table_1_vs_paper.tex",
+    "table_2.tex",
+    "table_2_vs_paper.tex",
+    "table_4.tex",
+    "table_5.tex",
+    "table_6_post1994.tex",
+    "table_6_post1980.tex",
+    "table_6_vs_paper.tex",
+    "table_7.tex",
+    "table_7_vs_paper.tex",
+    "table_8.tex",
+    "table_8_announcement_day.tex",
+    "table_8_vs_paper.tex",
+    "table_12.tex",
+]
+REPORT_FIGURES = ["other_series_coverage.png", "other_series_ed4_scatter.png", "figure_1.pdf"]
+# Saved results that the numbers quoted in the text of the report are read from.
+REPORT_NUMBER_SOURCES = [
+    "fomc_scheduled_meetings.csv",
+    "macro_release_dates.parquet",
+    "intraday_window_returns.parquet",
+    "figure_1.parquet",
+    "table_2.parquet",
+    "table_4.parquet",
+    "table_5.parquet",
+    "table_6_post1994.parquet",
+    "table_7.parquet",
+    "table_8.parquet",
+    "table_12.parquet",
+]
+
+
+def task_report_numbers():
+    """Write the numbers quoted in the text of the report to a LaTeX file"""
+    return {
+        "actions": ["python ./src/report_numbers.py"],
+        "file_dep": [
+            "./src/report_numbers.py",
+            "./src/paper_values.py",
+            "./src/settings.py",
+            *[DATA_DIR / file for file in REPORT_NUMBER_SOURCES],
+        ],
+        "targets": [OUTPUT_DIR / "report_numbers.tex"],
+        "clean": True,
+    }
+
+
+def task_compile_report():
+    """Compile the project report (reports/report.pdf)"""
+    return {
+        "actions": [
+            "latexmk -xelatex -halt-on-error -cd ./reports/report.tex",  # Compile
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/report.tex",  # Clean
+        ],
+        "file_dep": [
+            "./reports/report.tex",
+            "./reports/bibliography.bib",
+            "./reports/my_article_header.sty",
+            "./reports/my_common_header.sty",
+            OUTPUT_DIR / "report_numbers.tex",
+            *[OUTPUT_DIR / file for file in REPORT_TABLES + REPORT_FIGURES],
+        ],
+        "targets": ["./reports/report.pdf"],
         "clean": True,
     }
