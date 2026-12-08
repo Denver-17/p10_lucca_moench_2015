@@ -27,9 +27,33 @@ path = "_output/02_example_with_dependencies.ipynb"
 
 
 [dataframes]
+[dataframes.macro_release_dates_fred]
+name = "Macro release dates from FRED/ALFRED (raw)"
+description = "Days on which seven monthly series were published or revised, and the first publication day of each quarter's GNP and GDP, as downloaded from the FRED API."
+sources = ["ALFRED (Federal Reserve Bank of St. Louis)"]
+providers = ["FRED"]
+provider_links = ["https://alfred.stlouisfed.org"]
+pull_method = "FRED API (series/vintagedates and series/observations), src/pull_macro_release_dates.py"
+tags = ["Macro announcements", "Raw"]
+date_col = "release_date"
+path = "_data/macro_release_dates_fred.parquet"
+docs = "Columns: series_id (PAYEMS, INDPRO, HOUST, PPIFGS, PPIACO, CPIAUCSL, PI, GNP, GDP), release_date, and observation_date (the quarter the figure refers to; only for GNP and GDP)."
+
+[dataframes.macro_release_dates]
+name = "Macro release dates, cleaned (Table 7)"
+description = "One row per release of nine U.S. macroeconomic announcements: employment report, initial claims, advance GDP, ISM, industrial production, housing starts, PPI, CPI and personal income."
+sources = ["ALFRED (Federal Reserve Bank of St. Louis)", "Calendar rule for initial claims and ISM"]
+providers = ["FRED"]
+provider_links = ["https://alfred.stlouisfed.org"]
+pull_method = "src/pull_macro_release_dates.py, then src/clean_macro_release_dates.py"
+tags = ["Macro announcements", "Cleaned"]
+date_col = "date"
+path = "_data/macro_release_dates.parquet"
+docs = "Columns: date and event (NFPAY, INCLM, GDPADV, ISM, IP, HS, PPI, CPI, PI). Initial claims (every Thursday, or the trading day before a market holiday) and ISM (first trading day of the month) are built from a rule because ALFRED does not cover them. PPI starts in February 1982."
+
 [dataframes.other_series_fred]
 name = "FRED daily Treasury yields and VIX (raw)"
-description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent) and the VIX close, as downloaded from FRED. Holidays are NaN."
+description = "Raw daily 3M, 2Y, 5Y and 10Y Treasury constant-maturity yields (percent), the 3-month bill discount rate (DTB3) and the VIX close, as downloaded from FRED. Holidays are NaN."
 sources = ["FRED (Federal Reserve Bank of St. Louis)"]
 providers = ["FRED"]
 provider_links = ["https://fred.stlouisfed.org"]
@@ -37,7 +61,7 @@ pull_method = "pandas_datareader (public FRED endpoint), src/pull_other_series.p
 tags = ["Treasury yields", "VIX", "Raw"]
 date_col = "date"
 path = "_data/other_series_fred.parquet"
-docs = "Raw daily FRED series, exactly as downloaded by src/pull_other_series.py. Columns: date, DGS3MO, DGS2, DGS5, DGS10 (yield levels, percent) and VIXCLS (VIX close). Holidays are NaN. Cleaned in src/clean_other_series.py."
+docs = "Raw daily FRED series, exactly as downloaded by src/pull_other_series.py. Columns: date, DGS3MO, DGS2, DGS5, DGS10 (yield levels, percent), VIXCLS (VIX close) and DTB3 (3-month bill secondary-market rate on a discount basis, used only to extend the 3-month yield before DGS3MO starts). Holidays are NaN. Cleaned in src/clean_other_series.py."
 
 
 [dataframes.other_series_fred_monthly]
@@ -54,24 +78,48 @@ docs = "FRED monthly yields GS3M, GS2, GS5 and GS10, pulled only to validate the
 
 [dataframes.other_series_indices]
 name = "International stock index levels (raw)"
-description = "Raw daily closing levels of DAX, FTSE 100, CAC 40, IBEX 35, SMI, TSX and Nikkei 225, as downloaded from Yahoo Finance."
-sources = ["Yahoo Finance"]
-providers = ["Yahoo Finance"]
-provider_links = ["https://finance.yahoo.com"]
-pull_method = "yfinance, src/pull_intl_indices.py"
+description = "Raw daily closing levels of DAX, FTSE 100, CAC 40, IBEX 35, SMI, TSX and Nikkei 225, as downloaded from Refinitiv Datastream through WRDS."
+sources = ["Refinitiv Datastream via WRDS (tr_ds_equities.ds2indexdata)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "wrds, src/pull_intl_indices.py"
 tags = ["Equity indices", "Raw"]
 date_col = "date"
 path = "_data/other_series_indices.parquet"
 docs = "Raw closing levels by local trading date, one column per index (dax, ftse, cac, ibex, smi, tsx, nikkei). Each market's holidays are gaps. Returns are computed in src/clean_other_series.py."
 
+[dataframes.other_series_futures_ed]
+name = "3-month Eurodollar futures settlements (raw)"
+description = "Raw daily settlement prices of CME 3-month Eurodollar futures, one row per contract and day, from Refinitiv Datastream through WRDS."
+sources = ["Refinitiv Datastream via WRDS (tr_ds_fut, class 3907)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "wrds, src/pull_futures.py"
+tags = ["Futures", "Interest rates", "Raw"]
+date_col = "date"
+path = "_data/other_series_futures_ed.parquet"
+docs = "Columns: date, expiry (the contract's last trading day) and settle (futures price, 100 minus the implied rate). Pit and electronic trading combined, December 1981 to June 2023. Duplicate rows in the source are collapsed. Cleaned in src/clean_futures.py."
+
+[dataframes.other_series_futures_sofr]
+name = "3-month SOFR futures settlements (raw)"
+description = "Raw daily settlement prices of CME 3-month SOFR futures, one row per contract and day, from Refinitiv Datastream through WRDS."
+sources = ["Refinitiv Datastream via WRDS (tr_ds_fut, class 4368)", "Databento GLBX.MDP3 (SR3), from April 2026"]
+providers = ["WRDS", "Databento"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com"]
+pull_method = "wrds and databento, src/pull_futures.py and src/pull_databento_sofr.py"
+tags = ["Futures", "Interest rates", "Raw"]
+date_col = "date"
+path = "_data/other_series_futures_sofr.parquet"
+docs = "Columns: date, expiry (the contract's last trading day) and settle (futures price, 100 minus the implied rate), from April 2018. Datastream's table ends 2026-04-03; later days come from Databento, which matched it exactly where they overlap. Used for ED4 once Eurodollar futures stop. Cleaned in src/clean_futures.py."
+
 [dataframes.clean_other_series]
 name = "Other series, cleaned (Part 4)"
-description = "One row per NYSE trading day: Treasury yield changes, VIX level and international index returns."
-sources = ["FRED (Federal Reserve Bank of St. Louis)", "Yahoo Finance"]
-providers = ["FRED", "Yahoo Finance"]
-provider_links = ["https://fred.stlouisfed.org", "https://finance.yahoo.com"]
-pull_method = "src/pull_other_series.py and src/pull_intl_indices.py, then src/clean_other_series.py"
-tags = ["Treasury yields", "VIX", "Equity indices", "Cleaned"]
+description = "One row per NYSE trading day: Treasury yield changes, VIX level, international index returns and the ED4 futures rate change."
+sources = ["FRED (Federal Reserve Bank of St. Louis)", "Refinitiv Datastream via WRDS"]
+providers = ["FRED", "WRDS"]
+provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_other_series.py, src/pull_intl_indices.py and src/pull_futures.py, then src/clean_other_series.py"
+tags = ["Treasury yields", "VIX", "Equity indices", "Futures", "Cleaned"]
 date_col = "date"
 path = "_data/clean_other_series.parquet"
 docs_path = "./docs_src/dataframes/clean_other_series.md"

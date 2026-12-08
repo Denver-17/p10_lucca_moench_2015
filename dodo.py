@@ -25,7 +25,6 @@ DATA_DIR = config("DATA_DIR")
 MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 OS_TYPE = config("OS_TYPE")
-USER = config("USER")
 
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
@@ -111,10 +110,29 @@ def task_pull():
     }
     yield {
         "name": "intl_indices",
-        "doc": "Pull international stock index levels from Yahoo Finance (Part 4)",
+        "doc": "Pull international stock index levels from WRDS Datastream (Part 4)",
         "actions": ["python ./src/settings.py", "python ./src/pull_intl_indices.py"],
         "targets": [DATA_DIR / "other_series_indices.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_intl_indices.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "futures",
+        "doc": "Pull Eurodollar and SOFR futures settlements from WRDS Datastream (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_futures.py"],
+        "targets": [
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_futures.py", "./src/pull_databento_sofr.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "macro_release_dates",
+        "doc": "Pull release dates of macroeconomic data from FRED/ALFRED (Table 7)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_macro_release_dates.py"],
+        "targets": [DATA_DIR / "macro_release_dates_fred.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_macro_release_dates.py"],
         "clean": [],
     }
     yield {
@@ -161,6 +179,49 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_databento_es.py"],
         "clean": [],
     }
+    yield {
+        "name": "crsp_daily",
+        "doc": "Pull daily S&P 500 index and SPY data from CRSP",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_crsp_daily.py",
+        ],
+        "targets": [
+            DATA_DIR / "crsp_sp500_daily.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_crsp_daily.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "french_rf",
+        "doc": "Pull the daily risk-free rate from Ken French's data library",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_french_rf.py",
+        ],
+        "targets": [DATA_DIR / "french_factors_daily.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_french_rf.py"],
+        "clean": [],
+    }
+
+def task_clean_daily_returns():
+    """Clean daily S&P 500 and SPY returns and add the risk-free rate"""
+    return {
+        "actions": ["python ./src/clean_daily_returns.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/clean_daily_returns.py",
+            DATA_DIR / "crsp_sp500_daily.parquet",
+            DATA_DIR / "crsp_spy_daily.parquet",
+            DATA_DIR / "french_factors_daily.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_spy_daily.parquet",
+        ],
+        "clean": [],
+    }
 
 def task_clean_intraday_prices():
     """Clean minute bars into daily open, 2pm and close prices"""
@@ -180,6 +241,7 @@ def task_calc_intraday_window_returns():
         "file_dep": [
             "./src/calc_intraday_window_returns.py",
             DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "clean_spy_daily.parquet",
         ],
         "targets": [DATA_DIR / "intraday_window_returns.parquet"],
         "clean": [],
@@ -195,9 +257,13 @@ def task_clean_other_series():
             "./src/settings.py",
             "./src/pull_other_series.py",
             "./src/pull_intl_indices.py",
+            "./src/pull_futures.py",
+            "./src/clean_futures.py",
             "./src/clean_other_series.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_indices.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
         ],
         "clean": [],
     }
@@ -212,15 +278,34 @@ def task_validate_other_series():
             OUTPUT_DIR / "other_series_validation.tex",
             OUTPUT_DIR / "other_series_index_check.tex",
             OUTPUT_DIR / "other_series_coverage.png",
+            OUTPUT_DIR / "other_series_ed4_check.tex",
+            OUTPUT_DIR / "other_series_ed4_scatter.png",
         ],
         "file_dep": [
             "./src/validate_other_series.py",
+            "./src/pull_futures.py",
             "./src/clean_other_series.py",
             "./src/paper_values.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_fred_monthly.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
             DATA_DIR / "clean_other_series.parquet",
         ],
+        "clean": [],
+    }
+
+
+def task_clean_macro_release_dates():
+    """Clean the macro release dates to one row per release"""
+    return {
+        "actions": ["python ./src/clean_macro_release_dates.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_macro_release_dates.py",
+            "./src/clean_macro_release_dates.py",
+            DATA_DIR / "macro_release_dates_fred.parquet",
+        ],
+        "targets": [DATA_DIR / "macro_release_dates.parquet"],
         "clean": [],
     }
 
@@ -404,4 +489,145 @@ def task_run_pytest():
         "file_dep": src_py_files,
         "clean": True,
         "verbosity": 2,
+    }
+
+
+def task_table_4_alternative_samples():
+    """Table 4: pre-FOMC dummy regressions in alternative samples"""
+    return {
+        "actions": ["python ./src/table_4_alternative_samples.py"],
+        "file_dep": [
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_4.tex", DATA_DIR / "table_4.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_2_main_regression():
+    """Table 2: daily S&P 500 returns around scheduled FOMC announcements"""
+    return {
+        "actions": ["python ./src/table_2_main_regression.py"],
+        "file_dep": [
+            "./src/table_2_main_regression.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_2.tex",
+            OUTPUT_DIR / "table_2_vs_paper.tex",
+            DATA_DIR / "table_2.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_figure_1_cumulative_returns():
+    """Figure 1: cumulative returns around FOMC announcements"""
+    return {
+        "actions": ["python ./src/figure_1_cumulative_returns.py"],
+        "file_dep": [
+            "./src/figure_1_cumulative_returns.py",
+            "./src/fomc_dates.py",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure_1.png",
+            OUTPUT_DIR / "figure_1.pdf",
+            DATA_DIR / "figure_1.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_5_event_window():
+    """Table 5: returns before, at and after the FOMC news"""
+    return {
+        "actions": ["python ./src/table_5_event_window.py"],
+        "file_dep": [
+            "./src/table_5_event_window.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_5.tex", DATA_DIR / "table_5.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_12_out_of_sample():
+    """Table 12: rolling and exponentially weighted regressions"""
+    return {
+        "actions": ["python ./src/table_12_out_of_sample.py"],
+        "file_dep": [
+            "./src/table_12_out_of_sample.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_12.tex", DATA_DIR / "table_12.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_1_summary_stats():
+    """Table 1: summary statistics on pre-FOMC days and other days"""
+    return {
+        "actions": ["python ./src/table_1_summary_stats.py"],
+        "file_dep": [
+            "./src/table_1_summary_stats.py",
+            "./src/fomc_dates.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_1_post1994.tex",
+            OUTPUT_DIR / "table_1_post1980.tex",
+            OUTPUT_DIR / "table_1_vs_paper.tex",
+            DATA_DIR / "table_1_post1994.parquet",
+            DATA_DIR / "table_1_post1980.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_6_international():
+    """Table 6: pre-FOMC dummy regressions on international stock indexes"""
+    return {
+        "actions": ["python ./src/table_6_international.py"],
+        "file_dep": [
+            "./src/table_6_international.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            "./src/paper_values.py",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_6_post1994.tex",
+            OUTPUT_DIR / "table_6_post1980.tex",
+            OUTPUT_DIR / "table_6_vs_paper.tex",
+            DATA_DIR / "table_6_post1994.parquet",
+            DATA_DIR / "table_6_post1980.parquet",
+        ],
+        "clean": True,
     }
