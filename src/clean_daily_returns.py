@@ -5,6 +5,13 @@ Saves two files in DATA_DIR:
   the close-to-close log excess return in percent.
 - clean_spy_daily.parquet: SPY ret, retx, rf (decimals) and volume, used to add
   dividends to the intraday SPY returns and to check TAQ volume.
+
+The log excess return is 100 * (log(1 + ret) - log(1 + rf)), with ret the simple
+return including dividends and rf the daily risk-free rate. The paper does not
+print its formula; this is the standard definition of a log excess return.
+
+Days with no risk-free rate are dropped (Ken French's file is updated with a lag,
+so the most recent days can be missing). The number of dropped days is printed.
 """
 
 from pathlib import Path
@@ -20,6 +27,9 @@ DATA_DIR = Path(config("DATA_DIR"))
 def add_risk_free_rate(returns, french):
     """Merge the daily risk-free rate onto a table of daily returns."""
     merged = returns.merge(french[["date", "rf"]], on="date", how="inner")
+    dropped = len(returns) - len(merged)
+    if dropped:
+        print(f"Dropped {dropped:,} of {len(returns):,} days with no risk-free rate")
     return merged.sort_values("date").reset_index(drop=True)
 
 

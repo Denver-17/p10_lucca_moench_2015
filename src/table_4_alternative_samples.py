@@ -12,6 +12,17 @@ The paper uses the 2pm-to-2pm return from September 1994. We have no intraday
 prices before September 2003, so from September 1994 to September 2003 we use
 the close-to-close return instead. The 1960-1979 and 1980-1993 columns are not
 affected by this and are directly comparable with the paper.
+
+Why the columns that include 1994 to 2003 come out below the paper's. Relative to
+the 2pm-to-2pm window, the close-to-close return on the announcement day
+  - leaves out 2pm to 4pm on the day before, which is part of the drift, and
+  - adds 2:15pm to 4pm after the statement, the market's reaction to the decision,
+    which is close to zero on average but very noisy.
+
+A scheduled meeting only enters the regression if there is a return on that day.
+The FOMC met on November 2, 1965, an Election Day on which the NYSE was closed, so
+that meeting has no return and drops out (523 meetings in 1960-2011, not 524).
+Any meeting that drops out for this reason is printed when the script runs.
 """
 
 from pathlib import Path
@@ -20,7 +31,12 @@ import numpy as np
 import pandas as pd
 
 from fomc_dates import EXCLUDED_DATES, load_announcement_dates
-from fomc_regression import add_event_dummy, annualized_sharpe, run_dummy_regression
+from fomc_regression import (
+    add_event_dummy,
+    annualized_sharpe,
+    format_table,
+    run_dummy_regression,
+)
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -70,6 +86,13 @@ def estimate_sample(returns, fomc_dates, start, end):
     }
 
 
+def meetings_without_return(returns, fomc_dates, start, end):
+    """Scheduled meetings in a sample that have no return (the market was closed)."""
+    days_with_return = set(returns.dropna(subset=["rx"])["date"])
+    in_sample = fomc_dates[(fomc_dates >= start) & (fomc_dates <= end)]
+    return [day for day in in_sample if day not in days_with_return]
+
+
 def build_table():
     """Estimate every sample and return one column per sample."""
     returns = build_return_series()
@@ -85,5 +108,12 @@ if __name__ == "__main__":
     table = build_table()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     table.to_parquet(DATA_DIR / "table_4.parquet")
-    (OUTPUT_DIR / "table_4.tex").write_text(table.to_latex(float_format="%.3f"))
-    print(table.round(3).to_string())
+    printed = format_table(table)
+    (OUTPUT_DIR / "table_4.tex").write_text(printed.to_latex())
+    print(printed.to_string())
+
+    start, end = SAMPLES["1960-2011"]
+    all_meetings = load_announcement_dates(start=start, end=end)
+    dropped = meetings_without_return(build_return_series(), all_meetings, start, end)
+    days = ", ".join(day.strftime("%Y-%m-%d") for day in dropped) or "none"
+    print(f"Scheduled meetings with no return (market closed): {days}")

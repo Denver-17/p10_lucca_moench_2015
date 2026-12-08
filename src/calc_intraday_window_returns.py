@@ -4,6 +4,12 @@ Reads DATA_DIR/clean_intraday_prices.parquet and computes, for SPY and E-mini,
 log price returns (in percent) over the windows used in Table 2 of Lucca and
 Moench (2015), plus volume relative to its prior 21-day average.
 Saves DATA_DIR/intraday_window_returns.parquet.
+
+Excess returns (rx_ columns): for SPY, the dividend paid on the day (ret minus
+retx from CRSP) is added to windows that cross the overnight, and the risk-free
+rate is subtracted. For the E-mini future the price return is used as the excess
+return: a futures position needs no capital, so its return is already in excess
+of the risk-free rate, and the futures price already reflects expected dividends.
 """
 
 from pathlib import Path

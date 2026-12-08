@@ -22,7 +22,7 @@ import pandas as pd
 import statsmodels.api as sm
 
 from fomc_dates import EXCLUDED_DATES, load_announcement_dates
-from fomc_regression import add_event_dummy
+from fomc_regression import add_event_dummy, format_table
 from settings import config
 from table_4_alternative_samples import build_return_series
 
@@ -97,5 +97,6 @@ if __name__ == "__main__":
     table = build_table()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     table.to_parquet(DATA_DIR / "table_12.parquet")
-    (OUTPUT_DIR / "table_12.tex").write_text(table.to_latex(float_format="%.2f"))
-    print(table.round(2).to_string())
+    printed = format_table(table, decimals=2)
+    (OUTPUT_DIR / "table_12.tex").write_text(printed.to_latex())
+    print(printed.to_string())

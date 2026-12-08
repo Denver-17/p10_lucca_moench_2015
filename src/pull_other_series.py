@@ -34,6 +34,10 @@ FRED_OTHER_SERIES = {
     # Closing level only. The paper uses the VIX at 2pm on the previous day,
     # which needs intraday data; we note this substitution in the report.
     "VIXCLS": "CBOE Volatility Index (VIX), daily close",
+    # Used only to extend the 3-month yield back before DGS3MO starts (1981-09-01), because
+    # the paper's post-1980 panel starts in January 1980. Quoted on a DISCOUNT basis, so
+    # clean_other_series.py converts it to a bond-equivalent yield first.
+    "DTB3": "3-Month Treasury Bill Secondary Market Rate, discount basis (percent)",
 }
 
 
