@@ -59,3 +59,28 @@ def test_rate_rows_have_same_pre_fomc_count_in_post1994():
     """All rate rows other than FF share the 132 scheduled meetings."""
     for name in ("ED4", "TSY-3M", "TSY-2Y", "TSY-5Y", "TSY-10Y"):
         assert pv.TABLE_1_POST1994[name]["pre"]["n"] == 132
+
+
+def test_table6_observation_counts_match_table1():
+    """Table 6 post-1994 Obs = pre-FOMC + other-day counts of the same index in Table 1."""
+    for name, row in pv.TABLE_6_POST1994.items():
+        t1 = pv.TABLE_1_POST1994[name]
+        assert row["obs"] == t1["pre"]["n"] + t1["other"]["n"], name
+        assert row["n_fomc"] == t1["pre"]["n"], name
+
+
+def test_table6_sharpe_matches_table1_moments():
+    for name, row in pv.TABLE_6_POST1994.items():
+        pre = pv.TABLE_1_POST1994[name]["pre"]
+        sharpe = math.sqrt(pv.MEETINGS_PER_YEAR) * pre["mean"] / pre["sd"]
+        assert abs(sharpe - row["sharpe"]) < 0.02, name
+
+
+def test_table6_dummy_plus_constant_is_the_table1_pre_fomc_mean():
+    for name, row in pv.TABLE_6_POST1994.items():
+        pre_mean = pv.TABLE_1_POST1994[name]["pre"]["mean"]
+        assert abs(row["coef"] + row["const"] - pre_mean) < 0.03, name
+
+
+def test_table6_has_one_row_per_index_and_start_date():
+    assert set(pv.TABLE_6_POST1994) == set(pv.TABLE_6_POST1980) == set(pv.TABLE_6_POST1980_START)
