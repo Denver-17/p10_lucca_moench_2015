@@ -715,6 +715,7 @@ def task_update_tables_1_2_6():
             DATA_DIR / "table_1_update.parquet",
             DATA_DIR / "table_2_update.parquet",
             DATA_DIR / "table_6_update.parquet",
+            DATA_DIR / "table_6_update_nikkei.parquet",
         ],
         "clean": True,
     }
@@ -878,8 +879,21 @@ REPORT_TABLES = [
     "table_8_announcement_day.tex",
     "table_8_vs_paper.tex",
     "table_12.tex",
+    "table_1_update.tex",
+    "table_2_update.tex",
+    "table_4_update.tex",
+    "table_5_update.tex",
+    "table_6_update.tex",
+    "table_7_update.tex",
+    "table_8_update.tex",
+    "table_12_update.tex",
 ]
-REPORT_FIGURES = ["other_series_coverage.png", "other_series_ed4_scatter.png", "figure_1.pdf"]
+REPORT_FIGURES = [
+    "other_series_coverage.png",
+    "other_series_ed4_scatter.png",
+    "figure_1.pdf",
+    "figure_1_update.pdf",
+]
 # Saved results that the numbers quoted in the text of the report are read from.
 REPORT_NUMBER_SOURCES = [
     "fomc_scheduled_meetings.csv",
@@ -893,6 +907,17 @@ REPORT_NUMBER_SOURCES = [
     "table_7.parquet",
     "table_8.parquet",
     "table_12.parquet",
+    "update_meetings.parquet",
+    "figure_1_update.parquet",
+    "table_2_update.parquet",
+    "table_4_update.parquet",
+    "table_5_update.parquet",
+    "table_6_update.parquet",
+    "table_6_update_nikkei.parquet",
+    "table_7_update.parquet",
+    "table_8_update.parquet",
+    "table_8_update_announcement_day.parquet",
+    "table_12_update.parquet",
 ]
 
 

@@ -20,8 +20,13 @@ What differs from the replication, besides the dates
     the replication. They contain the announcement itself, so they are not
     pre-announcement changes.
 
+The Nikkei has no pre-FOMC return in the paper and a large one in the update. Because
+that is unexpected, nikkei_checks reports three things about it: the mean without the
+largest and smallest returns, the share of meetings with a positive return, and the
+mean in each quarter of the sample.
+
 Saves table_1_update, table_2_update and table_6_update (.tex in OUTPUT_DIR,
-.parquet in DATA_DIR).
+.parquet in DATA_DIR) and table_6_update_nikkei.parquet.
 """
 
 from pathlib import Path
@@ -57,6 +62,33 @@ def build_table_6(clean, fomc_dates, start=UPDATE_START, end=END_DATE):
     return pd.DataFrame(columns)
 
 
+TRIMMED_EACH_SIDE = 5
+NIKKEI_BLOCKS = 4
+
+
+def nikkei_checks(clean, fomc_dates, start=UPDATE_START, end=END_DATE):
+    """Is the Nikkei's mean return on meeting days driven by a few meetings or one period?
+
+    Returns a one-row DataFrame: the mean, the mean without the TRIMMED_EACH_SIDE largest
+    and smallest returns, the share of meetings with a positive return, and how many of
+    NIKKEI_BLOCKS equal-sized consecutive groups of meetings have a positive mean.
+    """
+    sample = clean.loc[clean["date"].between(start, end), ["date", "nikkei"]].dropna()
+    returns = sample.loc[sample["date"].isin(fomc_dates), "nikkei"].reset_index(drop=True)
+    trimmed = returns.sort_values().iloc[TRIMMED_EACH_SIDE:-TRIMMED_EACH_SIDE]
+    block = returns.index * NIKKEI_BLOCKS // len(returns)
+    return pd.DataFrame(
+        {
+            "meetings": [float(len(returns))],
+            "mean": [returns.mean()],
+            "trimmed mean": [trimmed.mean()],
+            "share positive": [(returns > 0).mean()],
+            "blocks": [float(NIKKEI_BLOCKS)],
+            "blocks with positive mean": [float((returns.groupby(block).mean() > 0).sum())],
+        }
+    )
+
+
 def build_table_1(panel, fomc_dates, start=UPDATE_START, end=END_DATE):
     """Summary statistics of every series of Table 1 from start to end, one row per series."""
     result = {}
@@ -85,4 +117,8 @@ if __name__ == "__main__":
     save_table(build_table_2(table_2.build_return_table(), fomc_dates), "table_2_update")
     clean = pd.read_parquet(DATA_DIR / "clean_other_series.parquet")
     save_table(build_table_6(clean, fomc_dates), "table_6_update")
+    checks = nikkei_checks(clean, fomc_dates)
+    checks.to_parquet(DATA_DIR / "table_6_update_nikkei.parquet")
+    print("\nNikkei checks")
+    print(checks.round(3).T.to_string(header=False))
     save_table_1(build_table_1(table_1.build_panel(), fomc_dates))

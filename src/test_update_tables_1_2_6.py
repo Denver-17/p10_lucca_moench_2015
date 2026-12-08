@@ -36,6 +36,17 @@ def test_table_6_counts_only_the_meetings_inside_the_sample():
     assert table.loc["pre-FOMC dummy"].between(0.97, 1.03).all()
 
 
+def test_nikkei_checks_see_through_one_extreme_meeting():
+    days = pd.bdate_range("2011-04-01", periods=40)
+    returns = np.full(40, 0.1)
+    returns[0] = 50.0  # one extreme meeting
+    clean = pd.DataFrame({"date": days, "nikkei": returns})
+    checks = update.nikkei_checks(clean, days, days[0], days[-1]).iloc[0]
+    assert checks["meetings"] == 40
+    assert checks["mean"] > 1.0 and checks["trimmed mean"] == pytest.approx(0.1)
+    assert checks["share positive"] == 1.0 and checks["blocks with positive mean"] == 4
+
+
 def test_table_2_puts_every_column_on_the_same_sample():
     columns = ["rx_close", "rx_2pm2pm", "r_2pm_close", "rx_close_2pm", "rx_close2_2pm"]
     returns = pd.DataFrame({"date": DAYS} | {c: one_on_meeting_days() for c in columns})

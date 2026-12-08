@@ -273,17 +273,17 @@ if __name__ == "__main__":
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     table = validation_table(clean, raw_daily, monthly)
     (OUTPUT_DIR / "other_series_validation.tex").write_text(
-        table.to_latex(index=False, na_rep="--")
+        table.to_latex(index=False, na_rep="--", escape=True)
     )
     plot_coverage(coverage_by_year(clean), OUTPUT_DIR / "other_series_coverage.png")
     index_table = index_vs_paper(clean)
     (OUTPUT_DIR / "other_series_index_check.tex").write_text(
-        index_table.to_latex(index=False, float_format="%.3f")
+        index_table.to_latex(index=False, float_format="%.3f", escape=True)
     )
     ed_settles = pf.load_settlements("ed")
     ed4_table = ed4_check_table(clean, ed_settles)
     (OUTPUT_DIR / "other_series_ed4_check.tex").write_text(
-        ed4_table.to_latex(index=False, na_rep="--")
+        ed4_table.to_latex(index=False, na_rep="--", escape=True)
     )
     plot_ed4_scatter(clean, OUTPUT_DIR / "other_series_ed4_scatter.png")
     print(table.to_string(index=False))

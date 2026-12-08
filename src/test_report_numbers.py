@@ -104,6 +104,59 @@ def _write_every_source(data_dir):
     ).to_parquet(data_dir / "table_8.parquet")
 
 
+def _write_every_update_source(data_dir):
+    """Small files with the layout each update script saves."""
+
+    def ones(rows, columns):
+        return pd.DataFrame(1.0, index=rows, columns=columns)
+
+    ones(
+        ["pre-FOMC dummy", "pre-FOMC dummy s.e.", "Const.", "Annual ex-return FOMC",
+         "Annual ex-return non-FOMC", "N. of FOMC"],
+        ["2003-2011", "2011-2026"],
+    ).to_parquet(data_dir / "table_4_update.parquet")  # fmt: skip
+    ones(["coef", "se", "Sharpe ratio"], ["2pm-to-2pm (1)", "2pm-to-close"]).to_parquet(
+        data_dir / "table_2_update.parquet"
+    )
+    ones(
+        ["Sum before", "Sum before p-value", "Sum after", "Sum after p-value"],
+        ["2011-2026 coef.", "2011-2026 s.e."],
+    ).to_parquet(data_dir / "table_5_update.parquet")
+    ones(["pre-FOMC dummy", "pre-FOMC dummy s.e."], [*rn.EUROPE, "TSX", "NKY"]).to_parquet(
+        data_dir / "table_6_update.parquet"
+    )
+    ones([0], ["trimmed mean", "share positive", "blocks", "blocks with positive mean"]).to_parquet(
+        data_dir / "table_6_update_nikkei.parquet"
+    )
+    ones(["Pre-news dummy", "s.e.", "t-stat"], ["NFPAY", "CPI", "ALL"]).to_parquet(
+        data_dir / "table_7_update.parquet"
+    )
+    for name in ("table_8_update", "table_8_update_announcement_day"):
+        ones(["pre-FOMC dummy", "t-stat"], ["ED4", *rn.TREASURIES]).to_parquet(
+            data_dir / f"{name}.parquet"
+        )
+    rows = pd.MultiIndex.from_product([["Five years rolling"], ["pre-FOMC dummy", "t-stat"]])
+    ones(rows, ["2010", "2015", "2020", "2025"]).to_parquet(data_dir / "table_12_update.parquet")
+    pd.DataFrame({"fomc_mean": np.zeros(3 * 391), "other_mean": np.zeros(3 * 391)}).to_parquet(
+        data_dir / "figure_1_update.parquet"
+    )
+    pd.DataFrame({"date": pd.to_datetime(["2011-04-27", "2026-10-28"]), "rx": 0.1}).to_parquet(
+        data_dir / "update_meetings.parquet"
+    )
+
+
+def test_update_gap_uses_both_standard_errors():
+    table = pd.DataFrame(
+        {"2003-2011": [0.5, 0.3, 0.0, 4.0, -1.0, 61.0], "2011-2026": [0.1, 0.4, 0.04, 1.0, 10.0, 124.0]},
+        index=["pre-FOMC dummy", "pre-FOMC dummy s.e.", "Const.", "Annual ex-return FOMC",
+               "Annual ex-return non-FOMC", "N. of FOMC"],
+    )  # fmt: skip
+    numbers = rn.update_table_4_numbers(table)
+    assert numbers["u-gap"] == "0.40" and numbers["u-gap-se"] == "0.50"  # sqrt(0.09 + 0.16)
+    assert numbers["u-gap-t"] == "0.8" and numbers["u-drop-percent"] == "80"
+    assert numbers["u-after-meetings"] == "124"
+
+
 def test_missing_tables_are_skipped_not_an_error(tmp_path):
     numbers = rn.collect_numbers(tmp_path)
     assert "paper-t2-2pm-coef" in numbers
@@ -113,6 +166,7 @@ def test_missing_tables_are_skipped_not_an_error(tmp_path):
 def test_every_key_used_in_the_report_is_defined_by_the_code(tmp_path):
     """A key the code never defines would print as ?? in the report."""
     _write_every_source(tmp_path)
+    _write_every_update_source(tmp_path)
     defined = set(rn.collect_numbers(tmp_path))
     used = set(re.findall(r"\\stat\{([^}]+)\}", REPORT.read_text()))
     assert used, "the report quotes no generated numbers"
