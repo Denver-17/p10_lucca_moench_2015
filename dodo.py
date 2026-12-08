@@ -720,6 +720,35 @@ def task_update_tables_1_2_6():
     }
 
 
+def task_update_tables_7_8():
+    """Update of Tables 7 and 8 through END_DATE"""
+    return {
+        "actions": ["python ./src/update_tables_7_8.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/update_tables_7_8.py",
+            "./src/update_equity_exhibits.py",
+            "./src/table_7_other_news.py",
+            "./src/table_8_fixed_income.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "macro_release_dates.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_7_update.tex",
+            OUTPUT_DIR / "table_8_update.tex",
+            OUTPUT_DIR / "table_8_update_announcement_day.tex",
+            DATA_DIR / "table_7_update.parquet",
+            DATA_DIR / "table_8_update.parquet",
+            DATA_DIR / "table_8_update_announcement_day.parquet",
+        ],
+        "clean": True,
+    }
+
+
 def task_table_12_out_of_sample():
     """Table 12: rolling and exponentially weighted regressions"""
     return {

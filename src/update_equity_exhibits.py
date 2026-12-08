@@ -123,10 +123,13 @@ def build_figure_1(all_meetings):
     return n_fomc, n_other, fomc[0][window_end], fomc[0][-1], other[0][-1]
 
 
+COUNT_ROWS = ("Obs.", "N. of FOMC", "No. of events")
+
+
 def save_table(table, name, decimals=3):
     """Save a table as .parquet and .tex and print it."""
     table.to_parquet(DATA_DIR / f"{name}.parquet")
-    printed = format_table(table, decimals=decimals)
+    printed = format_table(table, decimals=decimals, count_rows=COUNT_ROWS)
     (OUTPUT_DIR / f"{name}.tex").write_text(printed.to_latex())
     print(f"\n{name}")
     print(printed.to_string())
