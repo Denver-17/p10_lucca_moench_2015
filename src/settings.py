@@ -157,6 +157,10 @@ FIXED_CONSTANTS = {
     "END_DATE": datetime.strptime("2026-11-30", "%Y-%m-%d"),
     # Last date of the paper's sample (Lucca and Moench 2015, through Mar 2011).
     "REPLICATION_END_DATE": datetime.strptime("2011-03-31", "%Y-%m-%d"),
+    # First day of the ED4 series. Before mid-1983 the Eurodollar curve was only four
+    # contracts deep, so a fourth contract with a prior-day price is often missing; the
+    # last such day in the data is 1983-06-14. The paper's own ED4 starts later (1986).
+    "ED4_FIRST_DATE": datetime.strptime("1983-07-01", "%Y-%m-%d"),
 }
 
 

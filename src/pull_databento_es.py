@@ -15,21 +15,35 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 START_DATE = config("START_DATE")
 END_DATE = config("END_DATE")
-DATABENTO_API_KEY = config("DATABENTO_API_KEY")
-
 FIRST_AVAILABLE_DATE = pd.Timestamp("2010-06-06")
+
+
+REQUEST = {
+    "dataset": "GLBX.MDP3",
+    "symbols": ["ES.v.0"],
+    "stype_in": "continuous",
+    "schema": "ohlcv-1m",
+}
+
+
+def assert_request_is_free(client, start, end):
+    """Stop unless Databento quotes this request at $0.
+
+    These bars cost nothing on our subscription. Prices and plans can change, so
+    the cost is checked before every download and nothing is pulled if it is not zero.
+    """
+    cost = client.metadata.get_cost(start=start, end=end, **REQUEST)
+    if cost > 0:
+        raise SystemExit(
+            f"Databento quotes ${cost:.2f} for E-mini bars {start} to {end}; "
+            "expected $0. Nothing was downloaded."
+        )
 
 
 def pull_es_minute_bars(client, start, end):
     """Return E-mini one-minute bars (open, high, low, close, volume) from start to end."""
-    data = client.timeseries.get_range(
-        dataset="GLBX.MDP3",
-        symbols=["ES.v.0"],
-        stype_in="continuous",
-        schema="ohlcv-1m",
-        start=start,
-        end=end,
-    )
+    assert_request_is_free(client, start, end)
+    data = client.timeseries.get_range(start=start, end=end, **REQUEST)
     return data.to_df().reset_index()
 
 
@@ -39,7 +53,7 @@ if __name__ == "__main__":
     first_date = max(FIRST_AVAILABLE_DATE, pd.Timestamp(START_DATE))
     last_date = pd.Timestamp(END_DATE)
 
-    client = db.Historical(DATABENTO_API_KEY)
+    client = db.Historical(config("DATABENTO_API_KEY"))
     for year in range(first_date.year, last_date.year + 1):
         path = output_dir / f"databento_es_minute_{year}.parquet"
         if path.exists():

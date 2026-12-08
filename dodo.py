@@ -25,7 +25,6 @@ DATA_DIR = config("DATA_DIR")
 MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 OS_TYPE = config("OS_TYPE")
-USER = config("USER")
 
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
@@ -111,10 +110,29 @@ def task_pull():
     }
     yield {
         "name": "intl_indices",
-        "doc": "Pull international stock index levels from Yahoo Finance (Part 4)",
+        "doc": "Pull international stock index levels from WRDS Datastream (Part 4)",
         "actions": ["python ./src/settings.py", "python ./src/pull_intl_indices.py"],
         "targets": [DATA_DIR / "other_series_indices.parquet"],
         "file_dep": ["./src/settings.py", "./src/pull_intl_indices.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "futures",
+        "doc": "Pull Eurodollar and SOFR futures settlements from WRDS Datastream (Part 4)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_futures.py"],
+        "targets": [
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_futures.py", "./src/pull_databento_sofr.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "macro_release_dates",
+        "doc": "Pull release dates of macroeconomic data from FRED/ALFRED (Table 7)",
+        "actions": ["python ./src/settings.py", "python ./src/pull_macro_release_dates.py"],
+        "targets": [DATA_DIR / "macro_release_dates_fred.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_macro_release_dates.py"],
         "clean": [],
     }
     yield {
@@ -192,6 +210,7 @@ def task_clean_daily_returns():
     return {
         "actions": ["python ./src/clean_daily_returns.py"],
         "file_dep": [
+            "./src/settings.py",
             "./src/clean_daily_returns.py",
             DATA_DIR / "crsp_sp500_daily.parquet",
             DATA_DIR / "crsp_spy_daily.parquet",
@@ -238,9 +257,13 @@ def task_clean_other_series():
             "./src/settings.py",
             "./src/pull_other_series.py",
             "./src/pull_intl_indices.py",
+            "./src/pull_futures.py",
+            "./src/clean_futures.py",
             "./src/clean_other_series.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_indices.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
+            DATA_DIR / "other_series_futures_sofr.parquet",
         ],
         "clean": [],
     }
@@ -255,15 +278,34 @@ def task_validate_other_series():
             OUTPUT_DIR / "other_series_validation.tex",
             OUTPUT_DIR / "other_series_index_check.tex",
             OUTPUT_DIR / "other_series_coverage.png",
+            OUTPUT_DIR / "other_series_ed4_check.tex",
+            OUTPUT_DIR / "other_series_ed4_scatter.png",
         ],
         "file_dep": [
             "./src/validate_other_series.py",
+            "./src/pull_futures.py",
             "./src/clean_other_series.py",
             "./src/paper_values.py",
             DATA_DIR / "other_series_fred.parquet",
             DATA_DIR / "other_series_fred_monthly.parquet",
+            DATA_DIR / "other_series_futures_ed.parquet",
             DATA_DIR / "clean_other_series.parquet",
         ],
+        "clean": [],
+    }
+
+
+def task_clean_macro_release_dates():
+    """Clean the macro release dates to one row per release"""
+    return {
+        "actions": ["python ./src/clean_macro_release_dates.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_macro_release_dates.py",
+            "./src/clean_macro_release_dates.py",
+            DATA_DIR / "macro_release_dates_fred.parquet",
+        ],
+        "targets": [DATA_DIR / "macro_release_dates.parquet"],
         "clean": [],
     }
 

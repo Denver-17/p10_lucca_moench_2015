@@ -33,7 +33,10 @@ def pull_french_factors_daily(url=URL):
     factors = ["mkt_rf", "smb", "hml", "rf"]
     df = pd.DataFrame(rows, columns=["date"] + factors)
     df["date"] = pd.to_datetime(df["date"], format="%Y%m%d")
-    df[factors] = df[factors].astype(float) / 100
+    df[factors] = df[factors].astype(float)
+    # French marks missing values with -99.99 or -999. The daily factor file has
+    # none, but they are set to NaN here so they could never pass as returns.
+    df[factors] = df[factors].where(df[factors] > -99) / 100
     return df
 
 

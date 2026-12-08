@@ -33,3 +33,24 @@ def run_dummy_regression(df, y, dummies, constant=True):
 def annualized_sharpe(event_returns, events_per_year=8):
     """Annualized Sharpe ratio of a strategy that holds stocks only on event windows."""
     return np.sqrt(events_per_year) * event_returns.mean() / event_returns.std()
+
+
+def format_table(table, decimals=3, count_rows=("Obs.", "N. of FOMC")):
+    """Return the table as text: whole numbers for counts, fixed decimals elsewhere.
+
+    A count such as the number of observations has no decimals, so printing
+    12890.000 would suggest a precision that does not exist. Missing cells are
+    left blank. Works for a plain index and for a (panel, row) MultiIndex.
+    """
+    def cell(row_label, value):
+        if value != value:  # NaN
+            return ""
+        if row_label in count_rows:
+            return f"{value:,.0f}"
+        return f"{value:.{decimals}f}"
+
+    out = table.astype(object).copy()
+    for row in table.index:
+        label = row[-1] if isinstance(row, tuple) else row
+        out.loc[row] = [cell(label, value) for value in table.loc[row]]
+    return out

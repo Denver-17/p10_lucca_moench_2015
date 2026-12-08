@@ -20,3 +20,7 @@ def test_replication_window_precedes_update_window():
     end = settings.config("END_DATE")
     assert isinstance(start, datetime)
     assert start < rep_end < end
+
+def test_ed4_first_date_is_a_committed_constant_not_overridable(monkeypatch):
+    monkeypatch.setenv("ED4_FIRST_DATE", "2000-01-01")
+    assert settings.config("ED4_FIRST_DATE") == settings.FIXED_CONSTANTS["ED4_FIRST_DATE"]

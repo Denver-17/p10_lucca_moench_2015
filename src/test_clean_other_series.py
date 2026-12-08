@@ -102,3 +102,44 @@ def test_index_levels_that_are_not_positive_are_ignored():
     days = pd.DatetimeIndex(["2019-10-10", "2019-10-11"])
     out = cos.clean_index_returns(levels, days).set_index("date")
     assert np.isclose(out.loc["2019-10-11", "cac"], 100 * np.log(1.01))
+
+
+def test_bond_equivalent_yield_of_a_discount_rate():
+    assert np.isclose(cos.bond_equivalent_yield(10.0), 365 * 10 / (360 - 10 * 91 / 100))
+    assert cos.bond_equivalent_yield(10.0) > 10.0  # a bond-equivalent yield is higher
+
+
+def test_three_month_change_switches_series_without_differencing_across_them():
+    days = pd.DatetimeIndex(pd.bdate_range("2000-01-03", "2000-01-10"))
+    bills = pd.Series([5.0, 5.1, 5.2, 5.3, 5.4, 5.5], index=days)
+    constant_maturity = pd.Series([np.nan, np.nan, 5.9, 6.0, 6.2, 6.1], index=days)
+    raw = pd.DataFrame({"DGS3MO": constant_maturity, "DTB3": bills})
+    out = cos.three_month_changes(raw, days)
+    by = cos.bond_equivalent_yield(bills)
+    # up to and including the first DGS3MO day: bill changes
+    assert np.isnan(out.iloc[0])
+    assert np.isclose(out.iloc[1], by.iloc[1] - by.iloc[0])
+    assert np.isclose(out.iloc[2], by.iloc[2] - by.iloc[1])  # not 5.9 minus a bill level
+    # afterwards: DGS3MO changes
+    assert np.isclose(out.iloc[3], 0.1)
+    assert np.isclose(out.iloc[4], 0.2)
+    assert np.isclose(out.iloc[5], -0.1)
+
+
+def test_three_month_change_is_unchanged_without_a_dtb3_column():
+    days = pd.DatetimeIndex(pd.bdate_range("2000-01-03", "2000-01-06"))
+    raw = pd.DataFrame({"DGS3MO": [5.0, 5.2, np.nan, 5.5]}, index=days)
+    out = cos.three_month_changes(raw, days)
+    assert np.isnan(out.iloc[0]) and np.isclose(out.iloc[1], 0.2)
+    assert np.isnan(out.iloc[2])  # bond holiday stays NaN
+    assert np.isclose(out.iloc[3], 0.3)
+
+
+def test_bond_holiday_after_the_switch_is_not_filled_from_bills():
+    days = pd.DatetimeIndex(pd.bdate_range("2000-01-03", "2000-01-07"))
+    raw = pd.DataFrame(
+        {"DGS3MO": [5.0, 5.2, np.nan, 5.5, 5.6], "DTB3": [4.9, 5.0, 5.1, 5.2, 5.3]}, index=days
+    )
+    out = cos.three_month_changes(raw, days)
+    assert np.isnan(out.iloc[2])
+    assert np.isclose(out.iloc[3], 0.3)  # spans the holiday, measured on DGS3MO
