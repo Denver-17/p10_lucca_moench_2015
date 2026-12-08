@@ -204,6 +204,33 @@ def task_pull():
         "file_dep": ["./src/settings.py", "./src/pull_french_rf.py"],
         "clean": [],
     }
+    yield {
+        "name": "fomc_dates",
+        "doc": "Scrape the Fed's historical and current calendar pages for FOMC meeting dates",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fomc_dates.py"],
+        "targets": [DATA_DIR / "fomc_scheduled_meetings.csv"],
+        "file_dep": ["./src/settings.py", "./src/pull_fomc_dates.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fed_funds_futures_wrds",
+        "doc": "Pull the daily fed funds futures from WRDS Datastream family 331, 1988-2015",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fed_funds_futures_wrds.py"],
+        "targets": [DATA_DIR / "fed_funds_futures_wrds.parquet"],
+        "file_dep": ["./src/settings.py", "./src/pull_fed_funds_futures_wrds.py"],
+        "clean": [],
+    }
+    yield {
+        "name": "fed_funds_futures_databento",
+        "doc": "Pull ZQ settlements and 1:30-1:59pm minute bars, CME via Databento, 2010 onwards",
+        "actions": ["python ./src/settings.py", "python ./src/pull_fed_funds_futures_databento.py"],
+        "targets": [
+            DATA_DIR / "fed_funds_settlements_databento.parquet",
+            DATA_DIR / "fed_funds_minute_bars_databento.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_fed_funds_futures_databento.py"],
+        "clean": [],
+    }
 
 def task_clean_daily_returns():
     """Clean daily S&P 500 and SPY returns and add the risk-free rate"""
@@ -306,6 +333,46 @@ def task_clean_macro_release_dates():
             DATA_DIR / "macro_release_dates_fred.parquet",
         ],
         "targets": [DATA_DIR / "macro_release_dates.parquet"],
+        "clean": [],
+    }
+
+
+def task_clean_fed_funds_futures():
+    """Undupes the WRDS rows, builds the 2pm and 1:45 prices from minute bars"""
+    return {
+        "actions": ["python ./src/clean_fed_funds_futures.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/pull_fed_funds_futures_wrds.py",
+            "./src/pull_fed_funds_futures_databento.py",
+            "./src/clean_fed_funds_futures.py",
+            DATA_DIR / "fed_funds_futures_wrds.parquet",
+            DATA_DIR / "fed_funds_settlements_databento.parquet",
+            DATA_DIR / "fed_funds_minute_bars_databento.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "fed_funds_wrds_clean.parquet",
+            DATA_DIR / "fed_funds_databento_clean.parquet",
+        ],
+        "clean": [],
+    }
+
+
+def task_merge_fed_funds_futures():
+    """Joins WRDS (before June 7, 2010) and Databento into the panel and selected series"""
+    return {
+        "actions": ["python ./src/merge_fed_funds_futures.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/merge_fed_funds_futures.py",
+            DATA_DIR / "fed_funds_wrds_clean.parquet",
+            DATA_DIR / "fed_funds_databento_clean.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            DATA_DIR / "fed_funds_futures_panel.parquet",
+            DATA_DIR / "fed_funds_futures_selected.parquet",
+        ],
         "clean": [],
     }
 
