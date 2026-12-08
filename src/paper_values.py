@@ -87,6 +87,79 @@ TABLE_6_POST1980_START = {
     "SMI": "1988-07-01", "TSX": "1980-01-01", "NKY": "1980-01-01",
 }
 
+# ---- Table 7: S&P 500 returns ahead of other economic news ----
+# Transcribed from the paper's Table 7. The dependent variable is the daily close-to-close
+# cum-dividend log excess return on the S&P 500 (percent). "coef"/"se" are the pre-news
+# dummy (one on the trading day before the release) and its robust standard error;
+# "n_events" is the number of releases. A constant is included but not printed.
+# "ALL" is one dummy for the day before any of the nine releases; its event count is the
+# number of distinct days, which is why it is below the sum of the nine columns.
+def _t7(coef, se, n_events):
+    return {"coef": coef, "se": se, "n_events": n_events}
+
+
+TABLE_7_POST1994 = {  # September 1, 1994 to March 30, 2011
+    "NFPAY": _t7(-0.08, 0.09, 198),
+    "INCLM": _t7(-0.01, 0.05, 861),
+    "GDPADV": _t7(0.07, 0.14, 66),
+    "ISM": _t7(-0.09, 0.08, 199),
+    "IP": _t7(0.01, 0.09, 211),
+    "HS": _t7(0.13, 0.09, 197),
+    "PPI": _t7(-0.10, 0.08, 204),
+    "CPI": _t7(-0.09, 0.10, 206),
+    "PI": _t7(-0.01, 0.08, 201),
+    "ALL": _t7(-0.04, 0.04, 1866),
+}
+TABLE_7_POST1980 = {  # January 2, 1980 to March 30, 2011
+    "NFPAY": _t7(-0.08, 0.06, 369),
+    "INCLM": _t7(0.04, 0.03, 1627),
+    "GDPADV": _t7(0.02, 0.10, 125),
+    "ISM": _t7(0.04, 0.05, 375),
+    "IP": _t7(0.01, 0.06, 386),
+    "HS": _t7(-0.02, 0.08, 372),
+    "PPI": _t7(-0.11, 0.06, 375),  # the only starred coefficient in the table (10% level)
+    "CPI": _t7(-0.08, 0.07, 381),
+    "PI": _t7(0.04, 0.05, 374),
+    "ALL": _t7(-0.00, 0.03, 3561),
+}
+
+# ---- Table 8: fixed income instruments (pre-FOMC dummy and a constant) ----
+# Transcribed from the paper's Table 8. Daily changes in yields or implied rates, in
+# percentage points. "coef"/"se" are the pre-FOMC dummy and its robust standard error;
+# "obs" the number of days; "n_fomc" the number of scheduled meetings.
+# The paper's FF column does not agree with its own Table 1: the Table 8 dummy is +0.001
+# with a standard error of 0.001, while Table 1 gives a pre-FOMC mean of -0.005 against
+# -0.001 on other days with a standard deviation of 0.034 on 132 meetings (so a standard
+# error near 0.003), and the observation counts differ too (4,322 against 132 + 4,032).
+# The other five columns agree with Table 1 (see test_paper_values.py). FF is therefore
+# transcribed as printed but is not used as a replication target.
+def _t8(coef, se, const, const_se, obs, n_fomc):
+    return {"coef": coef, "se": se, "const": const, "const_se": const_se,
+            "obs": obs, "n_fomc": n_fomc}
+
+
+TABLE_8_POST1994 = {  # September 1, 1994 to March 30, 2011
+    "FF": _t8(0.001, 0.001, -0.002, 0.0004, 4322, 131),
+    "ED4": _t8(0.007, 0.006, -0.001, 0.001, 4325, 132),
+    "TSY-3M": _t8(0.001, 0.004, -0.001, 0.001, 4210, 132),
+    "TSY-2Y": _t8(0.006, 0.004, -0.002, 0.001, 4325, 132),
+    "TSY-5Y": _t8(0.001, 0.004, -0.001, 0.001, 4325, 132),
+    "TSY-10Y": _t8(-0.002, 0.004, -0.001, 0.001, 4325, 132),
+}
+TABLE_8_POST1980 = {  # each column from the month below to March 30, 2011
+    "FF": _t8(0.002, 0.001, -0.002, 0.0004, 5765, 170),
+    "ED4": _t8(0.008, 0.006, -0.001, 0.001, 6454, 193),
+    "TSY-3M": _t8(-0.010, 0.007, -0.001, 0.001, 7867, 245),
+    "TSY-2Y": _t8(-0.004, 0.005, -0.001, 0.001, 7986, 245),
+    "TSY-5Y": _t8(-0.006, 0.005, -0.001, 0.001, 7986, 245),
+    "TSY-10Y": _t8(-0.009, 0.005, -0.001, 0.001, 7986, 245),  # starred at the 10% level
+}
+# First day of each column in the post-1980 panel (the bottom row of the paper's table).
+TABLE_8_POST1980_START = {
+    "FF": "1988-12-01", "ED4": "1986-04-01", "TSY-3M": "1980-01-02",
+    "TSY-2Y": "1980-01-02", "TSY-5Y": "1980-01-02", "TSY-10Y": "1980-01-02",
+}
+
 # ---- Table 2: regressions of SPX log excess returns, Sep 1 1994 to Mar 2011 ----
 # Column keys: window. "coef" is the dummy coefficient, "se" its robust (Huber-
 # White) standard error. "dummy" says which dummy the coefficient belongs to.
@@ -136,4 +209,15 @@ TOLERANCES = {
     "table2_coef": 0.05,
     "table2_sharpe": 0.10,
     "table2_obs": 2,
+    # Table 7. Committed before any Table 7 result was computed. A coefficient passes if
+    # it is within the larger of this floor (the Table 2 tolerance) and the paper's own
+    # standard error for that column: our release dates come from a different source, and
+    # with as few as 66 events a handful of differently dated releases moves the estimate
+    # by a fraction of a standard error.
+    "table7_coef_floor": 0.05,
+    "table7_events_relative": 0.03,  # event counts within 3% (as for the release dates)
+    # Table 8. Committed before any Table 8 result was computed. Yield changes are in
+    # percentage points, so 0.01 is one basis point. The paper's finding is that every
+    # coefficient is within about one basis point of zero.
+    "table8_coef": 0.01,
 }
