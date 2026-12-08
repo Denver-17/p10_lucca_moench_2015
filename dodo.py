@@ -25,7 +25,6 @@ DATA_DIR = config("DATA_DIR")
 MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 OS_TYPE = config("OS_TYPE")
-USER = config("USER")
 
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
@@ -490,4 +489,76 @@ def task_run_pytest():
         "file_dep": src_py_files,
         "clean": True,
         "verbosity": 2,
+    }
+
+
+def task_table_4_alternative_samples():
+    """Table 4: pre-FOMC dummy regressions in alternative samples"""
+    return {
+        "actions": ["python ./src/table_4_alternative_samples.py"],
+        "file_dep": [
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_4.tex", DATA_DIR / "table_4.parquet"],
+        "clean": True,
+    }
+
+
+def task_figure_1_cumulative_returns():
+    """Figure 1: cumulative returns around FOMC announcements"""
+    return {
+        "actions": ["python ./src/figure_1_cumulative_returns.py"],
+        "file_dep": [
+            "./src/figure_1_cumulative_returns.py",
+            "./src/fomc_dates.py",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure_1.png",
+            OUTPUT_DIR / "figure_1.pdf",
+            DATA_DIR / "figure_1.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_table_5_event_window():
+    """Table 5: returns before, at and after the FOMC news"""
+    return {
+        "actions": ["python ./src/table_5_event_window.py"],
+        "file_dep": [
+            "./src/table_5_event_window.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_5.tex", DATA_DIR / "table_5.parquet"],
+        "clean": True,
+    }
+
+
+def task_table_12_out_of_sample():
+    """Table 12: rolling and exponentially weighted regressions"""
+    return {
+        "actions": ["python ./src/table_12_out_of_sample.py"],
+        "file_dep": [
+            "./src/table_12_out_of_sample.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [OUTPUT_DIR / "table_12.tex", DATA_DIR / "table_12.parquet"],
+        "clean": True,
     }
