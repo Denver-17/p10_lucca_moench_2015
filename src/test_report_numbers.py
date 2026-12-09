@@ -143,6 +143,13 @@ def _write_every_update_source(data_dir):
     pd.DataFrame({"date": pd.to_datetime(["2011-04-27", "2026-10-28"]), "rx": 0.1}).to_parquet(
         data_dir / "update_meetings.parquet"
     )
+    roll = ones([0], ["roll days", "mean absolute gap on roll days", "mean gap on roll days",
+                      "min gap on roll days", "max gap on roll days",
+                      "roll days with a negative gap", "mean absolute gap on other days",
+                      "meetings on roll days"])  # fmt: skip
+    roll.assign(**{"first day": pd.Timestamp("2010-06-08")}).to_parquet(
+        data_dir / "intraday_roll_check.parquet"
+    )
 
 
 def test_update_gap_uses_both_standard_errors():

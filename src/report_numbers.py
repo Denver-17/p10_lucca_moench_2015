@@ -325,6 +325,22 @@ def update_figure_1_numbers(paths):
     }
 
 
+def roll_check_numbers(check):
+    """check: the one row saved by calc_intraday_window_returns.roll_check."""
+    row = check.iloc[0]
+    return {
+        "roll-days": fmt_count(row["roll days"]),
+        "roll-gap": fmt(row["mean absolute gap on roll days"]),
+        "roll-gap-signed": fmt(row["mean gap on roll days"]),
+        "roll-gap-min": fmt(row["min gap on roll days"]),
+        "roll-gap-max": fmt(row["max gap on roll days"]),
+        "roll-negative": fmt_count(row["roll days with a negative gap"]),
+        "roll-gap-other": fmt(row["mean absolute gap on other days"]),
+        "roll-meetings": fmt_count(row["meetings on roll days"]),
+        "roll-first-year": str(pd.Timestamp(row["first day"]).year),
+    }
+
+
 def update_meeting_numbers(meetings):
     """meetings: update_meetings.parquet, one row per scheduled meeting of the update."""
     return {
@@ -345,6 +361,7 @@ SOURCES = {
     "table_7.parquet": table_7_numbers,
     "table_8.parquet": table_8_numbers,
     "table_12.parquet": table_12_numbers,
+    "intraday_roll_check.parquet": roll_check_numbers,
     "update_meetings.parquet": update_meeting_numbers,
     "figure_1_update.parquet": update_figure_1_numbers,
     "table_2_update.parquet": update_table_2_numbers,

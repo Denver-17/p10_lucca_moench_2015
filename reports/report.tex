@@ -122,6 +122,23 @@ intraday prices are checked in the same way inside the test suite: the ex-divide
 CRSP return against the published index return, SPY against the E-mini future, and
 TAQ volume against CRSP volume.
 
+The comparison of SPY with the E-mini future found a problem in the futures series.
+The series follows the most traded contract and switches to the next one every quarter.
+Since \stat{roll-first-year} it has switched on \stat{roll-days} days. On those days
+the futures return computed straight across the switch differs from SPY's return by
+\stat{roll-gap} percentage points on average, in either direction: the difference runs
+from \stat{roll-gap-min} to \stat{roll-gap-max} and is negative on \stat{roll-negative}
+of the days. On all other days the two returns differ by \stat{roll-gap-other} on
+average. The step is the price difference between two contracts, not a return that
+anyone earned. The later contract is cheaper than the earlier one when dividends exceed
+the interest rate and dearer when the interest rate is higher, so the steps partly
+cancel and their plain average is only \stat{roll-gap-signed}. \stat{roll-meetings} scheduled FOMC
+meetings fall on such a day. The check we had fixed in advance, a high correlation
+between the two return series, did not detect this, because a few days a year barely
+move a correlation. Futures returns measured across two contracts are now set to
+missing, a test checks that none is left, and the E-mini future is used only for this
+comparison and not in any table.
+
 \begin{table}[H]
 \caption{Validation of the Treasury yield and VIX series. Each row is one check with
 its tolerance and result. The daily yields reproduce the monthly averages that FRED
@@ -440,8 +457,10 @@ agree within the thresholds of the data validation.
 sample does. Its last value is carried forward over those days.
 \item \textbf{SPY, not futures.} We considered E-mini futures for the most recent years
 and decided against them. The continuous futures series switches to a new contract
-every quarter, its price steps up on that day, and several of those days are FOMC
-meeting days. SPY has no such step.
+every quarter and its price steps to the new contract's price on that day, up or down,
+by \stat{roll-gap} percent relative to SPY on average. \stat{roll-meetings} scheduled
+meetings fall on such a day (see the
+data validation section). SPY has no such step.
 \end{itemize}
 
 \subsection{Is the drift still there?}
