@@ -30,6 +30,7 @@ DATA_DIR = Path(config("DATA_DIR"))
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 
 FIRST_DAY = "1960-01-01"
+LAST_DAY = "2011-03-31"
 END_YEARS = [1990, 1995, 2000, 2005, 2010]
 # The pre-FOMC return on this day is 9.5 percent, the largest in the sample.
 # The paper drops it from its later analysis (footnote 26). Table 12 does not
@@ -45,13 +46,13 @@ PANELS = {
 }
 
 
-def build_regression_data():
-    """Daily excess returns with the pre-FOMC dummy, from 1960 on."""
+def build_regression_data(last_day=LAST_DAY):
+    """Daily excess returns with the pre-FOMC dummy, from 1960 to last_day."""
     returns = build_return_series()
-    returns = returns[returns["date"] >= FIRST_DAY]
+    returns = returns[returns["date"].between(FIRST_DAY, last_day)]
     returns = returns[~returns["date"].isin(EXCLUDED_DATES)].dropna(subset=["rx"])
     returns = returns[returns["date"] != OUTLIER_DATE]
-    fomc_dates = load_announcement_dates(start=FIRST_DAY, end="2011-03-31")
+    fomc_dates = load_announcement_dates(start=FIRST_DAY, end=last_day)
     data = add_event_dummy(returns, fomc_dates, name="pre_fomc")
     return data, fomc_dates
 
@@ -80,14 +81,14 @@ def estimate(data, end, kind, years):
     }
 
 
-def build_table():
+def build_table(end_years=END_YEARS, last_day=LAST_DAY):
     """One block of four rows per panel, one column per end year."""
-    data, fomc_dates = build_regression_data()
+    data, fomc_dates = build_regression_data(last_day)
     blocks = {}
     for panel, (kind, years) in PANELS.items():
         columns = {
             str(year): estimate(data, first_meeting_of_year(fomc_dates, year), kind, years)
-            for year in END_YEARS
+            for year in end_years
         }
         blocks[panel] = pd.DataFrame(columns)
     return pd.concat(blocks)

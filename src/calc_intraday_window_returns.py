@@ -3,6 +3,10 @@
 Reads DATA_DIR/clean_intraday_prices.parquet and computes, for SPY and E-mini,
 log price returns (in percent) over the windows used in Table 2 of Lucca and
 Moench (2015), plus volume relative to its prior 21-day average.
+
+The windows named "2pm" end at price_pre, the end of each day's pre-announcement
+window. That is 2pm on every day through March 2011, and 15 minutes before the
+release time in force afterwards (see clean_intraday_prices.py).
 Saves DATA_DIR/intraday_window_returns.parquet.
 
 Excess returns (rx_ columns): for SPY, the dividend paid on the day (ret minus
@@ -24,7 +28,7 @@ DATA_DIR = Path(config("DATA_DIR"))
 
 def calc_window_returns(prices):
     """Return log price returns (percent) over each window, one row per day."""
-    log_2pm = np.log(prices["price_2pm"])
+    log_2pm = np.log(prices["price_pre"])
     log_close = np.log(prices["price_close"])
     returns = pd.DataFrame({"date": prices["date"]})
     returns["r_2pm2pm"] = 100 * (log_2pm - log_2pm.shift(1))

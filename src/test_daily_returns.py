@@ -7,7 +7,14 @@ import pandas as pd
 import pytest
 
 import paper_values as pv
-from clean_daily_returns import calc_log_excess_return
+from clean_daily_returns import (
+    MAX_DAYS_CARRIED_FORWARD,
+    add_risk_free_rate,
+    calc_log_excess_return,
+    extend_with,
+    returns_from_index_levels,
+    returns_from_spy_prices,
+)
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -17,6 +24,9 @@ FRENCH_FILE = DATA_DIR / "french_factors_daily.parquet"
 SPY_DAILY_FILE = DATA_DIR / "clean_spy_daily.parquet"
 PRICES_FILE = DATA_DIR / "clean_intraday_prices.parquet"
 CALENDAR_FILE = DATA_DIR / "fomc_scheduled_meetings.csv"
+RAW_SPY_FILE = DATA_DIR / "crsp_spy_daily.parquet"
+COMP_SP500_FILE = DATA_DIR / "comp_sp500_daily.parquet"
+COMP_SPY_FILE = DATA_DIR / "comp_spy_daily.parquet"
 
 
 def needs(*files):
@@ -35,6 +45,10 @@ PAPER_SAMPLE = ("1994-09-01", "2011-03-31")
 # index and differs by more than 10 basis points on an average day.
 MIN_SP500_INDEX_CORRELATION = 0.995
 MAX_SP500_INDEX_GAP_BP = 5.0
+# CRSP and Compustat on the days both have. The same two thresholds as above are used,
+# and they were fixed before the two sources were compared.
+MIN_CRSP_COMPUSTAT_CORRELATION = MIN_SP500_INDEX_CORRELATION
+MAX_CRSP_COMPUSTAT_GAP_BP = MAX_SP500_INDEX_GAP_BP
 # A loose sanity check on dates and units: the S&P 500 is most of the US market.
 MIN_SP500_MARKET_CORRELATION = 0.95
 # Footnote 11 of the paper: the close-to-close return on July 1, 1998 was 1.3%.
@@ -87,6 +101,100 @@ def test_close_to_close_matches_paper_table_2():
 
     july = 100 * float(daily.loc[daily["date"] == KEPT_MEETING, "ret"].iloc[0])
     assert abs(july - JULY_1_1998_RETURN) <= JULY_1_1998_TOLERANCE, july
+
+
+def test_risk_free_rate_is_carried_forward_only_after_the_file_ends():
+    returns = pd.DataFrame(
+        {"date": pd.to_datetime(["2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01"]), "ret": 0.0}
+    )
+    french = pd.DataFrame({"date": pd.to_datetime(["2026-09-28", "2026-09-30"]), "rf": [0.0001, 0.0002]})
+    merged = add_risk_free_rate(returns, french)
+    # September 29 is inside the file's period and has no rate: dropped, not filled.
+    assert list(merged["date"]) == list(pd.to_datetime(["2026-09-28", "2026-09-30", "2026-10-01"]))
+    assert list(merged["rf"]) == [0.0001, 0.0002, 0.0002]
+
+
+def test_a_stale_risk_free_file_stops_the_script():
+    days = pd.bdate_range("2026-01-01", periods=MAX_DAYS_CARRIED_FORWARD + 2)
+    returns = pd.DataFrame({"date": days, "ret": 0.0})
+    french = pd.DataFrame({"date": days[:1], "rf": [0.0001]})
+    with pytest.raises(SystemExit):
+        add_risk_free_rate(returns, french)
+
+
+def test_index_returns_come_from_the_two_levels():
+    levels = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2025-01-02", "2025-01-03", "2025-01-06"]),
+            "prccd": [100.0, 101.0, 99.99],
+            "prccddiv": [200.0, 202.2, 200.178],
+        }
+    )
+    returns = returns_from_index_levels(levels)
+    assert list(returns["date"]) == list(levels["date"][1:])
+    np.testing.assert_allclose(returns["retx"], [0.01, -0.01])
+    np.testing.assert_allclose(returns["ret"], [0.011, -0.01])
+
+
+def test_spy_return_includes_the_dividend_on_the_ex_dividend_day():
+    prices = pd.DataFrame(
+        {
+            "date": pd.to_datetime(["2025-03-20", "2025-03-21", "2025-03-24"]),
+            "prccd": [500.0, 498.0, 503.0],
+            "div": [np.nan, 2.0, np.nan],
+            "cshtrd": [1.0, 2.0, 3.0],
+        }
+    )
+    returns = returns_from_spy_prices(prices).set_index("date")
+    assert returns.loc["2025-03-21", "retx"] == pytest.approx(-0.004)
+    assert returns.loc["2025-03-21", "ret"] == pytest.approx(0.0)
+    assert returns.loc["2025-03-24", "ret"] == returns.loc["2025-03-24", "retx"]
+
+
+def test_second_source_is_used_only_after_the_first_ends():
+    first = pd.DataFrame({"date": pd.to_datetime(["2024-12-30", "2024-12-31"]), "ret": [1.0, 2.0]})
+    second = pd.DataFrame({"date": pd.to_datetime(["2024-12-31", "2025-01-02"]), "ret": [9.0, 3.0]})
+    assert list(extend_with(first, second)["ret"]) == [1.0, 2.0, 3.0]
+
+
+def _gap_and_correlation(crsp, compustat, column):
+    merged = crsp.merge(compustat, on="date", suffixes=("_crsp", "_comp")).dropna()
+    gap_bp = 1e4 * (merged[f"{column}_crsp"] - merged[f"{column}_comp"]).abs().mean()
+    return len(merged), gap_bp, merged[f"{column}_crsp"].corr(merged[f"{column}_comp"])
+
+
+@needs(RAW_SP500_FILE, COMP_SP500_FILE)
+@pytest.mark.parametrize("column", ["ret", "retx"])
+def test_compustat_sp500_agrees_with_crsp_where_they_overlap(column):
+    """Validation: the source used after CRSP ends gives CRSP's returns before it ends."""
+    compustat = returns_from_index_levels(pd.read_parquet(COMP_SP500_FILE))
+    days, gap_bp, correlation = _gap_and_correlation(pd.read_parquet(RAW_SP500_FILE), compustat, column)
+    assert days > 250
+    assert correlation >= MIN_CRSP_COMPUSTAT_CORRELATION
+    assert gap_bp <= MAX_CRSP_COMPUSTAT_GAP_BP
+
+
+@needs(RAW_SPY_FILE, COMP_SPY_FILE)
+@pytest.mark.parametrize("column", ["ret", "retx"])
+def test_compustat_spy_agrees_with_crsp_where_they_overlap(column):
+    compustat = returns_from_spy_prices(pd.read_parquet(COMP_SPY_FILE))
+    days, gap_bp, correlation = _gap_and_correlation(pd.read_parquet(RAW_SPY_FILE), compustat, column)
+    assert days > 250
+    assert correlation >= MIN_CRSP_COMPUSTAT_CORRELATION
+    assert gap_bp <= MAX_CRSP_COMPUSTAT_GAP_BP
+
+
+@needs(DAILY_FILE, RAW_SP500_FILE, COMP_SP500_FILE)
+def test_no_day_is_lost_where_the_two_sources_join():
+    """Every Compustat day after CRSP's last day is in the cleaned file, if it has a risk-free rate."""
+    daily = pd.read_parquet(DAILY_FILE)
+    last_crsp_day = pd.read_parquet(RAW_SP500_FILE)["date"].max()
+    compustat = pd.read_parquet(COMP_SP500_FILE)
+    expected = compustat.loc[
+        (compustat["date"] > last_crsp_day) & (compustat["date"] <= daily["date"].max()), "date"
+    ]
+    assert len(expected) > 0
+    assert not set(expected) - set(daily["date"])
 
 
 @needs(DAILY_FILE, FRENCH_FILE)

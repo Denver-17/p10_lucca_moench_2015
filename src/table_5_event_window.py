@@ -75,14 +75,18 @@ def sum_of_coefficients(fit, rows):
     return float(np.squeeze(test.effect)), float(np.squeeze(test.pvalue))
 
 
-def build_table():
-    """Estimate both samples and return the table (coefficient and s.e. columns)."""
+def build_table(samples=None, last_day=SAMPLE_END):
+    """Estimate each sample and return the table (coefficient and s.e. columns).
+
+    samples: column name -> (first day, last day). The default is the paper's two samples.
+    """
     returns = build_return_series()
-    fomc_dates = load_announcement_dates(start="1979-01-01", end=SAMPLE_END)
-    samples = {
-        "Post-1994": (first_intraday_day(), SAMPLE_END),
-        "Post-1980": ("1980-01-01", SAMPLE_END),
-    }
+    fomc_dates = load_announcement_dates(start="1979-01-01", end=last_day)
+    if samples is None:
+        samples = {
+            "Post-1994": (first_intraday_day(), SAMPLE_END),
+            "Post-1980": ("1980-01-01", SAMPLE_END),
+        }
 
     table = pd.DataFrame()
     for name, (start, end) in samples.items():

@@ -194,6 +194,20 @@ def task_pull():
         "clean": [],
     }
     yield {
+        "name": "compustat_daily",
+        "doc": "Pull daily S&P 500 levels and SPY prices from Compustat (days after CRSP ends)",
+        "actions": [
+            "python ./src/settings.py",
+            "python ./src/pull_compustat_daily.py",
+        ],
+        "targets": [
+            DATA_DIR / "comp_sp500_daily.parquet",
+            DATA_DIR / "comp_spy_daily.parquet",
+        ],
+        "file_dep": ["./src/settings.py", "./src/pull_compustat_daily.py"],
+        "clean": [],
+    }
+    yield {
         "name": "french_rf",
         "doc": "Pull the daily risk-free rate from Ken French's data library",
         "actions": [
@@ -241,6 +255,8 @@ def task_clean_daily_returns():
             "./src/clean_daily_returns.py",
             DATA_DIR / "crsp_sp500_daily.parquet",
             DATA_DIR / "crsp_spy_daily.parquet",
+            DATA_DIR / "comp_sp500_daily.parquet",
+            DATA_DIR / "comp_spy_daily.parquet",
             DATA_DIR / "french_factors_daily.parquet",
         ],
         "targets": [
@@ -254,7 +270,11 @@ def task_clean_intraday_prices():
     """Clean minute bars into daily open, 2pm and close prices"""
     return {
         "actions": ["python ./src/clean_intraday_prices.py"],
-        "file_dep": ["./src/settings.py", "./src/clean_intraday_prices.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/clean_intraday_prices.py",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
         "targets": [DATA_DIR / "clean_intraday_prices.parquet"],
         "task_dep": ["pull:taq_spy_minute", "pull:databento_es_minute"],
         "clean": [],
@@ -635,6 +655,101 @@ def task_table_5_event_window():
     }
 
 
+def task_update_equity_exhibits():
+    """Update of Figure 1 and Tables 4, 5 and 12 through END_DATE"""
+    return {
+        "actions": ["python ./src/update_equity_exhibits.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/update_equity_exhibits.py",
+            "./src/figure_1_cumulative_returns.py",
+            "./src/table_4_alternative_samples.py",
+            "./src/table_5_event_window.py",
+            "./src/table_12_out_of_sample.py",
+            "./src/clean_intraday_prices.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_intraday_prices.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_4_update.tex",
+            OUTPUT_DIR / "table_5_update.tex",
+            OUTPUT_DIR / "table_12_update.tex",
+            OUTPUT_DIR / "figure_1_update.png",
+            OUTPUT_DIR / "figure_1_update.pdf",
+            DATA_DIR / "table_4_update.parquet",
+            DATA_DIR / "table_5_update.parquet",
+            DATA_DIR / "table_12_update.parquet",
+            DATA_DIR / "figure_1_update.parquet",
+            DATA_DIR / "update_meetings.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_update_tables_1_2_6():
+    """Update of Tables 1, 2 and 6 through END_DATE"""
+    return {
+        "actions": ["python ./src/update_tables_1_2_6.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/update_tables_1_2_6.py",
+            "./src/update_equity_exhibits.py",
+            "./src/table_1_summary_stats.py",
+            "./src/table_2_main_regression.py",
+            "./src/table_6_international.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "intraday_window_returns.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_1_update.tex",
+            OUTPUT_DIR / "table_2_update.tex",
+            OUTPUT_DIR / "table_6_update.tex",
+            DATA_DIR / "table_1_update.parquet",
+            DATA_DIR / "table_2_update.parquet",
+            DATA_DIR / "table_6_update.parquet",
+            DATA_DIR / "table_6_update_nikkei.parquet",
+        ],
+        "clean": True,
+    }
+
+
+def task_update_tables_7_8():
+    """Update of Tables 7 and 8 through END_DATE"""
+    return {
+        "actions": ["python ./src/update_tables_7_8.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/update_tables_7_8.py",
+            "./src/update_equity_exhibits.py",
+            "./src/table_7_other_news.py",
+            "./src/table_8_fixed_income.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "clean_other_series.parquet",
+            DATA_DIR / "macro_release_dates.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_7_update.tex",
+            OUTPUT_DIR / "table_8_update.tex",
+            OUTPUT_DIR / "table_8_update_announcement_day.tex",
+            DATA_DIR / "table_7_update.parquet",
+            DATA_DIR / "table_8_update.parquet",
+            DATA_DIR / "table_8_update_announcement_day.parquet",
+        ],
+        "clean": True,
+    }
+
+
 def task_table_12_out_of_sample():
     """Table 12: rolling and exponentially weighted regressions"""
     return {
@@ -764,8 +879,21 @@ REPORT_TABLES = [
     "table_8_announcement_day.tex",
     "table_8_vs_paper.tex",
     "table_12.tex",
+    "table_1_update.tex",
+    "table_2_update.tex",
+    "table_4_update.tex",
+    "table_5_update.tex",
+    "table_6_update.tex",
+    "table_7_update.tex",
+    "table_8_update.tex",
+    "table_12_update.tex",
 ]
-REPORT_FIGURES = ["other_series_coverage.png", "other_series_ed4_scatter.png", "figure_1.pdf"]
+REPORT_FIGURES = [
+    "other_series_coverage.png",
+    "other_series_ed4_scatter.png",
+    "figure_1.pdf",
+    "figure_1_update.pdf",
+]
 # Saved results that the numbers quoted in the text of the report are read from.
 REPORT_NUMBER_SOURCES = [
     "fomc_scheduled_meetings.csv",
@@ -779,6 +907,17 @@ REPORT_NUMBER_SOURCES = [
     "table_7.parquet",
     "table_8.parquet",
     "table_12.parquet",
+    "update_meetings.parquet",
+    "figure_1_update.parquet",
+    "table_2_update.parquet",
+    "table_4_update.parquet",
+    "table_5_update.parquet",
+    "table_6_update.parquet",
+    "table_6_update_nikkei.parquet",
+    "table_7_update.parquet",
+    "table_8_update.parquet",
+    "table_8_update_announcement_day.parquet",
+    "table_12_update.parquet",
 ]
 
 

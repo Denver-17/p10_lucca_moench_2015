@@ -12,6 +12,8 @@ Sources of the keys:
   - ppi-*        first year of the PPI release dates
   - f1-*, t2-*, t4-*, t5-*, t6-*, t7-*, t8-*, t12-*   our estimates, from the saved
     figure_1.parquet and table_N.parquet files
+  - u-*, uf1-*, u2-*, u5-*, u6-*, u7-*, u8-*, u12-*   the update, from the saved
+    *_update.parquet files
 
 Output: OUTPUT_DIR/report_numbers.tex, one line per key: \\statdef{key}{value}.
 """
@@ -197,6 +199,140 @@ def figure_1_numbers(paths):
     }
 
 
+def update_table_4_numbers(table):
+    """table: table_4_update. Column 0 is the paper's sample with intraday data, column 1
+    the years after the paper's sample; both use 2pm-to-2pm returns."""
+    paper, after = table.iloc[:, 0], table.iloc[:, 1]
+    gap = paper["pre-FOMC dummy"] - after["pre-FOMC dummy"]
+    # The two samples do not overlap, so the variances of the two estimates add.
+    gap_se = (paper["pre-FOMC dummy s.e."] ** 2 + after["pre-FOMC dummy s.e."] ** 2) ** 0.5
+    out = {
+        "u-gap": fmt(gap),
+        "u-gap-se": fmt(gap_se),
+        "u-gap-t": fmt(gap / gap_se, 1),
+        "u-drop-percent": fmt(100 * gap / paper["pre-FOMC dummy"], 0),
+        "u-after-const": fmt(after["Const."]),
+        "u-after-t": fmt(after["pre-FOMC dummy"] / after["pre-FOMC dummy s.e."], 1),
+    }
+    for name, column in [("paper", paper), ("after", after)]:
+        out[f"u-{name}-coef"] = fmt(column["pre-FOMC dummy"])
+        out[f"u-{name}-se"] = fmt(column["pre-FOMC dummy s.e."])
+        out[f"u-{name}-meetings"] = fmt_count(column["N. of FOMC"])
+        out[f"u-{name}-annual-fomc"] = fmt(column["Annual ex-return FOMC"], 1)
+        out[f"u-{name}-annual-other"] = fmt(column["Annual ex-return non-FOMC"], 1)
+    return out
+
+
+def update_table_2_numbers(table):
+    """table: table_2_update, one column per return window."""
+    pre, after = table["2pm-to-2pm (1)"], table["2pm-to-close"]
+    return {
+        "u2-pre-mean": fmt(pre["coef"]),
+        "u2-pre-mean-se": fmt(pre["se"]),
+        "u2-pre-mean-t": fmt(pre["coef"] / pre["se"], 1),
+        "u2-sharpe": fmt(pre["Sharpe ratio"]),
+        "u2-after-coef": fmt(after["coef"]),
+        "u2-after-se": fmt(after["se"]),
+    }
+
+
+def update_table_5_numbers(table):
+    """table: table_5_update. The first two columns are the years after the paper's sample."""
+    column = table.iloc[:, 0]
+    return {
+        "u5-sum-before": fmt(column["Sum before"]),
+        "u5-sum-before-p": fmt(column["Sum before p-value"]),
+        "u5-sum-after": fmt(column["Sum after"]),
+        "u5-sum-after-p": fmt(column["Sum after p-value"]),
+    }
+
+
+def update_table_6_numbers(table):
+    """table: table_6_update, one column per index."""
+    coefs, errors = table.loc["pre-FOMC dummy"], table.loc["pre-FOMC dummy s.e."]
+    return {
+        "u6-europe-min": fmt(coefs[EUROPE].min()),
+        "u6-europe-max": fmt(coefs[EUROPE].max()),
+        "u6-europe-significant": str(int(((coefs / errors)[EUROPE] > 1.96).sum())),
+        "u6-nikkei-coef": fmt(coefs["NKY"]),
+        "u6-nikkei-se": fmt(errors["NKY"]),
+    }
+
+
+def update_nikkei_numbers(checks):
+    """checks: the one row saved by update_tables_1_2_6.nikkei_checks."""
+    row = checks.iloc[0]
+    return {
+        "u6-nikkei-trimmed": fmt(row["trimmed mean"]),
+        "u6-nikkei-share-positive": fmt(100 * row["share positive"], 0),
+        "u6-nikkei-blocks": fmt_count(row["blocks"]),
+        "u6-nikkei-blocks-positive": fmt_count(row["blocks with positive mean"]),
+    }
+
+
+def update_table_7_numbers(table):
+    """table: table_7_update, one column per release and ALL."""
+    single = table.drop(columns="ALL")
+    largest = single.loc["Pre-news dummy"].idxmax()
+    return {
+        "u7-all-coef": fmt(table.loc["Pre-news dummy", "ALL"]),
+        "u7-all-se": fmt(table.loc["s.e.", "ALL"]),
+        "u7-min-coef": fmt(single.loc["Pre-news dummy"].min()),
+        "u7-max-coef": fmt(single.loc["Pre-news dummy"].max()),
+        "u7-max-release": str(largest),
+        "u7-max-t": fmt(single.loc["t-stat", largest], 1),
+        "u7-significant": str(int((single.loc["t-stat"] > 1.96).sum())),
+        "u7-releases": str(single.shape[1]),
+    }
+
+
+def update_table_8_numbers(table):
+    """table: table_8_update, one column per instrument (dummy on the day before)."""
+    coefs = table.loc["pre-FOMC dummy"]
+    return {
+        "u8-max-abs-bp": fmt(100 * coefs.abs().max(), 1),
+        "u8-3m-coef": fmt(coefs["TSY-3M"], 3),
+        "u8-3m-t": fmt(table.loc["t-stat", "TSY-3M"], 1),
+    }
+
+
+def update_table_8_day_numbers(table):
+    """table: table_8_update_announcement_day (dummy on the announcement day)."""
+    yields = table.loc["pre-FOMC dummy", TREASURIES]
+    return {
+        "u8-day-min-bp": fmt(100 * yields.min(), 1),
+        "u8-day-max-bp": fmt(100 * yields.max(), 1),
+    }
+
+
+def update_table_12_numbers(table):
+    """table: table_12_update, rows (panel, statistic), one column per end year."""
+    out = {}
+    for year in table.columns:
+        out[f"u12-roll5-{year}-coef"] = fmt(table.loc[("Five years rolling", "pre-FOMC dummy"), year])
+        out[f"u12-roll5-{year}-t"] = fmt(table.loc[("Five years rolling", "t-stat"), year], 1)
+    return out
+
+
+def update_figure_1_numbers(paths):
+    """paths: figure_1_update.parquet. The window ends at 1:45pm on the second day."""
+    window_end = 2 * 391 - 121 - 16  # the 13:44 bar, as in update_equity_exhibits.py
+    return {
+        "uf1-fomc-at-window-end": fmt(paths["fomc_mean"].iloc[window_end]),
+        "uf1-other-at-window-end": fmt(paths["other_mean"].iloc[window_end]),
+        "uf1-fomc-at-end": fmt(paths["fomc_mean"].iloc[-1]),
+        "uf1-other-at-end": fmt(paths["other_mean"].iloc[-1]),
+    }
+
+
+def update_meeting_numbers(meetings):
+    """meetings: update_meetings.parquet, one row per scheduled meeting of the update."""
+    return {
+        "u-first-meeting": meetings["date"].min().strftime("%B %Y"),
+        "u-last-meeting": meetings["date"].max().strftime("%B %Y"),
+    }
+
+
 # File in DATA_DIR -> function that turns it into keys. Missing files are skipped.
 SOURCES = {
     "macro_release_dates.parquet": release_numbers,
@@ -209,6 +345,17 @@ SOURCES = {
     "table_7.parquet": table_7_numbers,
     "table_8.parquet": table_8_numbers,
     "table_12.parquet": table_12_numbers,
+    "update_meetings.parquet": update_meeting_numbers,
+    "figure_1_update.parquet": update_figure_1_numbers,
+    "table_2_update.parquet": update_table_2_numbers,
+    "table_4_update.parquet": update_table_4_numbers,
+    "table_5_update.parquet": update_table_5_numbers,
+    "table_6_update.parquet": update_table_6_numbers,
+    "table_6_update_nikkei.parquet": update_nikkei_numbers,
+    "table_7_update.parquet": update_table_7_numbers,
+    "table_8_update.parquet": update_table_8_numbers,
+    "table_8_update_announcement_day.parquet": update_table_8_day_numbers,
+    "table_12_update.parquet": update_table_12_numbers,
 }
 CALENDAR_FILE = "fomc_scheduled_meetings.csv"
 

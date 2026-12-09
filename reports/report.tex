@@ -90,8 +90,10 @@ Series & Source & Difference from the paper \\
 Scheduled FOMC meetings and release times & Federal Reserve Board website & None for the
 dates. Release times are the scheduled times. \\
 S\&P 500 daily returns, with and without dividends & CRSP index file for the S\&P 500
-(WRDS) & None that we know of. \\
-Risk-free rate & Ken French's data library, daily & Same source as the paper. \\
+(WRDS); Compustat index file for the days after CRSP ends & None in the paper's sample.
+Compustat is used only in the update. \\
+Risk-free rate & Ken French's data library, daily & Same source as the paper. Its
+last value is carried forward to the end of the update. \\
 Intraday stock prices & SPY one-minute prices from Daily TAQ (WRDS); E-mini S\&P 500
 futures from Databento & The paper has the index itself from September 1994. Ours start
 in \stat{intraday-first-month}. \\
@@ -419,13 +421,180 @@ compared, because the paper's Table 8 and Table 1 disagree on that series.}
 
 \section{Update to \stat{update-end}}
 
-The update reruns the same exhibits on data through \stat{update-end}. One change is
-needed. From April 2011 the statement is no longer released at 2:15pm on every
-meeting day, so the pre-FOMC window ends shortly before each meeting's own scheduled
-release time and not at a fixed 2pm.
+The update runs the same code on the scheduled meetings from \stat{u-first-meeting} to
+\stat{u-last-meeting}, the \stat{u-after-meetings} meetings after the paper's sample. It
+asks one question: is the pre-FOMC drift still there?
 
-\emph{The updated exhibits and the sentence on whether the drift held up after
-publication are added here when the update is merged.}
+\subsection{What had to change}
+
+\begin{itemize}
+\item \textbf{The window.} From April 2011 the statement is no longer released at
+2:15pm at every meeting. It comes out at 12:30pm at some meetings in 2011 and 2012 and
+at 2:00pm from March 2013. The pre-FOMC window therefore ends 15 minutes before each
+meeting's own scheduled release time, and not at a fixed 2pm. Through March 2011 that
+is 2pm on every day, so the replication is unchanged.
+\item \textbf{Daily returns.} CRSP's daily files end in December 2024. The days after
+that come from Compustat. On the ten years the two sources share, their daily returns
+agree within the thresholds of the data validation.
+\item \textbf{The risk-free rate.} Ken French's file ends a month or two before our
+sample does. Its last value is carried forward over those days.
+\item \textbf{SPY, not futures.} We considered E-mini futures for the most recent years
+and decided against them. The continuous futures series switches to a new contract
+every quarter, its price steps up on that day, and several of those days are FOMC
+meeting days. SPY has no such step.
+\end{itemize}
+
+\subsection{Is the drift still there?}
+
+\begin{table}[H]
+\caption{The pre-FOMC dummy regression in and after the paper's sample (update of
+Table 4). The first two columns are measured the same way, on 2pm-to-2pm SPY returns.
+In the part of the paper's sample for which we have intraday data the dummy is
+\stat{u-paper-coef} (standard error \stat{u-paper-se}, \stat{u-paper-meetings}
+meetings). After the paper's sample it is \stat{u-after-coef} (standard error
+\stat{u-after-se}, \stat{u-after-meetings} meetings), \stat{u-drop-percent} percent
+lower. The gap is \stat{u-gap} with a standard error of \stat{u-gap-se}
+(t-statistic \stat{u-gap-t}), so the decline itself is statistically significant.}
+\label{tab:u4}
+\centering
+\generatedtable{table_4_update.tex}
+\end{table}
+
+The drift is much weaker, but the average return in the window is not zero. Table
+\ref{tab:u2} separates two numbers that are the same in the paper. The average return
+in the pre-FOMC window is \stat{u2-pre-mean} percent (standard error
+\stat{u2-pre-mean-se}, t-statistic \stat{u2-pre-mean-t}). But in these years stocks
+also rose on other days, by \stat{u-after-const} percent a day. The window therefore
+beats an ordinary day by \stat{u-after-coef} percent, and that excess has a t-statistic
+of \stat{u-after-t}. In the paper other days average about zero, so the return in the
+window and its excess over other days coincide.
+
+The share of the equity premium earned in these windows has reversed. In the paper's
+sample the pre-FOMC windows earn \stat{u-paper-annual-fomc} percent a year and all
+other days \stat{u-paper-annual-other} percent. After it, the windows earn
+\stat{u-after-annual-fomc} percent a year and all other days
+\stat{u-after-annual-other} percent.
+
+\begin{table}[H]
+\caption{The six return windows after the paper's sample (update of Table 2). Our
+intraday prices cover this whole sample, so every column is on the same
+\stat{u-after-meetings} meetings. The return from the end of the window to the close
+is \stat{u2-after-coef} (standard error \stat{u2-after-se}): as in the paper, nothing
+is given back after the announcement. The Sharpe ratio of holding stocks only in the
+pre-FOMC window is \stat{u2-sharpe}.}
+\label{tab:u2}
+\centering
+\generatedtable{table_2_update.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/figure_1_update.pdf}
+\caption{Average cumulative return on SPY around scheduled FOMC announcements released
+at 2:00pm, which is every scheduled meeting from March 2013 (update of Figure 1). The
+figure plots clock time and so needs one release time; the meetings of April 2011 to
+January 2013 are in the tables but not here. At 1:45pm on the announcement day the
+average cumulative return is \stat{uf1-fomc-at-window-end} percent, against
+\stat{uf1-other-at-window-end} percent at the same point of other windows. At the end
+of the three days it is \stat{uf1-fomc-at-end} percent, against
+\stat{uf1-other-at-end} percent for other windows.}
+\label{fig:uf1}
+\end{figure}
+
+\begin{table}[H]
+\caption{Rolling and exponentially weighted estimates through 2025 (update of Table
+12). With a five-year window the coefficient is \stat{u12-roll5-2010-coef} in 2010
+(t-statistic \stat{u12-roll5-2010-t}), \stat{u12-roll5-2015-coef} in 2015
+(\stat{u12-roll5-2015-t}), \stat{u12-roll5-2020-coef} in 2020
+(\stat{u12-roll5-2020-t}) and \stat{u12-roll5-2025-coef} in 2025
+(\stat{u12-roll5-2025-t}). The drift did not fade smoothly: it is absent in the ten
+years to 2020 and partly back in the five years to 2025. The 2010 column is the same
+as in Table \ref{tab:t12}, which the tests check.}
+\label{tab:u12}
+\centering
+\generatedtable{table_12_update.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Returns on the five days before and after the pre-FOMC window, after the
+paper's sample and from 1980 (update of Table 5). After the paper's sample the sums of
+the coefficients on the five earlier and the five later days are \stat{u5-sum-before}
+(p-value \stat{u5-sum-before-p}) and \stat{u5-sum-after} (p-value
+\stat{u5-sum-after-p}).}
+\label{tab:u5}
+\centering
+\generatedtable{table_5_update.tex}
+\end{table}
+
+\subsection{Other countries, other news and other assets}
+
+\begin{table}[H]
+\caption{International stock indexes after the paper's sample (update of Table 6). The
+coefficients for the five European indexes lie between \stat{u6-europe-min} and
+\stat{u6-europe-max}, and \stat{u6-europe-significant} of the five have a t-statistic
+above 1.96. The Nikkei goes the other way. It shows no effect in the paper's sample
+(\stat{t6-nikkei-coef} in our replication) and \stat{u6-nikkei-coef} (standard error
+\stat{u6-nikkei-se}) after it. We did not expect this, so we checked it. Without its
+five largest and five smallest returns the mean on meeting days is
+\stat{u6-nikkei-trimmed}; \stat{u6-nikkei-share-positive} percent of meetings have a
+positive return; and the mean is positive in \stat{u6-nikkei-blocks-positive} of
+\stat{u6-nikkei-blocks} consecutive quarters of the sample. Tokyo closes about 13
+hours before the statement, so this is not a reaction to it. We do not know the
+reason.}
+\label{tab:u6}
+\centering
+\generatedtable{table_6_update.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{S\&P 500 returns on the day before other economic news after the paper's
+sample (update of Table 7). Of the \stat{u7-releases} releases, \stat{u7-significant}
+have a t-statistic above 1.96. The coefficients range from \stat{u7-min-coef} to
+\stat{u7-max-coef}; the largest is for \stat{u7-max-release} (t-statistic
+\stat{u7-max-t}). With this many releases one or two t-statistics near 2 are expected
+by chance, so we do not read this as a drift before any one release. What has changed
+is the comparison: the pre-FOMC coefficient, \stat{u-after-coef}, now lies inside the
+range of the other releases. In the paper's sample it is several times larger than any
+of them.}
+\label{tab:u7}
+\centering
+\generatedtable{table_7_update.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Interest rates on the day before scheduled FOMC announcements after the
+paper's sample (update of Table 8). The largest coefficient in absolute value is
+\stat{u8-max-abs-bp} basis points. The 3-month coefficient is \stat{u8-3m-coef}
+(t-statistic \stat{u8-3m-t}): under half a basis point. As in the paper, interest
+rates do not move ahead of the announcement. On the announcement day itself Treasury
+yields change by \stat{u8-day-min-bp} to \stat{u8-day-max-bp} basis points on average;
+that is the reaction to the statement, not a drift before it.}
+\label{tab:u8}
+\centering
+\generatedtable{table_8_update.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Summary statistics after the paper's sample (update of Table 1). SPX-2pm has
+a much lower standard deviation in pre-FOMC windows than on other days, as in the
+paper. VOLUME is the volume of the whole announcement day relative to the previous 21
+days, so it includes trading after the statement; it is not a measure of volume before
+the announcement. The interest rate rows are close-to-close changes on the
+announcement day and contain the reaction to the statement.}
+\label{tab:u1}
+\centering
+\generatedtable{table_1_update.tex}
+\end{table}
+
+\subsection{What the update shows}
+
+After the paper's sample the pre-FOMC drift in U.S. stocks is \stat{u-drop-percent}
+percent smaller than before, is no longer statistically different from the return on an ordinary day,
+and is no larger than the return before other economic news. Two findings of the paper
+are unchanged: the gain is not reversed after the announcement, and interest rates do
+not move before it. The estimates are not stable over time, and the Nikkei result has
+no explanation we can offer. The update describes what happened; it does not identify
+why.
 
 \section{Extension}
 
