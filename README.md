@@ -1,167 +1,191 @@
-p10_lucca_moench_2015
-=====================
+# The Pre-FOMC Announcement Drift: replication, update and extension
 
-## About this project
+Final project for FINM 32800 (Autumn 2026). We rebuild the main results of
 
-Final Project for FINM 32800: Replication and Extension of Lucca, David O., and Emanuel Moench. "The Pre-FOMC Announcement Drift." The Journal of Finance 70, no. 1 (2015): 329-371.
+> Lucca, David O., and Emanuel Moench. "The Pre-FOMC Announcement Drift."
+> *The Journal of Finance* 70, no. 1 (2015): 329-371.
 
-## Quick Start
+from raw data, extend the sample from March 2011 to November 2026, and add an
+extension.
 
-The quickest way to run code in this repo is to use the following steps.
+**The paper's claim.** In the 24 hours before scheduled announcements of the Federal
+Open Market Committee (FOMC), the S&P 500 rises by about half a percent on average.
+The return is earned before the decision is known, it is not reversed afterwards, and
+it does not show up in interest rates or before other economic news.
 
-You must have TexLive (or another LaTeX distribution) installed on your computer and available in your path.
-You can do this by downloading and installing it from here ([windows](https://tug.org/texlive/windows.html#install)
-and [mac](https://tug.org/mactex/mactex-download.html) installers).
+**What this repository does.**
 
+- Replication: Figure 1 and Tables 1, 2, 4, 5, 6, 7, 8 and 12 of the paper.
+- Update: the same nine exhibits on the meetings after the paper's sample.
+- Extension: see [Extension](#extension).
 
-First, you must have the `conda` package manager installed (e.g., via Anaconda). However, I recommend using `mamba`, via [miniforge](https://github.com/conda-forge/miniforge) as it is faster and more lightweight than `conda`.
+The report (`reports/report.pdf`, built by the pipeline) shows every exhibit, says
+where our numbers match the paper and where they do not, and gives the reasons.
 
-Create and activate the conda environment:
-```bash
+## What you need
+
+| | What | Used for |
+|---|---|---|
+| WRDS account | CRSP, Daily TAQ, Datastream and Compustat subscriptions | Daily stock returns, SPY minute prices, international indexes, futures, daily returns after CRSP ends |
+| Databento account | An API key. On our accounts every request in this project was quoted at $0. The code asks for the quote before each download and stops if it is not $0 | E-mini, SOFR and fed funds futures |
+| FRED API key | Free, from <https://fred.stlouisfed.org/docs/api/api_key.html> | Release dates of macroeconomic data |
+| conda | Anaconda, Miniconda or miniforge | The Python environment (Python 3.12) |
+| LaTeX | TeX Live or MacTeX, with `latexmk` and `xelatex` on the path | Compiling the report |
+
+No data is stored in this repository. Each person downloads it with their own accounts.
+
+## Setup
+
+~~~bash
+git clone https://github.com/Denver-17/p10_lucca_moench_2015.git
+cd p10_lucca_moench_2015
 conda env create -f environment.yml
 conda activate p10_lucca_moench_2015
-```
+cp .env.example .env
+~~~
 
-Finally, run the project tasks:
-```bash
+Then open `.env` and fill in your WRDS username, your Databento key and your FRED
+key. `.env` is ignored by Git and must never be committed.
+
+## Run everything
+
+~~~bash
 doit
-```
-And that's it!
+~~~
 
+This runs the whole project from a clean clone, in four stages:
 
-### Other commands
+1. **Pull** the raw data into `_data/`.
+2. **Clean** it into one tidy file per source.
+3. **Build** every table and figure into `_output/`.
+4. **Write** the numbers quoted in the report and compile `reports/report.pdf`.
 
-#### Unit Tests and Doc Tests
+The first run takes several hours. Almost all of that is the SPY one-minute prices
+from Daily TAQ, which are pulled one trading day at a time for more than twenty years.
+Pulls that are split by year skip the years already on disk, so an interrupted run
+picks up where it stopped. Later runs redo only what changed.
 
-You can run the unit test, including doctests, with the following command:
-```
-pytest --doctest-modules
-```
+Useful commands:
 
-You can build the documentation with:
-```
-rm ./src/.pytest_cache/README.md
-jupyter-book build -W ./
-```
-Use `del` instead of rm on Windows
+~~~bash
+doit list                       # every task with a one-line description
+doit table_4_alternative_samples   # one task, and whatever it needs first
+pytest                          # the tests
+~~~
 
+## Tests
 
-#### Setting Environment Variables
+`pytest` runs two kinds of test.
 
-You can [export your environment variables](https://stackoverflow.com/questions/43267413/how-to-set-environment-variables-from-env-file)
-from your `.env` files like so, if you wish. This can be done easily in a Linux or Mac terminal with the following command:
-```bash
-set -a  # automatically export all variables
-source .env
-set +a
-```
-On Windows (PowerShell):
-```powershell
-Get-Content .env | ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') } }
-```
+- **Tests on made-up inputs.** They check that the code does what it says, for
+  example that the dummy is on the right day or that a return is computed from the
+  right two prices. They need no data and run in GitHub Actions on every push.
+- **Tests against the paper and against other sources.** They compare our numbers
+  with the paper's at tolerances fixed in advance, and our data with independent
+  sources (for example CRSP against Compustat on the years both cover). The report
+  states the few places where a check was added or changed after a result was seen.
+  These tests need the data, so they are skipped on a machine that has not run the
+  pulls.
 
-### Formatting
+`src/test_dodo.py` checks the task graph itself: every file a task reads must be
+written by some task, which is what a clean clone needs.
 
-This project uses [Ruff](https://docs.astral.sh/ruff/) for linting and formatting Python code.
+## The sample dates
 
-```bash
-# Auto-fix linting issues (e.g., unused imports, undefined names)
-ruff check . --fix
+`START_DATE`, `END_DATE` and `REPLICATION_END_DATE` are constants in
+`src/settings.py`. They are committed to the repository and are never read from
+`.env` or the command line, so two people who build the same commit get the same
+numbers.
 
-# Format code (consistent style, spacing, line length)
-ruff format .
+If you change `END_DATE` and run `doit`:
 
-# Sort imports, then fix linting issues, then format
-ruff format . && ruff check --select I --fix . && ruff check --fix .
-```
+- The pulls run again and fetch the days that are missing.
+- The cleaning steps run again, because their inputs changed.
+- Every `update_*` task runs again and its numbers change: those samples end on
+  `END_DATE`.
+- The replication tables are rebuilt as well, because the cleaned files they read
+  were rewritten, but their numbers do not change: they use the paper's dates.
+- The report is recompiled.
 
-- `ruff check --fix` applies safe auto-fixes for linting violations
-- `ruff format` formats code similar to Black
-- `--select I` targets only import sorting rules (isort-compatible)
+## Where each exhibit comes from
 
-### General Directory Structure
+| Exhibit | Script | What it shows |
+|---|---|---|
+| Figure 1 | `figure_1_cumulative_returns.py` | Average cumulative SPY return over three days around announcements |
+| Table 1 | `table_1_summary_stats.py` | Summary statistics on pre-FOMC days and other days |
+| Table 2 | `table_2_main_regression.py` | The main result, for six return windows |
+| Table 4 | `table_4_alternative_samples.py` | The same regression in 1960-2011 and three sub-samples |
+| Table 5 | `table_5_event_window.py` | Returns on the five days before and after |
+| Table 6 | `table_6_international.py` | Seven international stock indexes |
+| Table 7 | `table_7_other_news.py` | S&P 500 returns before nine other data releases |
+| Table 8 | `table_8_fixed_income.py` | Interest rates around meetings |
+| Table 12 | `table_12_out_of_sample.py` | Rolling and exponentially weighted estimates |
+| Update | `update_equity_exhibits.py`, `update_tables_1_2_6.py`, `update_tables_7_8.py` | The nine exhibits after the paper's sample. They call the functions above with later dates |
 
- - The `assets` folder is used for things like hand-drawn figures or other
-   pictures that were not generated from code. These things cannot be easily
-   recreated if they are deleted.
+All scripts are in `src/`. Tables are saved as `.tex` in `_output/` and as `.parquet`
+in `_data/`; `report_numbers.py` reads the `.parquet` files and writes every number
+quoted in the text of the report, so no result is typed by hand.
 
- - The `_output` folder, on the other hand, contains dataframes and figures that are
-   generated from code. The entire folder should be able to be deleted, because
-   the code can be run again, which would again generate all of the contents.
+## Where the data comes from
 
- - The `data_manual` is for data that cannot be easily recreated. This data
-   should be version controlled. Anything in the `_data` folder or in
-   the `_output` folder should be able to be recreated by running the code
-   and can safely be deleted.
+| Data | Source | Pull script |
+|---|---|---|
+| Scheduled FOMC meetings and release times | Federal Reserve Board website | `pull_fomc_dates.py` |
+| S&P 500 and SPY daily returns | CRSP (WRDS) | `pull_crsp_daily.py` |
+| The same, for days after CRSP ends | Compustat (WRDS) | `pull_compustat_daily.py` |
+| Risk-free rate | Ken French's data library | `pull_french_rf.py` |
+| SPY one-minute prices | Daily TAQ (WRDS) | `pull_taq_spy.py` |
+| E-mini S&P 500 futures, one-minute | Databento | `pull_databento_es.py` |
+| Treasury yields and VIX | FRED | `pull_other_series.py` |
+| International stock indexes | Datastream (WRDS) | `pull_intl_indices.py` |
+| Eurodollar and SOFR futures | Datastream (WRDS), Databento | `pull_futures.py`, `pull_databento_sofr.py` |
+| Fed funds futures | Datastream (WRDS), Databento | `pull_fed_funds_futures_wrds.py`, `pull_fed_funds_futures_databento.py` |
+| Release dates of other macroeconomic data | ALFRED (St. Louis Fed) | `pull_macro_release_dates.py` |
 
- - I'm using the `doit` Python module as a task runner. It works like `make` and
-   the associated `Makefile`s. To rerun the code, install `doit`
-   (https://pydoit.org/) and execute the command `doit` from the `src`
-   directory. Note that doit is very flexible and can be used to run code
-   commands from the command prompt, thus making it suitable for projects that
-   use scripts written in multiple different programming languages.
+## Where we differ from the paper
 
- - I'm using the `.env` file as a container for absolute paths that are private
-   to each collaborator in the project. You can also use it for private
-   credentials, if needed. It should not be tracked in Git.
+These are the differences a reader should know before comparing numbers. The report
+gives the details next to each table.
 
-### Data and Output Storage
+- **Intraday prices start in September 2003, not September 1994.** The paper's
+  headline window runs from 2pm to 2pm. We can build it for 61 of the paper's 131
+  announcements. For 1994 to 2003 we use the close-to-close return on the
+  announcement day, which leaves out part of the drift and adds the reaction to the
+  statement. Every column that includes those years is below the paper's for this
+  reason.
+- **No intraday interest rates.** Table 8 uses daily closing values, and reports two
+  ways of placing the dummy.
+- **Sources.** The paper uses Bloomberg for the international indexes and does not
+  name its source for macroeconomic release dates. We use Datastream and ALFRED.
+- **After March 2011 the statement is not always released at 2:15pm.** In the update
+  the pre-FOMC window ends 15 minutes before each meeting's own scheduled release
+  time.
 
-I'll often use a separate folder for storing data. Any data in the data folder
-can be deleted and recreated by rerunning the PyDoit command (the pulls are in
-the dodo.py file). Any data that cannot be automatically recreated should be
-stored in the "data_manual" folder. Because of the risk of manually-created data
-getting changed or lost, I prefer to keep it under version control if I can.
-Thus, data in the "_data" folder is excluded from Git (see the .gitignore file),
-while the "data_manual" folder is tracked by Git.
+## Extension
 
-Output is stored in the "_output" directory. This includes dataframes, charts, and
-rendered notebooks. When the output is small enough, I'll keep this under
-version control. I like this because I can keep track of how dataframes change as my
-analysis progresses, for example.
+*To be written once the extension is merged.*
 
-Of course, the _data directory and _output directory can be kept elsewhere on the
-machine. To make this easy, I always include the ability to customize these
-locations by defining the path to these directories in environment variables,
-which I intend to be defined in the `.env` file, though they can also simply be
-defined on the command line or elsewhere. The `settings.py` is responsible for
-loading these environment variables and doing some preprocessing on them.
-The `settings.py` file is the entry point for all other scripts to these
-definitions. That is, all code that references these variables and others are
-loaded by importing `config`.
+## Layout
 
-### Naming Conventions
+~~~
+dodo.py            the tasks and how they depend on each other
+src/               all code: pull_*, clean_*, table_*, figure_*, update_*, test_*
+src/settings.py    paths, and the sample dates
+src/paper_values.py   the paper's numbers and the tolerances
+reports/           the LaTeX source of the report
+chartbook.toml     the catalog of dataframes and charts
+.env.example       the variables your .env needs
+_data/             downloaded and cleaned data (not in Git)
+_output/           tables and figures (not in Git)
+~~~
 
- - **`pull_` vs `load_`**: Files or functions that pull data from an external
- data source are prepended with "pull_", as in "pull_fred.py". Functions that
- load data that has been cached in the "_data" folder are prepended with "load_".
- For example, inside of the `pull_CRSP_Compustat.py` file there is both a
- `pull_compustat` function and a `load_compustat` function. The first pulls from
- the web, whereas the other loads cached data from the "_data" directory.
+## Who did what
 
+| | Data | Exhibits | Other |
+|---|---|---|---|
+| Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update |
+| Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series |
+| C. Denver Shepherd | FOMC calendar, fed funds futures | | ChartBook |
+| Zhengtai Zheng | | Tables 7, 8 | The report |
 
-### Dependencies and Virtual Environments
-
-#### Working with `conda` environments
-
-This project uses conda for environment management. The dependencies are stored in `environment.yml`.
-
-To create/update the environment:
-```bash
-conda env create -f environment.yml
-# or to update an existing environment:
-conda env update -f environment.yml
-```
-
-To activate the environment:
-```bash
-conda activate p10_lucca_moench_2015
-```
-
-To export the current environment:
-```bash
-conda env export > environment.yml
-```
-
-**Tip:** Consider using `mamba` instead of `conda` for faster package resolution. Install via [miniforge](https://github.com/conda-forge/miniforge).
-
+Every change went through a pull request reviewed by another member of the group.
