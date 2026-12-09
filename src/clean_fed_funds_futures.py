@@ -1,5 +1,4 @@
-"""[More documentation coming soon]
-
+"""
 What this does:
 - Tidies each fed funds futures source separately, before anything is spliced:
   WRDS family 331 (daily), Databento settlements, and Databento minute bars.
@@ -64,6 +63,12 @@ def clean_databento(settlements, bars):
     """Cleans the Fed funds futures data from databento."""
     #Drops contracts without a settlement
     settlements = settlements.dropna(subset=["settlement"])
+    # 932 Databento settlements are 0.0, each read as a 100% rate (checked 2026-12-09):
+    # 931 for contracts 24-60 months out (2010-06-15 to 2026-11-16) and the record dated
+    # 1970-01-01 (a missing timestamp). No positive settlement is touched.
+    non_positive = settlements["settlement"] <= 0
+    print(f"Databento: dropped {non_positive.sum()} non-positive settlements")
+    settlements = settlements[~non_positive]
     settlements = settlements[["date", "contract_month", "settlement"]]
 
     at_2pm = price_at(bars, CUTOFF_2PM, "2pm")
