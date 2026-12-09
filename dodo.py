@@ -340,8 +340,18 @@ def task_build_chartbook_site():
 
 
 def task_run_pytest():
-    """Run pytest and save results to OUTPUT_DIR"""
+    """Run pytest after every table is built and save results to OUTPUT_DIR
+
+    The tests that compare our numbers with the paper's are skipped while the result
+    files do not exist. The result files are therefore inputs of this task: doit builds
+    them first, so on a clean clone no test is skipped, and the tests run again
+    whenever a result changes.
+    """
     src_py_files = list(Path("./src").glob("*.py"))
+    result_files = [
+        *[DATA_DIR / file for file in REPORT_NUMBER_SOURCES],
+        *[OUTPUT_DIR / file for file in REPORT_TABLES + REPORT_FIGURES],
+    ]
     test_output = OUTPUT_DIR / "pytest_results.xml"
 
     def run_pytest():
@@ -358,7 +368,7 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        "file_dep": src_py_files,
+        "file_dep": [*src_py_files, *result_files],
         "clean": True,
         "verbosity": 2,
     }

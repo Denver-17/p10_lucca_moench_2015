@@ -2,7 +2,11 @@
 
 Uses the continuous symbol ES.v.0, which follows the E-mini contract with the
 highest volume each day. Timestamps are in UTC.
-Saves one parquet file per year in DATA_DIR/databento_es_minute/.
+Saves one parquet file per year in DATA_DIR/databento_es_minute/. A year already on
+disk is skipped, so a run that was interrupted picks up where it stopped.
+
+Before each download the price is checked, and a request that fails with a server
+error is tried again (see databento_tools.py).
 """
 
 from pathlib import Path
@@ -10,6 +14,7 @@ from pathlib import Path
 import databento as db
 import pandas as pd
 
+from databento_tools import assert_request_is_free, with_retries
 from settings import config
 
 DATA_DIR = Path(config("DATA_DIR"))
@@ -26,24 +31,10 @@ REQUEST = {
 }
 
 
-def assert_request_is_free(client, start, end):
-    """Stop unless Databento quotes this request at $0.
-
-    These bars cost nothing on our subscription. Prices and plans can change, so
-    the cost is checked before every download and nothing is pulled if it is not zero.
-    """
-    cost = client.metadata.get_cost(start=start, end=end, **REQUEST)
-    if cost > 0:
-        raise SystemExit(
-            f"Databento quotes ${cost:.2f} for E-mini bars {start} to {end}; "
-            "expected $0. Nothing was downloaded."
-        )
-
-
 def pull_es_minute_bars(client, start, end):
     """Return E-mini one-minute bars (open, high, low, close, volume) from start to end."""
-    assert_request_is_free(client, start, end)
-    data = client.timeseries.get_range(start=start, end=end, **REQUEST)
+    assert_request_is_free(client, f"E-mini bars {start} to {end}", start=start, end=end, **REQUEST)
+    data = with_retries(client.timeseries.get_range, start=start, end=end, **REQUEST)
     return data.to_df().reset_index()
 
 

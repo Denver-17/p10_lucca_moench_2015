@@ -19,12 +19,17 @@ Databento dataset GLBX.MDP3, parent symbol SR3.FUT:
 We checked this against Datastream over 2026-03-25 to 2026-04-03: all 352 contract-days
 present in both had identical prices.
 
+Before each download the price is checked, and a request that fails with a server
+error is tried again (see databento_tools.py).
+
 Requires DATABENTO_API_KEY in .env.
 """
 
 import re
 
 import pandas as pd
+
+from databento_tools import assert_request_is_free, with_retries
 
 DATASET = "GLBX.MDP3"
 PARENT_SYMBOL = "SR3.FUT"
@@ -57,7 +62,11 @@ def pull_sofr_settlements(client, start_date, end_date):
             start=a.strftime("%Y-%m-%d"),
             end=b.strftime("%Y-%m-%d"),
         )
-        defs = client.timeseries.get_range(schema="definition", **kwargs).to_df().reset_index()
+        month = f"SOFR futures {kwargs['start']} to {kwargs['end']}"
+        for schema in ("definition", "statistics"):
+            assert_request_is_free(client, f"{month} ({schema})", schema=schema, **kwargs)
+        defs = with_retries(client.timeseries.get_range, schema="definition", **kwargs)
+        defs = defs.to_df().reset_index()
         defs = defs[defs["raw_symbol"].astype(str).str.match(OUTRIGHT)]
         defs = defs.sort_values("ts_recv").drop_duplicates("instrument_id", keep="last")
         expiry = (
@@ -68,7 +77,8 @@ def pull_sofr_settlements(client, start_date, end_date):
         )
         defs = defs.assign(expiry=expiry)[["instrument_id", "expiry"]]
 
-        stats = client.timeseries.get_range(schema="statistics", **kwargs).to_df().reset_index()
+        stats = with_retries(client.timeseries.get_range, schema="statistics", **kwargs)
+        stats = stats.to_df().reset_index()
         stats = stats[stats["stat_type"] == SETTLEMENT_STAT_TYPE]
         stats = stats[stats["ts_ref"].notna() & (stats["price"] > 0)]  # drop bad zero prices
         stats = stats.merge(defs, on="instrument_id")
