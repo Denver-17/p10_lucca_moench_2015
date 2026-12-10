@@ -224,12 +224,22 @@ def flag_noise(df):
 
 
 def flag_unscheduled(df):
-    """Flags meeting months whose price mixes in an unscheduled move made earlier that month, on dates from the move onward."""
+    """Flags meeting months whose price mixes in an unscheduled move made earlier that month, and meetings whose start is copied from a month without a meeting that holds one, on dates from the move onward."""
     # Flagged, not fixed: the move mixes a third rate into that month's price, so the two-rate split no longer holds. The move day counts.
     df["unscheduled_move"] = False
+    moved_anchor = pd.Series(False, index=df.index)
     for move in UNSCHEDULED_MOVES:
         in_month = df["contract_month"] == move.to_period("M").to_timestamp()
         df.loc[in_month & (df["date"] >= move) & df["meeting"].notna(), "unscheduled_move"] = True
+        moved_anchor |= in_month & (df["date"] >= move) & df["anchor"]
+    # A meeting right after an anchor holding a move took its start from that anchor's average (step 1),
+    # including the carried price of a month that just ended. The meeting before the anchor is always
+    # decided before the move, so only the start is affected. Rows within a date are in contract order,
+    # so shifting by one within a date gives the month before.
+    # Five episodes: Apr 18 to May 16, 1994; Oct 15 to Nov 16, 1998; Apr 18 to May 14, 2001;
+    # Sep 17 to Oct 1, 2001; Mar 16 to Apr 28, 2020 (March is an anchor once its meeting is cancelled).
+    after_moved_anchor = moved_anchor.groupby(df["date"]).shift(1, fill_value=False).astype(bool)
+    df.loc[after_moved_anchor & df["meeting"].notna(), "unscheduled_move"] = True
     return df
 
 
@@ -304,9 +314,11 @@ def tree_frame(df, tree):
     return odds[["date", "meeting", "rank", "move_bp", "prob"]]
 
 
-def meetings_frame(df):
-    """Returns one row for each meeting ahead for every date, including its expected hikes, the two outcomes in bp with their probabilities in percent, certainty, and both flags."""
-    out = df.loc[df["rank"].notna()].copy()
+def meetings_frame(df, n_meetings=N_MEETINGS):
+    """Returns one row for each meeting up to n_meetings ahead for every date, including its expected hikes, the two outcomes in bp with their probabilities in percent, certainty, and both flags."""
+    # build_frame also solves meetings past n_meetings, since the chain works back from the first month
+    # without a meeting. Only the ones the probability tree uses are kept.
+    out = df.loc[df["rank"] <= n_meetings].copy()
     out["move_lo_bp"] = out["characteristic"] * STEP * 100
     out["move_hi_bp"] = (out["characteristic"] + 1) * STEP * 100
     out["p_lo"] = out.apply(step7_lower, axis=1) * 100
