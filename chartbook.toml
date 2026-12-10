@@ -517,6 +517,11 @@ name = "A tour of the pre-FOMC drift project"
 description = "The cleaned data, one table at a time (FOMC calendar, daily and intraday S&P 500 returns, interest rates and foreign indexes, release dates of other economic news), then the regression behind every table and the saved results."
 path = "_output/01_pre_fomc_drift_tour_ipynb.ipynb"
 
+[notebooks.02_fed_funds_and_policy_uncertainty_ipynb]
+name = "Fed funds futures, FedWatch and policy uncertainty"
+description = "The rest of the data: the fed funds futures panel and its two sources, the FedWatch probabilities for the next meeting, the extension's table with one row per meeting, and the check of E-mini futures against SPY."
+path = "_output/02_fed_funds_and_policy_uncertainty_ipynb.ipynb"
+
 [dataframes.clean_daily_returns]
 name = "S&P 500 daily returns, cleaned (Part 2)"
 description = "One row per trading day: the S&P 500 return with and without dividends, the daily risk-free rate, and the close-to-close log excess return in percent."

@@ -442,26 +442,41 @@ NOTEBOOK_INPUTS = [
 ]
 
 
-def task_run_notebook():
-    """Run the notebook that tours the cleaned data and the analysis"""
+NOTEBOOK_FED_FUNDS = "02_fed_funds_and_policy_uncertainty_ipynb"
+NOTEBOOK_FED_FUNDS_INPUTS = [
+    "fed_funds_futures_panel.parquet",
+    "fed_funds_futures_selected.parquet",
+    "fedwatch_meetings.parquet",
+    "policy_uncertainty_meetings.parquet",
+    "intraday_roll_check.parquet",
+]
+
+
+def notebook_task(notebook, inputs, sources):
+    """The doit task that converts one notebook from its .py source, runs it and saves it in OUTPUT_DIR."""
     return {
         "actions": [
-            f"jupytext --to notebook --output ./src/{NOTEBOOK}.ipynb ./src/{NOTEBOOK}.py",
+            f"jupytext --to notebook --output ./src/{notebook}.ipynb ./src/{notebook}.py",
             "jupyter nbconvert --execute --to notebook --inplace "
-            f"--ClearMetadataPreprocessor.enabled=True ./src/{NOTEBOOK}.ipynb",
-            f"jupyter nbconvert --to html --output-dir={OUTPUT_DIR} ./src/{NOTEBOOK}.ipynb",
-            (shutil.move, [f"./src/{NOTEBOOK}.ipynb", str(OUTPUT_DIR / f"{NOTEBOOK}.ipynb")]),
+            f"--ClearMetadataPreprocessor.enabled=True ./src/{notebook}.ipynb",
+            f"jupyter nbconvert --to html --output-dir={OUTPUT_DIR} ./src/{notebook}.ipynb",
+            (shutil.move, [f"./src/{notebook}.ipynb", str(OUTPUT_DIR / f"{notebook}.ipynb")]),
         ],
-        "file_dep": [
-            f"./src/{NOTEBOOK}.py",
-            "./src/chart_pre_fomc_drift.py",
-            "./src/fomc_dates.py",
-            "./src/fomc_regression.py",
-            *[DATA_DIR / file for file in NOTEBOOK_INPUTS],
-        ],
-        "targets": [OUTPUT_DIR / f"{NOTEBOOK}.ipynb", OUTPUT_DIR / f"{NOTEBOOK}.html"],
+        "file_dep": [f"./src/{notebook}.py", *sources, *[DATA_DIR / file for file in inputs]],
+        "targets": [OUTPUT_DIR / f"{notebook}.ipynb", OUTPUT_DIR / f"{notebook}.html"],
         "clean": True,
     }
+
+
+def task_run_notebook():
+    """Run the notebook that tours the cleaned data and the analysis"""
+    sources = ["./src/chart_pre_fomc_drift.py", "./src/fomc_dates.py", "./src/fomc_regression.py"]
+    return notebook_task(NOTEBOOK, NOTEBOOK_INPUTS, sources)
+
+
+def task_run_notebook_fed_funds():
+    """Run the notebook that tours fed funds futures, FedWatch and the extension's table"""
+    return notebook_task(NOTEBOOK_FED_FUNDS, NOTEBOOK_FED_FUNDS_INPUTS, ["./src/settings.py"])
 
 
 def registered_dataframes():
@@ -485,6 +500,7 @@ def task_build_chartbook_site():
             "./README.md",
             "./chartbook.toml",
             OUTPUT_DIR / f"{NOTEBOOK}.ipynb",
+            OUTPUT_DIR / f"{NOTEBOOK_FED_FUNDS}.ipynb",
             OUTPUT_DIR / "figure_1_interactive.html",
             OUTPUT_DIR / "cumulative_fomc_day_return.html",
             *registered_dataframes(),
@@ -836,6 +852,7 @@ REPORT_TABLES = [
     "table_6_update.tex",
     "table_7_update.tex",
     "table_8_update.tex",
+    "table_8_update_announcement_day.tex",
     "table_12_update.tex",
     "table_policy_uncertainty.tex",
     "table_policy_uncertainty_other_columns.tex",
