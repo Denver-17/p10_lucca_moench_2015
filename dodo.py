@@ -345,6 +345,60 @@ def task_fedwatch_expansion():
     }
 
 
+def task_calc_policy_uncertainty():
+    """Builds one row per FOMC meeting: the pre-FOMC return, the uncertainty measures at t-2 and the controls."""
+    return {
+        "actions": ["python ./src/calc_policy_uncertainty.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/clean_intraday_prices.py",
+            "./src/merge_fed_funds_futures.py",
+            "./src/fedwatch_expansion.py",
+            "./src/calc_policy_uncertainty.py",
+            DATA_DIR / "fedwatch_meetings.parquet",
+            DATA_DIR / "fed_funds_futures_panel.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+            DATA_DIR / "clean_spy_daily.parquet",
+            DATA_DIR / "other_series_fred.parquet",
+        ],
+        "task_dep": ["pull:taq_spy_minute", "pull:databento_es_minute"],
+        "targets": [DATA_DIR / "policy_uncertainty_meetings.parquet"],
+        "clean": [],
+    }
+
+
+def task_table_policy_uncertainty():
+    """Extension: regressions of the pre-FOMC return on policy uncertainty; writes the tables and figures."""
+    return {
+        "actions": ["python ./src/table_policy_uncertainty.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/fomc_regression.py",
+            "./src/calc_policy_uncertainty.py",
+            "./src/table_policy_uncertainty.py",
+            DATA_DIR / "policy_uncertainty_meetings.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "table_policy_uncertainty.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_other_columns.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_robustness_2003_2008.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_robustness_2015_2026.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_robustness_no_unscheduled.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_measures.tex",
+            OUTPUT_DIR / "table_policy_uncertainty_novix.tex",
+            OUTPUT_DIR / "figure_policy_uncertainty_calibration.png",
+            OUTPUT_DIR / "figure_policy_uncertainty_calibration.pdf",
+            OUTPUT_DIR / "figure_policy_uncertainty_drift.png",
+            OUTPUT_DIR / "figure_policy_uncertainty_drift.pdf",
+            DATA_DIR / "table_policy_uncertainty.parquet",
+            DATA_DIR / "table_policy_uncertainty_novix.parquet",
+            DATA_DIR / "table_policy_uncertainty_summary.parquet",
+            DATA_DIR / "table_policy_uncertainty_influence.parquet",
+        ],
+        "clean": True,
+    }
+
+
 sphinx_targets = [
     "./docs/index.html",
 ]
@@ -769,12 +823,21 @@ REPORT_TABLES = [
     "table_7_update.tex",
     "table_8_update.tex",
     "table_12_update.tex",
+    "table_policy_uncertainty.tex",
+    "table_policy_uncertainty_other_columns.tex",
+    "table_policy_uncertainty_measures.tex",
+    "table_policy_uncertainty_robustness_2003_2008.tex",
+    "table_policy_uncertainty_robustness_2015_2026.tex",
+    "table_policy_uncertainty_robustness_no_unscheduled.tex",
+    "table_policy_uncertainty_novix.tex",
 ]
 REPORT_FIGURES = [
     "other_series_coverage.png",
     "other_series_ed4_scatter.png",
     "figure_1.pdf",
     "figure_1_update.pdf",
+    "figure_policy_uncertainty_calibration.pdf",
+    "figure_policy_uncertainty_drift.pdf",
 ]
 # Saved results that the numbers quoted in the text of the report are read from.
 REPORT_NUMBER_SOURCES = [
@@ -801,6 +864,11 @@ REPORT_NUMBER_SOURCES = [
     "table_8_update.parquet",
     "table_8_update_announcement_day.parquet",
     "table_12_update.parquet",
+    "policy_uncertainty_meetings.parquet",
+    "table_policy_uncertainty.parquet",
+    "table_policy_uncertainty_summary.parquet",
+    "table_policy_uncertainty_novix.parquet",
+    "table_policy_uncertainty_influence.parquet",
 ]
 
 
