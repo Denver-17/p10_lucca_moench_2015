@@ -264,6 +264,8 @@ def build_frame(panel, calendar, rate_col=RATE_COL, n_meetings=N_MEETINGS):
     # rank: 1 = the next meeting still ahead on that date; on a meeting day, that meeting counts as decided.
     ahead = df['meeting'] > df['date']
     df['rank'] = ahead.astype(int).groupby(df['date']).cumsum().where(ahead)
+    # meetings_frame reads the horizon from here, so its table always stops where this chain does.
+    df.attrs["n_meetings"] = n_meetings
     return df
 
 
@@ -314,11 +316,11 @@ def tree_frame(df, tree):
     return odds[["date", "meeting", "rank", "move_bp", "prob"]]
 
 
-def meetings_frame(df, n_meetings=N_MEETINGS):
-    """Returns one row for each meeting up to n_meetings ahead for every date, including its expected hikes, the two outcomes in bp with their probabilities in percent, certainty, and both flags."""
-    # build_frame also solves meetings past n_meetings, since the chain works back from the first month
+def meetings_frame(df):
+    """Returns one row for each meeting up to build_frame's horizon for every date, including its expected hikes, the two outcomes in bp with their probabilities in percent, certainty, and both flags."""
+    # build_frame also solves meetings past its horizon, since the chain works back from the first month
     # without a meeting. Only the ones the probability tree uses are kept.
-    out = df.loc[df["rank"] <= n_meetings].copy()
+    out = df.loc[df["rank"] <= df.attrs.get("n_meetings", N_MEETINGS)].copy()
     out["move_lo_bp"] = out["characteristic"] * STEP * 100
     out["move_hi_bp"] = (out["characteristic"] + 1) * STEP * 100
     out["p_lo"] = out.apply(step7_lower, axis=1) * 100
