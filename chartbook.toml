@@ -108,6 +108,380 @@ path = "_data/clean_other_series.parquet"
 docs_path = "./docs_src/dataframes/clean_other_series.md"
 
 
+[dataframes.crsp_sp500_daily]
+name = "S&P 500 daily returns from CRSP (raw)"
+description = "One row per trading day from 1960, as downloaded: the value-weighted return on the S&P 500 constituents with and without dividends, and the return on the published index."
+sources = ["CRSP index file for the S&P 500"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_crsp_daily.py (crsp.dsp500)"
+tags = ["S&P 500", "Daily", "Raw"]
+path = "_data/crsp_sp500_daily.parquet"
+docs = "Columns include vwretd and vwretx (return with and without dividends) and sprtrn (return on the published index). Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.crsp_spy_daily]
+name = "SPY daily returns and volume from CRSP (raw)"
+description = "One row per trading day, as downloaded: SPY's return with and without dividends, and its volume."
+sources = ["CRSP daily stock file (SPY)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_crsp_daily.py (crsp.dsf)"
+tags = ["SPY", "Daily", "Raw"]
+path = "_data/crsp_spy_daily.parquet"
+docs = "SPY's return with and without dividends, and its volume. Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.comp_sp500_daily]
+name = "S&P 500 daily index levels from Compustat (raw)"
+description = "One row per trading day, as downloaded: the S&P 500 index level and the total return index level. Used for the days after the CRSP file ends, and checked against CRSP on the years both cover."
+sources = ["Compustat daily index prices"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_compustat_daily.py (comp.idx_daily)"
+tags = ["S&P 500", "Daily", "Raw"]
+path = "_data/comp_sp500_daily.parquet"
+docs = "Columns include prccd (index level) and prccddiv (total return index level). Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.comp_spy_daily]
+name = "SPY daily prices from Compustat (raw)"
+description = "One row per trading day, as downloaded: SPY's closing price, cash dividend and shares traded. Used for the days after the CRSP file ends."
+sources = ["Compustat daily security prices (SPY)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_compustat_daily.py (comp.secd)"
+tags = ["SPY", "Daily", "Raw"]
+path = "_data/comp_spy_daily.parquet"
+docs = "Columns include prccd (closing price), div (cash dividend on the ex-dividend day) and cshtrd (shares traded). Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.french_factors_daily]
+name = "Daily risk-free rate from Ken French (raw)"
+description = "One row per trading day: the market excess return and the risk-free rate from the daily Fama-French three-factor file, in decimals."
+sources = ["Ken French's data library (risk-free rate)"]
+providers = ["Ken French"]
+provider_links = ["https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+pull_method = "src/pull_french_rf.py"
+tags = ["Risk-free rate", "Daily", "Raw"]
+path = "_data/french_factors_daily.parquet"
+docs = "Columns include mkt_rf (market excess return) and rf (risk-free rate), in decimals."
+
+[dataframes.clean_spy_daily]
+name = "SPY daily returns and volume, cleaned"
+description = "One row per trading day: SPY's return with and without dividends, the risk-free rate and volume. Used to add dividends to the intraday SPY returns and to check TAQ volume."
+sources = ["CRSP daily stock file (SPY)", "Compustat daily security prices (SPY)", "Ken French's data library (risk-free rate)"]
+providers = ["WRDS", "Ken French"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+pull_method = "src/clean_daily_returns.py, from the CRSP, Compustat and Ken French pulls"
+tags = ["SPY", "Daily", "Cleaned"]
+path = "_data/clean_spy_daily.parquet"
+docs = "Columns include ret, retx, rf (decimals) and volume. Built by src/clean_daily_returns.py."
+
+[dataframes.intraday_roll_check]
+name = "E-mini futures against SPY on contract roll days (validation)"
+description = "One row of checks: the number of days on which the continuous E-mini series changes contract, the gap between the futures and the SPY return on those days and on other days, and the number of FOMC meetings that fall on such a day."
+sources = ["WRDS Daily TAQ (SPY)", "Databento (E-mini S&P 500 futures)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/calc_intraday_window_returns.py, from clean_intraday_prices.parquet"
+tags = ["Validation", "Futures", "SPY"]
+path = "_data/intraday_roll_check.parquet"
+docs = "The numbers behind the roll-day paragraph of the report's data validation section. Built by src/calc_intraday_window_returns.py."
+
+[dataframes.fed_funds_futures_wrds]
+name = "Fed funds futures from Datastream (raw)"
+description = "Daily prices of 30-Day Federal Funds futures contracts from Datastream, as downloaded, with the contract information."
+sources = ["WRDS Datastream futures (family 331)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/pull_fed_funds_futures_wrds.py"
+tags = ["Fed funds futures", "Daily", "Raw"]
+path = "_data/fed_funds_futures_wrds.parquet"
+docs = "Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.fed_funds_settlements_databento]
+name = "Fed funds futures settlement prices from Databento (raw)"
+description = "Daily settlement prices of 30-Day Federal Funds futures contracts from 2010, as downloaded."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures)"]
+providers = ["Databento"]
+provider_links = ["https://databento.com"]
+pull_method = "src/pull_fed_funds_futures_databento.py"
+tags = ["Fed funds futures", "Daily", "Raw"]
+path = "_data/fed_funds_settlements_databento.parquet"
+docs = "Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.fed_funds_minute_bars_databento]
+name = "Fed funds futures one-minute bars from Databento (raw)"
+description = "One-minute bars of 30-Day Federal Funds futures contracts from 2010, as downloaded."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures)"]
+providers = ["Databento"]
+provider_links = ["https://databento.com"]
+pull_method = "src/pull_fed_funds_futures_databento.py"
+tags = ["Fed funds futures", "Intraday", "Raw"]
+path = "_data/fed_funds_minute_bars_databento.parquet"
+docs = "Kept as downloaded. Cleaning is done in a separate file."
+
+[dataframes.fed_funds_wrds_clean]
+name = "Fed funds futures from Datastream, cleaned"
+description = "The Datastream fed funds futures prices in a tidy format, one row per contract and day, before the two sources are joined."
+sources = ["WRDS Datastream futures (family 331)"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu"]
+pull_method = "src/clean_fed_funds_futures.py"
+tags = ["Fed funds futures", "Daily", "Cleaned"]
+path = "_data/fed_funds_wrds_clean.parquet"
+docs = "One row per contract and day. The two sources are joined in src/merge_fed_funds_futures.py."
+
+[dataframes.fed_funds_databento_clean]
+name = "Fed funds futures from Databento, cleaned"
+description = "The Databento fed funds futures prices in a tidy format, one row per contract and day: the settlement price and the last minute-bar price before each cutoff time. Records with a zero or negative settlement price are dropped."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures)"]
+providers = ["Databento"]
+provider_links = ["https://databento.com"]
+pull_method = "src/clean_fed_funds_futures.py"
+tags = ["Fed funds futures", "Daily", "Cleaned"]
+path = "_data/fed_funds_databento_clean.parquet"
+docs = "One row per contract month and day. The two sources are joined in src/merge_fed_funds_futures.py."
+
+[dataframes.table_1_post1994]
+name = "Table 1, September 1994 to March 2011"
+description = "Summary statistics of every series on pre-FOMC days and on all other days: mean, standard deviation, maximum, minimum and number of observations."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "FRED", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_1_summary_stats.py"
+tags = ["Table 1", "Replication"]
+path = "_data/table_1_post1994.parquet"
+docs = "One row per series. Columns: mean, standard deviation, maximum, minimum and number of observations, for pre-FOMC days and for all other days."
+
+[dataframes.table_1_post1980]
+name = "Table 1, January 1980 to March 2011"
+description = "Summary statistics of the S&P 500 return and the interest rate series on pre-FOMC days and on all other days, in the longer sample."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "FRED", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_1_summary_stats.py"
+tags = ["Table 1", "Replication"]
+path = "_data/table_1_post1980.parquet"
+docs = "One row per series. Columns: mean, standard deviation, maximum, minimum and number of observations, for pre-FOMC days and for all other days."
+
+[dataframes.table_2]
+name = "Table 2: S&P 500 returns around FOMC announcements"
+description = "The pre-FOMC dummy regression for six return windows around the announcement: coefficient, standard error, constant, Sharpe ratio, observations and number of meetings."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_2_main_regression.py"
+tags = ["Table 2", "Replication"]
+path = "_data/table_2.parquet"
+docs = "One column per return window. Rows: the dummy coefficient, its standard error, the constant, the annualized returns, the Sharpe ratio, observations and number of meetings."
+
+[dataframes.table_4]
+name = "Table 4: the pre-FOMC return in other samples"
+description = "The pre-FOMC dummy regression in four samples between 1960 and March 2011."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_4_alternative_samples.py"
+tags = ["Table 4", "Replication"]
+path = "_data/table_4.parquet"
+docs = "One column per sample. Rows include pre-FOMC dummy, pre-FOMC dummy s.e., Const., Obs. and N. of FOMC."
+
+[dataframes.table_5]
+name = "Table 5: returns before, at and after the pre-FOMC window"
+description = "The regression with eleven dummies, from five sessions before the pre-FOMC window to five sessions after it, and the tests that the earlier and the later coefficients sum to zero."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_5_event_window.py"
+tags = ["Table 5", "Replication"]
+path = "_data/table_5.parquet"
+docs = "A coefficient and a standard error column for each sample. Rows: the eleven sessions around the pre-FOMC window (row t+1 is the window itself), then the sums before and after it with their p-values."
+
+[dataframes.table_6_post1994]
+name = "Table 6, September 1994 to March 2011"
+description = "The pre-FOMC dummy regression for each of seven international stock indexes."
+sources = ["WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_6_international.py"
+tags = ["Table 6", "Replication"]
+path = "_data/table_6_post1994.parquet"
+docs = "One regression per index: the pre-FOMC dummy, its standard error, the constant, the FOMC Sharpe ratio, observations and number of meetings."
+
+[dataframes.table_6_post1980]
+name = "Table 6, from 1980 to March 2011"
+description = "The pre-FOMC dummy regression for each of seven international stock indexes, in the longer sample."
+sources = ["WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_6_international.py"
+tags = ["Table 6", "Replication"]
+path = "_data/table_6_post1980.parquet"
+docs = "One regression per index: the pre-FOMC dummy, its standard error, the constant, the FOMC Sharpe ratio, observations and number of meetings."
+
+[dataframes.table_7]
+name = "Table 7: S&P 500 returns before other economic news"
+description = "The dummy regression for the trading day before each of nine U.S. data releases, and before any of them."
+sources = ["CRSP index file for the S&P 500", "Ken French's data library (risk-free rate)", "ALFRED (release dates of macroeconomic data)"]
+providers = ["WRDS", "Ken French", "FRED"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org"]
+pull_method = "src/table_7_other_news.py"
+tags = ["Table 7", "Replication"]
+path = "_data/table_7.parquet"
+docs = "One row per release and one for ALL: the pre-news dummy, its standard error and t-statistic, and the number of events."
+
+[dataframes.table_8]
+name = "Table 8: interest rates around FOMC meetings"
+description = "The pre-FOMC dummy regression for daily changes in Treasury yields and in the rates implied by Eurodollar and fed funds futures, for both ways of placing the dummy."
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream futures (family 331)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_8_fixed_income.py"
+tags = ["Table 8", "Replication"]
+path = "_data/table_8.parquet"
+docs = "One regression per instrument: the pre-FOMC dummy, its standard error and t-statistic, the constant, observations and number of meetings. Both ways of placing the dummy are in the file."
+
+[dataframes.table_12]
+name = "Table 12: rolling and weighted estimates"
+description = "The pre-FOMC dummy regression on samples ending in 1990, 1995, 2000, 2005 and 2010, using only earlier data: five- and ten-year windows, and weights that halve every five or ten years."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_12_out_of_sample.py"
+tags = ["Table 12", "Replication"]
+path = "_data/table_12.parquet"
+docs = "Rows are indexed by panel (for example Five years rolling) and statistic. Columns are the years in which the samples end."
+
+[dataframes.update_meetings]
+name = "Scheduled meetings after the paper's sample, with their pre-FOMC return"
+description = "One row per scheduled FOMC meeting from April 2011 to END_DATE, with the return in its pre-FOMC window."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_equity_exhibits.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "FOMC"]
+path = "_data/update_meetings.parquet"
+docs = "One row per meeting. Used for the numbers quoted in the update section of the report."
+
+[dataframes.figure_1_update]
+name = "Average cumulative return paths after the paper's sample (update of Figure 1)"
+description = "One row per minute of a three-day window: the average cumulative SPY return over windows centered on a scheduled FOMC announcement with a 2:00pm release, and over all other windows."
+sources = ["WRDS Daily TAQ (SPY)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_equity_exhibits.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Figure 1"]
+path = "_data/figure_1_update.parquet"
+docs = "Same columns as figure_1: the mean and the confidence band for announcement windows and for all other windows."
+
+[dataframes.table_1_update]
+name = "Table 1 after the paper's sample"
+description = "Summary statistics on pre-FOMC days and on all other days, April 2011 to END_DATE."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars", "Databento (SOFR futures)"]
+providers = ["WRDS", "Ken French", "FRED", "Databento", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_1_2_6.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 1"]
+path = "_data/table_1_update.parquet"
+docs = "One row per series. Columns: mean, standard deviation, maximum, minimum and number of observations, for pre-FOMC days and for all other days."
+
+[dataframes.table_2_update]
+name = "Table 2 after the paper's sample"
+description = "The six return-window regressions, April 2011 to END_DATE."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_1_2_6.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 2"]
+path = "_data/table_2_update.parquet"
+docs = "One column per return window. Rows: the dummy coefficient, its standard error, the constant, the annualized returns, the Sharpe ratio, observations and number of meetings."
+
+[dataframes.table_4_update]
+name = "Table 4 with the years after the paper's sample"
+description = "The pre-FOMC dummy regression on samples that end at END_DATE, next to the part of the paper's sample that we have intraday data for."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_equity_exhibits.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 4"]
+path = "_data/table_4_update.parquet"
+docs = "One column per sample. Rows include pre-FOMC dummy, pre-FOMC dummy s.e., Const., Obs. and N. of FOMC."
+
+[dataframes.table_5_update]
+name = "Table 5 after the paper's sample"
+description = "Returns in the sessions before and after the pre-FOMC window, after the paper's sample and for 1980 to END_DATE."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_equity_exhibits.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 5"]
+path = "_data/table_5_update.parquet"
+docs = "A coefficient and a standard error column for each sample. Rows: the eleven sessions around the pre-FOMC window (row t+1 is the window itself), then the sums before and after it with their p-values."
+
+[dataframes.table_6_update]
+name = "Table 6 after the paper's sample"
+description = "The pre-FOMC dummy regression for the seven international stock indexes, April 2011 to END_DATE."
+sources = ["WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_1_2_6.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 6"]
+path = "_data/table_6_update.parquet"
+docs = "One regression per index: the pre-FOMC dummy, its standard error, the constant, the FOMC Sharpe ratio, observations and number of meetings."
+
+[dataframes.table_6_update_nikkei]
+name = "Checks on the Nikkei result in the update"
+description = "Three checks on the Nikkei's pre-FOMC return after the paper's sample: the mean without the largest and smallest returns, the share of meetings with a positive return, and the mean in each quarter of the sample."
+sources = ["WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_1_2_6.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 6", "Validation"]
+path = "_data/table_6_update_nikkei.parquet"
+docs = "One row per check. Used for the sentence on the Nikkei in the update section of the report."
+
+[dataframes.table_7_update]
+name = "Table 7 after the paper's sample"
+description = "S&P 500 returns on the day before each of nine U.S. data releases, April 2011 to END_DATE."
+sources = ["CRSP index file for the S&P 500", "Ken French's data library (risk-free rate)", "ALFRED (release dates of macroeconomic data)"]
+providers = ["WRDS", "Ken French", "FRED"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org"]
+pull_method = "src/update_tables_7_8.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 7"]
+path = "_data/table_7_update.parquet"
+docs = "One row per release and one for ALL: the pre-news dummy, its standard error and t-statistic, and the number of events."
+
+[dataframes.table_8_update]
+name = "Table 8 after the paper's sample, dummy on the day before the announcement"
+description = "Daily changes in interest rates on the trading day before scheduled FOMC announcements, April 2011 to END_DATE."
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_7_8.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 8"]
+path = "_data/table_8_update.parquet"
+docs = "One regression per instrument: the pre-FOMC dummy, its standard error and t-statistic, the constant, observations and number of meetings."
+
+[dataframes.table_8_update_announcement_day]
+name = "Table 8 after the paper's sample, dummy on the announcement day"
+description = "Daily changes in interest rates on the day of scheduled FOMC announcements, April 2011 to END_DATE. These changes contain the reaction to the statement."
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_tables_7_8.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 8"]
+path = "_data/table_8_update_announcement_day.parquet"
+docs = "One regression per instrument: the pre-FOMC dummy, its standard error and t-statistic, the constant, observations and number of meetings."
+
+[dataframes.table_12_update]
+name = "Table 12 with the years after the paper's sample"
+description = "Rolling and weighted estimates of the pre-FOMC dummy on samples ending at the first meeting of 2010, 2015, 2020 and 2025."
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/update_equity_exhibits.py, the replication's functions on April 2011 to END_DATE"
+tags = ["Update", "Table 12"]
+path = "_data/table_12_update.parquet"
+docs = "Rows are indexed by panel (for example Five years rolling) and statistic. Columns are the years in which the samples end."
+
 [charts]
 
 [charts.figure_1_interactive]
@@ -116,6 +490,9 @@ description = "Average cumulative return on SPY, minute by minute, over the thre
 dataframe = "figure_1"
 tags = ["FOMC", "S&P 500", "Intraday"]
 frequency = "One-minute"
+observation_period = "Each minute of regular trading hours, 9:30am to 4:00pm New York time"
+release_lag = "None of its own: rebuilt from the saved data whenever the pipeline runs"
+release_timing = "When the pipeline is rerun; the sample is fixed at September 2003 to March 2011"
 units = "Cumulative log return (%)"
 path = "./_output/figure_1_interactive.html"
 docs_path = "./docs_src/charts/figure_1_interactive.md"
@@ -126,6 +503,9 @@ description = "Sum of S&P 500 close-to-close excess returns earned on scheduled 
 dataframe = "cumulative_fomc_day_return"
 tags = ["FOMC", "S&P 500", "Daily"]
 frequency = "Daily"
+observation_period = "Close of each trading day"
+release_lag = "None of its own: rebuilt from the saved data whenever the pipeline runs"
+release_timing = "When the pipeline is rerun; the data end at END_DATE in src/settings.py"
 units = "Cumulative log excess return (%)"
 path = "./_output/cumulative_fomc_day_return.html"
 docs_path = "./docs_src/charts/cumulative_fomc_day_return.md"
