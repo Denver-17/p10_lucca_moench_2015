@@ -152,6 +152,71 @@ def _write_every_update_source(data_dir):
     )
 
 
+EXT_MAIN_ROWS = ["20-day vol", "20-day vol s.e.", "Gradient", "Gradient s.e.", "Certainty", "Certainty s.e.",
+             "VIX", "Post-2015", "Post-2015 s.e.", "Holm p: 20-day vol", "Holm p: Gradient",
+             "Holm p: Certainty"]  # fmt: skip
+EXT_SUMMARY_ROWS = ["meetings", "meetings_early", "meetings_late", "calib_predicted_miss_bp_slope",
+                "calib_predicted_miss_bp_se", "calib_rv20_slope", "calib_rv20_se", "vix_main_low",
+                "vix_main_high"] + [
+    f"ci_{v}_{end}" for v in ["rv20", "gradient", "certainty"] for end in ["lo", "hi"]] + [
+    f"mean_{v}_{p}" for v in ["rv20", "gradient", "certainty", "vix"] for p in ["early", "late"]]  # fmt: skip
+EXT_NOVIX_ROWS = ["20-day vol", "20-day vol s.e.", "Certainty", "Certainty s.e.", "VIX", "VIX s.e."]
+EXT_NOVIX_COLUMNS = ["(3) alone", "(5) alone", "VIX alone", "(3) no VIX", "(5) no VIX"]
+
+
+def made_up_main_table():
+    """A made-up main table with the rows extension_numbers reads, in columns (0)-(6)."""
+    table = pd.DataFrame(0.5, index=EXT_MAIN_ROWS, columns=[f"({i})" for i in range(7)])
+    table.loc["20-day vol", "(3)"] = -0.084
+    return table
+
+
+def made_up_influence():
+    """A made-up influence check: one meeting and its statistics."""
+    return pd.DataFrame([{"meeting": pd.Timestamp("2008-03-18"), "cooks_distance": 1.708, "corr_all": 0.292,
+                          "corr_without": 0.133, "t_ols": 3.124, "t_hc1": 1.545, "t_hc3": 1.225}])  # fmt: skip
+
+
+def _write_extension_sources(data_dir):
+    """Writes made-up versions of the five extension files that report_numbers reads."""
+    meetings = pd.DataFrame({"zlb": [True, False, False, False], "dropped": [False, True, False, False],
+                             "es_roll": [False, False, True, False], "r_spy": [None, None, None, 0.1]})  # fmt: skip
+    meetings.to_parquet(data_dir / "policy_uncertainty_meetings.parquet")
+    made_up_main_table().to_parquet(data_dir / "table_policy_uncertainty.parquet")
+    pd.DataFrame({"value": 1.0}, index=EXT_SUMMARY_ROWS).to_parquet(data_dir / "table_policy_uncertainty_summary.parquet")
+    pd.DataFrame(0.1, index=EXT_NOVIX_ROWS, columns=EXT_NOVIX_COLUMNS).to_parquet(data_dir / "table_policy_uncertainty_novix.parquet")
+    made_up_influence().to_parquet(data_dir / "table_policy_uncertainty_influence.parquet")
+
+
+def test_extension_numbers_read_the_claim_columns():
+    """Checks that the claims come from columns (3) and (5), with a proper minus sign."""
+    numbers = rn.extension_numbers(made_up_main_table())
+    assert numbers["ext-rv20-coef"] == "$-$0.084"
+    assert numbers["ext-certainty-coef"] == "0.500"
+
+
+def test_vix_range_comes_from_the_summary():
+    """Checks that the VIX range keys are the summary's main-table minimum and maximum."""
+    summary = pd.DataFrame({"value": 1.0}, index=EXT_SUMMARY_ROWS)
+    summary.loc[["vix_main_low", "vix_main_high"], "value"] = [0.2249, 0.2571]
+    numbers = rn.extension_summary_numbers(summary)
+    assert (numbers["ext-vix-low"], numbers["ext-vix-high"]) == ("0.22", "0.26")
+
+
+def test_roll_meetings_count_only_those_that_left_the_sample():
+    """Checks that a roll window counts only when there is no SPY return and the meeting isn't ZLB or dropped."""
+    meetings = pd.DataFrame({"zlb": [True, False, False], "dropped": [False, False, False],
+                             "es_roll": [True, True, True], "r_spy": [None, 0.2, None]})  # fmt: skip
+    assert rn.extension_meeting_numbers(meetings)["ext-roll-meetings"] == "1"
+
+
+def test_influence_numbers_name_the_meeting_in_words():
+    """Checks that the influential meeting is written as a date in words and its statistics are rounded to two decimals."""
+    numbers = rn.extension_influence_numbers(made_up_influence())
+    assert numbers["ext-influential-meeting"] == "March 18, 2008"
+    assert (numbers["ext-influential-cooks"], numbers["ext-rv20-t-hc3"]) == ("1.71", "1.23")
+
+
 def test_update_gap_uses_both_standard_errors():
     table = pd.DataFrame(
         {"2003-2011": [0.5, 0.3, 0.0, 4.0, -1.0, 61.0], "2011-2026": [0.1, 0.4, 0.04, 1.0, 10.0, 124.0]},
@@ -174,6 +239,7 @@ def test_every_key_used_in_the_report_is_defined_by_the_code(tmp_path):
     """A key the code never defines would print as ?? in the report."""
     _write_every_source(tmp_path)
     _write_every_update_source(tmp_path)
+    _write_extension_sources(tmp_path)
     defined = set(rn.collect_numbers(tmp_path))
     used = set(re.findall(r"\\stat\{([^}]+)\}", REPORT.read_text()))
     assert used, "the report quotes no generated numbers"

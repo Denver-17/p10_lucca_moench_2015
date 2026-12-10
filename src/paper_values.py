@@ -196,6 +196,11 @@ TABLE_2 = {
     },
 }
 
+# ---- Table 9, column (5): the coefficient on the VIX two days before the meeting ----
+# Regressors are standardized, as in our extension, which quotes this value next to its
+# own VIX coefficients. Not a replication target.
+TABLE_9_VIX = 0.31
+
 # Meetings per year, used for annualizing (annual return = 8 x mean; Sharpe =
 # sqrt(8) x per-meeting Sharpe ratio, footnote 13).
 MEETINGS_PER_YEAR = 8
