@@ -40,7 +40,8 @@ meeting's own scheduled release time.
 ## Tolerances and tests
 
 The paper's numbers are typed into `src/paper_values.py` together with the
-tolerance for calling a number a match. The tolerances were fixed before our own
-numbers were computed. Unit tests check the code on small made-up inputs.
+tolerance for calling a number a match. No tolerance was changed after a result was
+seen; the report states when each one was fixed and names the one check that was added
+afterwards. Unit tests check the code on small made-up inputs.
 Validation tests check the data against something known independently, for example
 a second source for the same series.

@@ -17,7 +17,7 @@ indexes, but not in U.S. interest rates and not before other economic data relea
 
 1. **Replication.** Tables 1, 2, 4, 5, 6, 7, 8 and 12 and Figure 1 of the paper,
    rebuilt from raw data, each compared with the paper's numbers within a tolerance
-   that was fixed before our own numbers were computed.
+   that was not changed after a result was seen.
 2. **Update.** The same exhibits on data through the end of our sample, to see
    whether the result held up after the paper was published.
 3. **Extension.** Described in the Extension section of the README and of the report.

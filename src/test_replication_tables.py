@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+import paper_values as pv
 import pull_databento_es
 from fomc_regression import format_table
 from settings import config
@@ -21,13 +22,14 @@ def needs(path):
     return pytest.mark.skipif(not path.exists(), reason="needs the table to be built")
 
 
-# Tolerances. The first three were fixed on December 2, before any of these tables
-# was computed. The observation tolerance was added on December 7, after the results
-# were known, so it is a check on the sample and not a replication target.
-TOLERANCE_COEFFICIENT = 0.03
-TOLERANCE_STANDARD_ERROR = 0.02
-TOLERANCE_FOMC_COUNT = 2
-TOLERANCE_OBSERVATIONS = 5
+# Tolerances, from paper_values.py with every other tolerance. The first three were
+# fixed on December 2, before any of these tables was computed. The observation
+# tolerance was added on December 7, after the results were known, so it is a check
+# on the sample and not a replication target.
+TOLERANCE_COEFFICIENT = pv.TOLERANCES["table4_coef"]
+TOLERANCE_STANDARD_ERROR = pv.TOLERANCES["table4_se"]
+TOLERANCE_FOMC_COUNT = pv.TOLERANCES["table4_n_fomc"]
+TOLERANCE_OBSERVATIONS = pv.TOLERANCES["table4_obs"]
 
 # Paper's Table 4, the two columns that use daily data only and are therefore
 # measured on the same basis as ours.
