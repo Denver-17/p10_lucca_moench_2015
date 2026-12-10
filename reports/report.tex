@@ -190,11 +190,20 @@ confirms that the futures series is dated and signed correctly.}
 
 \section{Replication}
 
-The tolerances for calling a number a match were written into
-\texttt{src/paper\_values.py} before our own numbers were computed: \stat{tol-t2-coef} percentage points for
-regression coefficients on stock returns, and one basis point for coefficients on
-interest rate changes. The tests in the pipeline compare every number that is
-measured on the same basis as the paper's.
+The tolerances for calling a number a match are in \texttt{src/paper\_values.py}, each
+with its reason. For regression coefficients on stock returns the tolerance is
+\stat{tol-t2-coef} percentage points in Tables 2 and 6 and \stat{tol-t4-coef} in Tables 4
+and 12. For coefficients on interest rate changes it is one basis point. The tests in
+the pipeline compare every number that is measured on the same basis as the paper's.
+
+We state when each tolerance was fixed. Those for Tables 1, 2 and 6 were committed on
+December 2, three days before those tables were first built. Those for Tables 7 and 8
+were written before those tables were run and were committed together with the table
+code. Those for Tables 4 and 12 were set on December 2 but were committed on December
+7, after the table code, so the repository's history does not show that they came
+first. One check was added after results were known: the number of observations in
+Table 4 must be within \stat{tol-t4-obs} of the paper's. It is a check on the sample
+and not a replication target. No tolerance was changed after a result was seen.
 
 One limit shapes most of the differences. Our intraday prices start in
 \stat{intraday-first-month}, so the 2pm-to-2pm window is available for
@@ -230,7 +239,10 @@ sample, where the pre-1994 observations are close-to-close returns on meeting da
 \begin{table}[H]
 \caption{Table 1, ours next to the paper's. Rows that are measured on the same basis
 agree within the tolerance. Rows that need intraday data before
-\stat{intraday-first-month} are shown but cannot be compared.}
+\stat{intraday-first-month} are shown but cannot be compared. VOLUME is not compared
+either: ours is the volume of the whole announcement day relative to the previous 21
+days, so it includes trading after the statement and is not a measure of volume before
+the announcement.}
 \label{tab:t1-vs-paper}
 \centering
 \generatedtable{table_1_vs_paper.tex}
@@ -648,8 +660,9 @@ numbers against each other before using them as targets.
 \paragraph{Choices a reader should know about.} Days that the paper removes from its
 sample are removed from ours. Where our data differ from the paper's, we say so next
 to the table and do not compare that number in the tests. Tolerances were fixed before
-results were computed and were not changed afterwards; where a first specification
-missed its tolerance, as for the 3-month yield, the report says so.
+results were computed, with the one exception named in the Replication section, and
+none was changed afterwards; where a first specification missed its tolerance, as for
+the 3-month yield, the report says so.
 
 \bibliographystyle{jpe}
 \bibliography{bibliography.bib}

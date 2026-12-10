@@ -119,7 +119,7 @@ def tables():
 @needs_data
 @pytest.mark.parametrize("name", ["post1994", "post1980"])
 def test_means_and_standard_deviations_match_the_paper(tables, name):
-    """Mean and sd within the proposed Table 1 tolerances, for the comparable rows."""
+    """Mean and sd within the Table 1 tolerances, for the comparable rows."""
     paper, tol = t1.PANELS[name][2], pv.TOLERANCES
     for row in t1.COMPARABLE[name]:
         if row in t1.COUNTS_ONLY[name]:
