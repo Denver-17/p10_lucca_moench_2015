@@ -26,6 +26,13 @@
 # economic news, and then the regressions.
 
 # %%
+"""A notebook that tours the cleaned data and the analysis behind the tables.
+
+Kept as a plain Python file in jupytext's percent format. The doit task run_notebook
+turns it into a notebook, runs it and saves it in OUTPUT_DIR. It reads only files that
+the pipeline has already saved.
+"""
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt

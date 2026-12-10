@@ -22,6 +22,13 @@
 # directory, so it has to be run after `doit`.
 
 # %%
+"""A notebook that tours fed funds futures, FedWatch and the extension's per-meeting table.
+
+Kept as a plain Python file in jupytext's percent format. The doit task
+run_notebook_fed_funds turns it into a notebook, runs it and saves it in OUTPUT_DIR. It
+reads only files that the pipeline has already saved.
+"""
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
