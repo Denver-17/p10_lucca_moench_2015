@@ -28,6 +28,19 @@ jobs:
         source .venv/bin/activate
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+    - name: Cache the FOMC calendar
+      uses: actions/cache@v3
+      with:
+        path: _data/fomc_scheduled_meetings.csv
+        key: fomc-calendar-${{ hashFiles('src/pull_fomc_dates.py') }}
+    - name: Pull the FOMC calendar (free, no key; the calendar tests skip if this fails)
+      continue-on-error: true
+      run: |
+        source .venv/bin/activate
+        if [ ! -f _data/fomc_scheduled_meetings.csv ]; then
+          python src/settings.py
+          python src/pull_fomc_dates.py
+        fi
     - name: Test with pytest
       run: |
         source .venv/bin/activate
