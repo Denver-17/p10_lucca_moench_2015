@@ -107,6 +107,12 @@ pytest                          # the tests
   These tests need the data, so they are skipped on a machine that has not run the
   pulls.
 
+The three FedWatch tests against CME's published history need two files that no task
+downloads, because they are CME's data: `FedMeeting_20260916.csv` and
+`FedMeetingHistory_20261208.csv`. Download them from the historical downloads on
+[CME's FedWatch page](https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html)
+and copy both into `_data`; without them those tests are skipped.
+
 `src/test_dodo.py` checks the task graph itself: every file a task reads must be
 written by some task, which is what a clean clone needs.
 
@@ -192,7 +198,7 @@ rates market's uncertainty about the decision itself predicts the drift beyond t
 whether the drift faded because that uncertainty fell.
 
 **What we found.** No evidence for either: none of our three claims is supported, and measured
-uncertainty about the decision was no lower after 2015 than before 2009. The numbers are in
+uncertainty about the decision was about the same after 2015 as before 2009. The numbers are in
 the report's Extension section.
 
 **What we ship.**
