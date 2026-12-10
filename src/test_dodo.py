@@ -62,3 +62,11 @@ def test_no_two_tasks_write_the_same_file():
                 clashes.append((str(target), seen[Path(target)], name))
             seen[Path(target)] = name
     assert not clashes, clashes
+
+
+def test_site_is_built_after_every_registered_dataframe():
+    """The site shows a dataframe as not built if its file is missing when the site is built."""
+    site_inputs = {Path(dep) for dep in all_tasks()["build_chartbook_site"]["file_dep"]}
+    registered = set(dodo.registered_dataframes())
+    assert registered, "chartbook.toml registers no dataframes"
+    assert registered <= site_inputs, sorted(str(path) for path in registered - site_inputs)
