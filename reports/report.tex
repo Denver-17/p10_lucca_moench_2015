@@ -165,9 +165,10 @@ used, and we know this before any regression is run.}
 \begin{table}[H]
 \caption{Validation of the Eurodollar futures rate (ED4). The checks compare its
 moments with the paper's Table 1, its co-movement with the 2-year Treasury yield, and
-its behavior on the day after a contract expires. Every check passes. A shifted date,
-a flipped sign or a mishandled contract roll would fail one of them, so the series is
-dated, signed and rolled correctly.}
+its behavior on the day after a contract expires. Every check that has a tolerance
+passes; the rows marked ``shown only'' are not tested. A shifted date, a flipped sign
+or a mishandled contract roll would fail one of the checks, so the series is dated,
+signed and rolled correctly.}
 \label{tab:ed4-check}
 \centering
 \generatedtable{other_series_ed4_check.tex}
