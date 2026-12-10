@@ -647,3 +647,59 @@ tags = ["Fed funds futures", "FOMC", "Table 8"]
 date_col = "date"
 path = "_data/fed_funds_futures_selected.parquet"
 docs = "Columns: date; paper_contract, paper_source and paper_rate_*; next_meeting, next_meeting_contract, next_meeting_source and next_meeting_rate_*. Used by Table 8. Built by src/merge_fed_funds_futures.py."
+
+[dataframes.policy_uncertainty_meetings]
+name = "Policy uncertainty before FOMC meetings (extension)"
+description = "One row per scheduled FOMC meeting from September 2003: the pre-FOMC return, the uncertainty measures and controls two trading days before, the Kuttner surprise and the sample flags."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements; E-mini S&P 500 minute bars)", "WRDS Datastream futures (family 331)", "WRDS Daily TAQ (SPY minute bars)", "CRSP (SPY daily returns)", "Kenneth French data library (risk-free rate)", "FRED (VIXCLS)", "Federal Reserve FOMC calendars"]
+providers = ["Databento", "WRDS", "CRSP", "Kenneth French", "FRED", "Federal Reserve"]
+provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.crsp.org", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org/series/VIXCLS", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/pull_fed_funds_futures_wrds.py, src/pull_fed_funds_futures_databento.py, src/pull_fomc_dates.py, src/pull_taq_spy.py, src/pull_databento_es.py, src/pull_crsp_daily.py, src/pull_french_rf.py and src/pull_other_series.py, then the clean and merge steps, src/fedwatch_expansion.py and src/calc_policy_uncertainty.py"
+tags = ["FOMC", "Fed funds futures", "FedWatch", "Policy uncertainty", "Pre-FOMC drift"]
+date_col = "meeting"
+path = "_data/policy_uncertainty_meetings.parquet"
+docs = "Columns: meeting, release_time, prev_meeting, date_t2; measures rv5, rv10, rv20, rv_m2m (realized vol of the expected move, bp per day; n_ = changes used), gradient, certainty, predicted_miss_bp, cert_gradient, cert_vol, rv20_contract; controls vix, expected_move_bp; returns r_spy, r_es, ret, ret_source, window_end, es_roll; surprise kuttner_bp, abs_kuttner_bp; FedWatch flags noise_multiplier, noise_max_20, unscheduled_move; sample flags zlb, post, dropped, in_sample. Built by src/calc_policy_uncertainty.py."
+
+[dataframes.table_policy_uncertainty]
+name = "Extension: the pre-FOMC return on policy uncertainty"
+description = "Every column of the extension's main regression: the pre-FOMC return on the uncertainty measures, with the VIX, the expected move and a post-2015 dummy as controls. The report's main table shows columns (0), (3) and (5)."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements; E-mini S&P 500 minute bars)", "WRDS Datastream futures (family 331)", "WRDS Daily TAQ (SPY minute bars)", "CRSP (SPY daily returns)", "Kenneth French data library (risk-free rate)", "FRED (VIXCLS)", "Federal Reserve FOMC calendars"]
+providers = ["Databento", "WRDS", "CRSP", "Kenneth French", "FRED", "Federal Reserve"]
+provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.crsp.org", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org/series/VIXCLS", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_policy_uncertainty.py (from policy_uncertainty_meetings)"
+tags = ["Extension", "Policy uncertainty", "Pre-FOMC drift"]
+path = "_data/table_policy_uncertainty.parquet"
+docs = "One column per regression, (0) to (6). Rows: each coefficient and its HC3 standard error, the adjusted R2, observations, and the Holm-adjusted p-values of the three claims. Regressors other than the post-2015 dummy are standardized. Built by src/table_policy_uncertainty.py."
+
+[dataframes.table_policy_uncertainty_novix]
+name = "Extension: the claims without the VIX (exploratory)"
+description = "Exploratory, run after the design was locked: the claim columns with each measure alone, the VIX alone, and the claim columns with the VIX dropped."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements; E-mini S&P 500 minute bars)", "WRDS Datastream futures (family 331)", "WRDS Daily TAQ (SPY minute bars)", "CRSP (SPY daily returns)", "Kenneth French data library (risk-free rate)", "FRED (VIXCLS)", "Federal Reserve FOMC calendars"]
+providers = ["Databento", "WRDS", "CRSP", "Kenneth French", "FRED", "Federal Reserve"]
+provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.crsp.org", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org/series/VIXCLS", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_policy_uncertainty.py (from policy_uncertainty_meetings)"
+tags = ["Extension", "Policy uncertainty", "Pre-FOMC drift"]
+path = "_data/table_policy_uncertainty_novix.parquet"
+docs = "Columns: (3) alone, (5) alone, VIX alone, (3) no VIX, (5) no VIX. Rows as in table_policy_uncertainty: each coefficient and its HC3 standard error, the adjusted R2 and observations. Built by src/table_policy_uncertainty.py."
+
+[dataframes.table_policy_uncertainty_summary]
+name = "Extension: other numbers the report quotes"
+description = "One value per row: meeting counts, the averages of the measures and the VIX before and after 2015, the calibration slopes, the 95% intervals of the three claims and the range of the VIX coefficient."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements; E-mini S&P 500 minute bars)", "WRDS Datastream futures (family 331)", "WRDS Daily TAQ (SPY minute bars)", "CRSP (SPY daily returns)", "Kenneth French data library (risk-free rate)", "FRED (VIXCLS)", "Federal Reserve FOMC calendars"]
+providers = ["Databento", "WRDS", "CRSP", "Kenneth French", "FRED", "Federal Reserve"]
+provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.crsp.org", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org/series/VIXCLS", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_policy_uncertainty.py (from policy_uncertainty_meetings)"
+tags = ["Extension", "Policy uncertainty", "Pre-FOMC drift"]
+path = "_data/table_policy_uncertainty_summary.parquet"
+docs = "Column: value. Rows: meetings, meetings_early, meetings_late; mean_{rv20, gradient, certainty, vix}_{early, late}; calib_{predicted_miss_bp, rv20}_{slope, se, n}; ci_{rv20, gradient, certainty}_{lo, hi}; vix_main_low, vix_main_high. Built by src/table_policy_uncertainty.py."
+
+[dataframes.table_policy_uncertainty_influence]
+name = "Extension: the most influential meeting"
+description = "The meeting with the most influence on the raw link between the pre-FOMC return and 20-day volatility: its Cook's distance, the correlation with and without it, and the t-statistic with ordinary, HC1 and HC3 errors."
+sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements; E-mini S&P 500 minute bars)", "WRDS Datastream futures (family 331)", "WRDS Daily TAQ (SPY minute bars)", "CRSP (SPY daily returns)", "Kenneth French data library (risk-free rate)", "FRED (VIXCLS)", "Federal Reserve FOMC calendars"]
+providers = ["Databento", "WRDS", "CRSP", "Kenneth French", "FRED", "Federal Reserve"]
+provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.crsp.org", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org/series/VIXCLS", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/table_policy_uncertainty.py (from policy_uncertainty_meetings)"
+tags = ["Extension", "Policy uncertainty", "Pre-FOMC drift"]
+path = "_data/table_policy_uncertainty_influence.parquet"
+docs = "One row. Columns: meeting, cooks_distance, corr_all, corr_without, t_ols, t_hc1, t_hc3. Built by src/table_policy_uncertainty.py."

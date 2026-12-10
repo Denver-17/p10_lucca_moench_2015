@@ -61,6 +61,7 @@ def paper_numbers():
         ),
         "paper-t8-post1994-3m-coef": fmt(pv.TABLE_8_POST1994["TSY-3M"]["coef"], 3),
         "paper-t8-post1994-ed4-coef": fmt(pv.TABLE_8_POST1994["ED4"]["coef"], 3),
+        "paper-t9-vix": fmt(pv.TABLE_9_VIX),
         "tol-t7-floor": fmt(pv.TOLERANCES["table7_coef_floor"]),
         "tol-t8-coef": fmt(pv.TOLERANCES["table8_coef"]),
         "tol-t2-coef": fmt(pv.TOLERANCES["table2_coef"]),
@@ -355,6 +356,94 @@ def update_meeting_numbers(meetings):
     }
 
 
+def extension_meeting_numbers(meetings):
+    """meetings: policy_uncertainty_meetings, one row per scheduled meeting, as saved by calc_policy_uncertainty.py."""
+    # Roll meetings that left the sample: an E-mini window across a contract switch, with no
+    # SPY return to fall back on (2025-26), outside the ZLB and the dropped meetings.
+    roll_out = meetings["es_roll"] & meetings["r_spy"].isna() & ~meetings["zlb"] & ~meetings["dropped"]
+    return {
+        "ext-meetings-all": fmt_count(len(meetings)),
+        "ext-zlb-meetings": fmt_count(meetings["zlb"].sum()),
+        "ext-dropped-meetings": fmt_count(meetings["dropped"].sum()),
+        "ext-roll-meetings": fmt_count(roll_out.sum()),
+    }
+
+
+def extension_numbers(table):
+    """table: table_policy_uncertainty, one column per regression, as saved by table_policy_uncertainty.py."""
+    zero, three, five = table["(0)"], table["(3)"], table["(5)"]
+    return {
+        "ext-rv20-coef": fmt(three["20-day vol"], 3),
+        "ext-rv20-se": fmt(three["20-day vol s.e."], 3),
+        "ext-gradient-coef": fmt(three["Gradient"], 3),
+        "ext-gradient-se": fmt(three["Gradient s.e."], 3),
+        "ext-certainty-coef": fmt(five["Certainty"], 3),
+        "ext-certainty-se": fmt(five["Certainty s.e."], 3),
+        "ext-holm-rv20": fmt(three["Holm p: 20-day vol"]),
+        "ext-holm-gradient": fmt(three["Holm p: Gradient"]),
+        "ext-holm-certainty": fmt(five["Holm p: Certainty"]),
+        "ext-post-coef": fmt(zero["Post-2015"], 3),
+        "ext-post-se": fmt(zero["Post-2015 s.e."], 3),
+    }
+
+
+def extension_summary_numbers(summary):
+    """summary: table_policy_uncertainty_summary, one value per row, as saved by table_policy_uncertainty.py."""
+    value = summary["value"]
+    out = {
+        "ext-meetings": fmt_count(value["meetings"]),
+        "ext-meetings-early": fmt_count(value["meetings_early"]),
+        "ext-meetings-late": fmt_count(value["meetings_late"]),
+        "ext-calib-miss-slope": fmt(value["calib_predicted_miss_bp_slope"]),
+        "ext-calib-miss-se": fmt(value["calib_predicted_miss_bp_se"]),
+        "ext-calib-rv20-slope": fmt(value["calib_rv20_slope"]),
+        "ext-calib-rv20-se": fmt(value["calib_rv20_se"]),
+        # The VIX coefficient's range across the report's main table.
+        "ext-vix-low": fmt(value["vix_main_low"]),
+        "ext-vix-high": fmt(value["vix_main_high"]),
+    }
+    for var in ["rv20", "gradient", "certainty"]:
+        out[f"ext-{var}-ci-lo"] = fmt(value[f"ci_{var}_lo"], 3)
+        out[f"ext-{var}-ci-hi"] = fmt(value[f"ci_{var}_hi"], 3)
+    # Decimals as the briefing quotes them: vol and gradient in bp to 2, certainty to 3, VIX to 1.
+    for var, decimals in [("rv20", 2), ("gradient", 2), ("certainty", 3), ("vix", 1)]:
+        out[f"ext-{var}-early"] = fmt(value[f"mean_{var}_early"], decimals)
+        out[f"ext-{var}-late"] = fmt(value[f"mean_{var}_late"], decimals)
+    return out
+
+
+def extension_novix_numbers(novix):
+    """novix: table_policy_uncertainty_novix, the exploratory no-VIX columns, as saved by table_policy_uncertainty.py."""
+    return {
+        "ext-alone-rv20-coef": fmt(novix.loc["20-day vol", "(3) alone"], 3),
+        "ext-alone-rv20-se": fmt(novix.loc["20-day vol s.e.", "(3) alone"], 3),
+        "ext-alone-certainty-coef": fmt(novix.loc["Certainty", "(5) alone"], 3),
+        "ext-alone-certainty-se": fmt(novix.loc["Certainty s.e.", "(5) alone"], 3),
+        "ext-alone-vix-coef": fmt(novix.loc["VIX", "VIX alone"], 3),
+        "ext-alone-vix-se": fmt(novix.loc["VIX s.e.", "VIX alone"], 3),
+        "ext-novix-rv20-coef": fmt(novix.loc["20-day vol", "(3) no VIX"], 3),
+        "ext-novix-rv20-se": fmt(novix.loc["20-day vol s.e.", "(3) no VIX"], 3),
+        "ext-novix-certainty-coef": fmt(novix.loc["Certainty", "(5) no VIX"], 3),
+        "ext-novix-certainty-se": fmt(novix.loc["Certainty s.e.", "(5) no VIX"], 3),
+    }
+
+
+def extension_influence_numbers(influence):
+    """influence: table_policy_uncertainty_influence, one row for the most influential meeting, as saved by table_policy_uncertainty.py."""
+    row = influence.iloc[0]
+    meeting = pd.Timestamp(row["meeting"])
+    return {
+        "ext-influential-meeting": f"{meeting:%B} {meeting.day}, {meeting.year}",
+        "ext-influential-cooks": fmt(row["cooks_distance"]),
+        "ext-corr-rv20": fmt(row["corr_all"]),
+        "ext-corr-rv20-without": fmt(row["corr_without"]),
+        "ext-rv20-t-ols": fmt(row["t_ols"]),
+        "ext-rv20-t-hc1": fmt(row["t_hc1"]),
+        "ext-rv20-t-hc3": fmt(row["t_hc3"]),
+    }
+
+
+
 # File in DATA_DIR -> function that turns it into keys. Missing files are skipped.
 SOURCES = {
     "macro_release_dates.parquet": release_numbers,
@@ -379,6 +468,11 @@ SOURCES = {
     "table_8_update.parquet": update_table_8_numbers,
     "table_8_update_announcement_day.parquet": update_table_8_day_numbers,
     "table_12_update.parquet": update_table_12_numbers,
+    "policy_uncertainty_meetings.parquet": extension_meeting_numbers,
+    "table_policy_uncertainty.parquet": extension_numbers,
+    "table_policy_uncertainty_summary.parquet": extension_summary_numbers,
+    "table_policy_uncertainty_novix.parquet": extension_novix_numbers,
+    "table_policy_uncertainty_influence.parquet": extension_influence_numbers,
 }
 CALENDAR_FILE = "fomc_scheduled_meetings.csv"
 
