@@ -64,6 +64,8 @@ def paper_numbers():
         "tol-t7-floor": fmt(pv.TOLERANCES["table7_coef_floor"]),
         "tol-t8-coef": fmt(pv.TOLERANCES["table8_coef"]),
         "tol-t2-coef": fmt(pv.TOLERANCES["table2_coef"]),
+        "tol-t4-coef": fmt(pv.TOLERANCES["table4_coef"]),
+        "tol-t4-obs": fmt_count(pv.TOLERANCES["table4_obs"]),
     }
 
 

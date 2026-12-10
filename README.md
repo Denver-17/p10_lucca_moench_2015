@@ -47,6 +47,13 @@ cp .env.example .env
 Then open `.env` and fill in your WRDS username, your Databento key and your FRED
 key. `.env` is ignored by Git and must never be committed.
 
+Run every command in this README inside that environment (Python 3.12). Another Python
+may not work: on Python 3.14, pandas crashed with a segmentation fault.
+
+`chartbook` needs `polars>=1.33`, so installing it replaces the pinned `polars==1.9.0`
+with polars 2.x. No script in `src/` imports polars, so the project's numbers do not
+depend on it.
+
 ## Run everything
 
 ~~~bash
@@ -60,10 +67,23 @@ This runs the whole project from a clean clone, in four stages:
 3. **Build** every table and figure into `_output/`.
 4. **Write** the numbers quoted in the report and compile `reports/report.pdf`.
 
-The first run takes several hours. Almost all of that is the SPY one-minute prices
-from Daily TAQ, which are pulled one trading day at a time for more than twenty years.
+The first run takes about an hour and a half. We measured it from a clean clone on
+December 8, 2026, on a laptop:
+
+| Step | Time |
+|---|---|
+| SPY one-minute prices from Daily TAQ, pulled one trading day at a time for more than twenty years | about 50 minutes |
+| Fed funds futures from Databento | about 20 minutes |
+| FOMC calendar, E-mini bars and SOFR futures | about 5 minutes each |
+| Every other pull | under a minute each |
+| Cleaning, all tables and figures, the tests and the report | about 2 minutes |
+
+On that run every test passed on the freshly downloaded data.
+
 Pulls that are split by year skip the years already on disk, so an interrupted run
-picks up where it stopped. Later runs redo only what changed.
+picks up where it stopped. The E-mini and SOFR pulls try a request again when
+Databento answers with a server error such as a timeout; if a run still stops on one,
+run `doit` again. Later runs redo only what changed.
 
 Useful commands:
 
@@ -89,6 +109,9 @@ pytest                          # the tests
 
 `src/test_dodo.py` checks the task graph itself: every file a task reads must be
 written by some task, which is what a clean clone needs.
+
+`doit` also runs the tests, after all tables are built, so that none of the tests
+against the paper is skipped.
 
 ## The sample dates
 
@@ -165,6 +188,65 @@ gives the details next to each table.
 
 *To be written once the extension is merged.*
 
+## The site
+
+`doit` also builds a ChartBook site in `docs/` (not in Git). It has one page per saved
+dataframe with its sources, two interactive charts, and a notebook that tours the
+cleaned data and the analysis. The pieces are:
+
+- `chartbook.toml`: the catalog of dataframes, charts and notebooks.
+- `src/01_pre_fomc_drift_tour_ipynb.py`: the notebook, kept as a plain Python file.
+  `doit run_notebook` runs it and saves the result in `_output/`.
+- `src/chart_pre_fomc_drift.py`: the two charts.
+- `docs_src/`: the text pages of the site.
+
+The site is built from the data, so it cannot be built by GitHub Actions, which has no
+WRDS or Databento access. Build it on a machine that has run the pulls.
+
+**Trust the folder first.** ChartBook treats a cloned folder as untrusted, prints a
+warning and builds the site in a restricted mode. Run this once, in the project root:
+
+~~~bash
+chartbook trust
+~~~
+
+**Build the site from data that is already saved:**
+
+~~~bash
+doit -s chart_pre_fomc_drift && doit -s run_notebook && doit -s build_chartbook_site
+~~~
+
+`-s` runs the named task alone, without the tasks it depends on. Give it one task per
+command: `doit -s a b` runs only `a`.
+
+Without `-s`, doit first checks every task these three depend on, back to the pulls.
+It runs a pull again if the pull script or `src/settings.py` changed since your last
+run, or if doit has no record of the pull on this machine, for example because the
+data was copied into `_data/`. The record is in `.doit-db.sqlite`, which is not in Git.
+A pull that runs again needs the keys in `.env` and fails without them.
+
+**Fed funds futures pages.** The pages for `fed_funds_futures_panel` and
+`fed_funds_futures_selected` say "not built" unless `_data/` has those two files, which
+`doit merge_fed_funds_futures` writes from the fed funds futures pulls. Publish the
+site from a machine that has all the data.
+
+**Publish on GitHub Pages.** Push the `docs/` folder to the `gh-pages` branch. Run
+this from the project root:
+
+~~~bash
+(cd docs && test -f index.html && touch .nojekyll && git init -q -b gh-pages && git add -A && git commit -q -m "Publish the site" && git push -f https://github.com/Denver-17/p10_lucca_moench_2015 gh-pages)
+rm -rf docs/.git
+~~~
+
+The first line is chained with `&&` inside parentheses: if `docs/` does not exist or
+the site was not built, nothing after that point runs, and your shell stays in the
+project root. The second line removes the temporary repository by its full path. Do
+not shorten it to `rm -rf .git`, which in the project root deletes the project's own
+Git history.
+
+The first time, also choose the `gh-pages` branch under Settings > Pages in the
+repository. The site is then at <https://denver-17.github.io/p10_lucca_moench_2015/>.
+
 ## Layout
 
 ~~~
@@ -173,7 +255,8 @@ src/               all code: pull_*, clean_*, table_*, figure_*, update_*, test_
 src/settings.py    paths, and the sample dates
 src/paper_values.py   the paper's numbers and the tolerances
 reports/           the LaTeX source of the report
-chartbook.toml     the catalog of dataframes and charts
+chartbook.toml     the catalog of dataframes, charts and notebooks
+docs_src/          the text pages of the ChartBook site
 .env.example       the variables your .env needs
 _data/             downloaded and cleaned data (not in Git)
 _output/           tables and figures (not in Git)
@@ -186,6 +269,6 @@ _output/           tables and figures (not in Git)
 | Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update |
 | Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series |
 | C. Denver Shepherd | FOMC calendar, fed funds futures | | ChartBook |
-| Zhengtai Zheng | | Tables 7, 8 | The report |
+| Zhengtai Zheng | | Tables 7, 8 | The report; the ChartBook notebook, charts and site pages |
 
 Every change went through a pull request reviewed by another member of the group.

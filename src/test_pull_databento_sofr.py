@@ -17,11 +17,16 @@ class _Result:
 class _FakeClient:
     """Stands in for databento.Historical with fixed definition and statistics frames."""
 
-    def __init__(self, definitions, statistics):
+    def __init__(self, definitions, statistics, cost=0.0):
         self.frames = {"definition": definitions, "statistics": statistics}
-        self.timeseries = self
+        self.timeseries, self.metadata = self, self
+        self.cost, self.downloads = cost, 0
+
+    def get_cost(self, **kwargs):
+        return self.cost
 
     def get_range(self, schema, **kwargs):
+        self.downloads += 1
         return _Result(self.frames[schema].copy())
 
 
@@ -72,6 +77,13 @@ def test_pull_restricts_to_the_requested_dates():
     client = _FakeClient(_definitions(), _statistics())
     out = pds.pull_sofr_settlements(client, "2026-04-07", "2026-04-07")
     assert list(out["date"]) == [pd.Timestamp("2026-04-07")]
+
+
+def test_pull_stops_before_downloading_when_the_request_is_not_free():
+    client = _FakeClient(_definitions(), _statistics(), cost=3.0)
+    with pytest.raises(SystemExit):
+        pds.pull_sofr_settlements(client, "2026-04-06", "2026-04-08")
+    assert client.downloads == 0
 
 
 def test_pull_raises_when_nothing_comes_back():

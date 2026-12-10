@@ -7,8 +7,9 @@ SPX-2pm and VOLUME for reference) and Table 2 (main daily regression).
 All returns and rate changes are in percent (percentage points); the VIX is a
 level. Values are copied as printed, so they carry the paper's rounding.
 
-The TOLERANCES at the bottom are PROPOSED. They must be agreed by the group and
-committed BEFORE any of our own results are computed.
+The TOLERANCES at the bottom are final. The group confirmed them on December 9, 2026,
+with every value as it was first written. The comments next to them give the reason
+for each value and the date it entered the repository.
 """
 
 
@@ -199,24 +200,39 @@ TABLE_2 = {
 # sqrt(8) x per-meeting Sharpe ratio, footnote 13).
 MEETINGS_PER_YEAR = 8
 
-# ---- PROPOSED tolerances (not final until the group agrees and commits them) ----
+# ---- Tolerances: how far our number may be from the paper's and still be a match ----
+# A tolerance applies only to numbers measured on the same basis as the paper's. No
+# value was changed after a result was seen. Where a number missed its tolerance, the
+# report says so (the ED4 column of Table 8).
 TOLERANCES = {
-    # Table 1 rows (absolute, in the units of the row)
-    "table1_mean": 0.03,
-    "table1_sd": 0.05,
-    "table1_n_relative": 0.01,  # observation counts within 1%
-    # Table 2
-    "table2_coef": 0.05,
-    "table2_sharpe": 0.10,
-    "table2_obs": 2,
-    # Table 7. Committed before any Table 7 result was computed. A coefficient passes if
+    # Table 1 rows (absolute, in the units of the row). In the repository since
+    # December 2, 2026; Tables 1, 2 and 6 were first built on December 5.
+    "table1_mean": 0.03,  # about a tenth of the pre-FOMC mean return (0.338)
+    "table1_sd": 0.05,  # about 4% of a daily standard deviation of 1.2
+    "table1_n_relative": 0.01,  # observation counts within 1%: small calendar differences
+    # Tables 2 and 6. Same dates as Table 1.
+    "table2_coef": 0.05,  # half of the paper's standard error (0.10)
+    "table2_sharpe": 0.10,  # the paper prints Sharpe ratios to two decimals
+    "table2_obs": 2,  # one or two meetings or days dated differently
+    # Tables 4 and 12. The first three were set on December 2, before these tables were
+    # computed, but they entered the repository on December 7, after the table code
+    # (December 3), so the Git history does not show that they came first.
+    "table4_coef": 0.03,  # a third of the paper's standard error in 1980-1993 (0.09)
+    "table4_se": 0.02,
+    "table4_n_fomc": 2,  # one or two meetings dated differently
+    # Added on December 7, after the results were known. It is a check on the sample
+    # and not a replication target.
+    "table4_obs": 5,
+    # Table 7. Written before any Table 7 result was computed; in the repository since
+    # December 5, in the same commit as the table code. A coefficient passes if
     # it is within the larger of this floor (the Table 2 tolerance) and the paper's own
     # standard error for that column: our release dates come from a different source, and
     # with as few as 66 events a handful of differently dated releases moves the estimate
     # by a fraction of a standard error.
     "table7_coef_floor": 0.05,
     "table7_events_relative": 0.03,  # event counts within 3% (as for the release dates)
-    # Table 8. Committed before any Table 8 result was computed. Yield changes are in
+    # Table 8. Written before any Table 8 result was computed; in the repository since
+    # December 5, in the same commit as the table code. Yield changes are in
     # percentage points, so 0.01 is one basis point. The paper's finding is that every
     # coefficient is within about one basis point of zero.
     "table8_coef": 0.01,

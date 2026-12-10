@@ -225,7 +225,7 @@ def test_no_extreme_daily_index_returns(real):
 
 @needs_data
 def test_ed4_mean_and_sd_match_the_paper(real):
-    """Over Sep 1994 to Mar 2011, our ED4 mean and sd match Table 1 within the proposed tolerances."""
+    """Over Sep 1994 to Mar 2011, our ED4 mean and sd match Table 1 within the tolerances."""
     clean, _, _ = real
     stats = val.ed4_vs_paper(clean)
     assert abs(stats["mean"][0] - stats["mean"][1]) <= pv.TOLERANCES["table1_mean"], stats["mean"]
