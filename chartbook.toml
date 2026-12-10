@@ -579,7 +579,7 @@ docs = "Columns: date, source, r_2pm2pm, r_2pm_close, r_close_2pm, r_close2_2pm,
 
 [dataframes.fedwatch_meetings]
 name = "FedWatch meeting probabilities"
-description = "One row per trading day and FOMC meeting ahead: the market's expected number of 25 bp moves, the two outcomes it implies and their probabilities, replicating CME's FedWatch."
+description = "One row per trading day and FOMC meeting ahead, up to N_MEETINGS (2): the market's expected number of 25 bp moves, the two outcomes it implies and their probabilities, replicating CME's FedWatch."
 sources = ["Databento GLBX.MDP3 (30-Day Federal Funds futures settlements)", "WRDS Datastream futures (family 331)", "Federal Reserve FOMC calendars"]
 providers = ["Databento", "WRDS", "Federal Reserve"]
 provider_links = ["https://databento.com", "https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
@@ -587,7 +587,7 @@ pull_method = "src/pull_fed_funds_futures_wrds.py, src/pull_fed_funds_futures_da
 tags = ["Fed funds futures", "FOMC", "FedWatch", "Probabilities"]
 date_col = "date"
 path = "_data/fedwatch_meetings.parquet"
-docs = "Columns: date, meeting, rank (1 = next meeting), expected_hikes, move_lo_bp, p_lo, move_hi_bp, p_hi (percent), certainty (0 to 1), noise_multiplier, unscheduled_move."
+docs = "Columns: date, meeting, rank (1 = next meeting, up to N_MEETINGS), expected_hikes, move_lo_bp, p_lo, move_hi_bp, p_hi (percent), certainty (0 to 1), noise_multiplier, unscheduled_move (True from the day of an unscheduled move in the meeting's month, or in the month without a meeting its start is copied from; False does not rule out other rate noise)."
 
 [dataframes.fedwatch_tree]
 name = "FedWatch probability tree"

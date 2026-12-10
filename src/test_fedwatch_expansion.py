@@ -11,6 +11,7 @@ from fedwatch_expansion import (
     build_frame,
     cum_probs,
     load_calendar,
+    meetings_frame,
     next_meeting_probs,
     probability_tree,
     tree_frame,
@@ -167,6 +168,87 @@ def test_unscheduled_move_is_flagged_from_the_move_day():
     flagged = [month(build_frame(make_panel(d, rates), cal), "2008-01-01")["unscheduled_move"]
                for d in ["2008-01-15", "2008-01-22", "2008-01-25"]]
     assert flagged == [False, True, True]
+
+
+def flags_on(df, contract_month, dates):
+    """Returns one contract month's unscheduled_move flag on each of the given dates."""
+    rows = df[df["contract_month"] == pd.Timestamp(contract_month)].set_index("date")
+    return [bool(rows.loc[pd.Timestamp(d), "unscheduled_move"]) for d in dates]
+
+
+def test_move_in_a_month_without_a_meeting_flags_the_next_meeting():
+    """Checks that an unscheduled move in a month without a meeting flags the next meeting from the move day on, including after that month's contract ends."""
+    # April 18, 2001: a 50 bp intermeeting cut with no April meeting, so April's average, which mixes the
+    # two rates, starts the May 15 meeting. On May 2 the April contract has ended and May still starts
+    # from April's last price (Apr 30).
+    cal = calendar("2001-03-20", "2001-05-15", "2001-06-27")
+    april = {"2001-04-01": 4.80, "2001-05-01": 4.40, "2001-06-01": 4.20, "2001-07-01": 4.00}
+    may = {k: v for k, v in april.items() if k != "2001-04-01"}
+    panel = pd.concat([make_panel("2001-04-17", april), make_panel("2001-04-18", april),
+                       make_panel("2001-04-30", april), make_panel("2001-05-02", may)])
+    df = build_frame(panel, cal)
+    assert flags_on(df, "2001-05-01", ["2001-04-17", "2001-04-18", "2001-05-02"]) == [False, True, True]
+
+
+def test_cancelled_march_2020_meeting_flags_april_from_march_15():
+    """Checks that once the March 18, 2020 meeting is cancelled on March 15, the April 29 meeting is flagged, since it starts from March's price, which mixes in the March 3 and March 15 cuts."""
+    # On March 4, after the March 3 cut, the March meeting still counts: March itself is flagged, and
+    # April's start comes from the chain, so April is not.
+    cal = calendar("2020-01-29", "2020-04-29", "2020-06-10")
+    march_4 = {"2020-03-01": 1.30, "2020-04-01": 1.10, "2020-05-01": 1.05}
+    march_20 = {"2020-03-01": 0.65, "2020-04-01": 0.10, "2020-05-01": 0.08, "2020-06-01": 0.07, "2020-07-01": 0.07}
+    april_15 = {k: v for k, v in march_20.items() if k != "2020-03-01"}
+    panel = pd.concat([make_panel("2020-03-04", march_4), make_panel("2020-03-20", march_20),
+                       make_panel("2020-04-15", april_15)])
+    df = build_frame(panel, cal)
+    # From March 15 March has no meeting, so it is an anchor, and the flag moves to April, the meeting it starts.
+    assert flags_on(df, "2020-03-01", ["2020-03-04", "2020-03-20", "2020-04-15"]) == [True, False, False]
+    assert flags_on(df, "2020-04-01", ["2020-03-04", "2020-03-20", "2020-04-15"]) == [False, True, True]
+
+
+# The five episodes in flag_unscheduled's comment: {episode: (meeting before the move, flagged meeting,
+# the meeting after it, the day before the move, the first trading day from the move, the last day
+# before the flagged meeting)}. 1998 lists a 1999 meeting so the calendar runs past the anchor it needs;
+# markets were shut on Sep 11-14, 2001; the March 15, 2020 move was a Sunday.
+FLAG_EPISODES = {
+    "1994": ("1994-03-22", "1994-05-17", "1994-07-06", "1994-04-15", "1994-04-18", "1994-05-16"),
+    "1998": ("1998-09-29", "1998-11-17", "1999-02-03", "1998-10-14", "1998-10-15", "1998-11-16"),
+    "2001-04": ("2001-03-20", "2001-05-15", "2001-06-27", "2001-04-17", "2001-04-18", "2001-05-14"),
+    "2001-09": ("2001-08-21", "2001-10-02", "2001-11-06", "2001-09-10", "2001-09-17", "2001-10-01"),
+    "2020": ("2020-01-29", "2020-04-29", "2020-06-10", "2020-03-13", "2020-03-16", "2020-04-28"),
+}
+
+
+@pytest.mark.parametrize("episode", FLAG_EPISODES)
+def test_each_episode_flags_the_meeting_from_the_move_to_the_meeting(episode):
+    """Checks each of the five episodes: the meeting after the month that holds the move is not flagged the day before the move, and is flagged from the move to the day before the meeting."""
+    before, flagged, after, day_before, move_day, last_day = FLAG_EPISODES[episode]
+    months = pd.date_range(pd.Timestamp(day_before).to_period("M").to_timestamp(), periods=8, freq="MS")
+    rates = dict(zip(months, [4.0 - 0.1 * i for i in range(len(months))]))
+    # Each date is priced from its own month on; expired months come from their last price.
+    panel = pd.concat([
+        make_panel(d, {m: r for m, r in rates.items() if m >= pd.Timestamp(d).to_period("M").to_timestamp()})
+        for d in (day_before, move_day, last_day)
+    ])
+    df = build_frame(panel, calendar(before, flagged, after))
+    flagged_month = pd.Timestamp(flagged).to_period("M").to_timestamp()
+    assert flags_on(df, flagged_month, [day_before, move_day, last_day]) == [False, True, True]
+
+
+def test_meetings_table_stops_at_the_horizon():
+    """Checks that the meetings table stops at n_meetings and matches the tree, even when the chain solves a meeting past it."""
+    # On July 1, 2008 at horizon 2, Aug 5 and Sep 16 are ahead, and Oct 29 is solved too, since the chain
+    # works back from November, the first month without a meeting.
+    cal = calendar("2008-06-25", "2008-08-05", "2008-09-16", "2008-10-29", "2008-12-16")
+    rates = {"2008-07-01": 2.00, "2008-08-01": 2.00, "2008-09-01": 2.05, "2008-10-01": 2.10, "2008-11-01": 2.15}
+    df = build_frame(make_panel("2008-07-01", rates), cal, n_meetings=2)
+    meetings = meetings_frame(df)
+    tree = tree_frame(df, probability_tree(df, n_meetings=2))
+    assert df["rank"].max() == 3
+    assert meetings["rank"].max() == 2
+    assert set(zip(meetings["date"], meetings["meeting"])) == set(zip(tree["date"], tree["meeting"]))
+    # The table follows the horizon build_frame used, so a longer horizon gives a longer table.
+    assert meetings_frame(build_frame(make_panel("2008-07-01", rates), cal, n_meetings=3))["rank"].max() == 3
 
 
 def test_noise_multiplier_is_one_when_the_start_is_copied():
