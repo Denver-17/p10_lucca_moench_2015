@@ -154,8 +154,9 @@ gaps are bond market holidays, so the series can be trusted as inputs.}
 \begin{table}[H]
 \caption{International stock indexes against the paper's Table 1. For each index the
 table compares the mean, standard deviation and number of daily returns over
-September 1994 to March 2011 with the paper's. Agreement here means that our index
-series are the same series the paper used before any regression is run.}
+September 1994 to March 2011 with the paper's. Every index passes: all three numbers
+are within the tolerance of the paper's. So our index series are the series the paper
+used, and we know this before any regression is run.}
 \label{tab:index-check}
 \centering
 \generatedtable{other_series_index_check.tex}
@@ -164,8 +165,9 @@ series are the same series the paper used before any regression is run.}
 \begin{table}[H]
 \caption{Validation of the Eurodollar futures rate (ED4). The checks compare its
 moments with the paper's Table 1, its co-movement with the 2-year Treasury yield, and
-its behavior on the day after a contract expires. A shifted date, a flipped sign or a
-mishandled contract roll would fail one of these checks.}
+its behavior on the day after a contract expires. Every check passes. A shifted date,
+a flipped sign or a mishandled contract roll would fail one of them, so the series is
+dated, signed and rolled correctly.}
 \label{tab:ed4-check}
 \centering
 \generatedtable{other_series_ed4_check.tex}
@@ -218,6 +220,12 @@ after the announcement, which the paper shows are close to zero on average but a
 noise. Both push our estimates for those years below the paper's.
 
 \subsection{Summary statistics and the main result}
+
+Tables \ref{tab:t1-post1994} and \ref{tab:t1-post1980} reproduce the two panels of the
+paper's Table 1, and Table \ref{tab:t1-vs-paper} sets our numbers next to the paper's.
+Table \ref{tab:t2} is the main regression, compared with the paper in Table
+\ref{tab:t2-vs-paper}. Figure \ref{fig:f1} shows when, inside the window, the return
+is earned.
 
 \begin{table}[H]
 \caption{Summary statistics, September 1994 to March 2011 (the paper's Table 1, top
@@ -285,6 +293,10 @@ flat after the announcement, so the gain is not given back.}
 
 \subsection{Other samples, persistence and real-time detection}
 
+Table \ref{tab:t4} runs the main regression in other periods. Table \ref{tab:t5} asks
+whether the return is borrowed from, or given back on, the days around the window.
+Table \ref{tab:t12} asks whether the effect could have been seen in real time.
+
 \begin{table}[H]
 \caption{Pre-FOMC returns in alternative samples (the paper's Table 4). The effect is
 absent before 1980 (\stat{t4-1960-1979-coef} percent) and present in 1980 to 1993
@@ -327,6 +339,9 @@ coefficients imply that it does the same.}
 
 \subsection{Other countries, other news and other assets}
 
+Tables \ref{tab:t6-post1994} and \ref{tab:t6-post1980} repeat the regression for seven
+foreign stock indexes, and Table \ref{tab:t6-vs-paper} compares them with the paper.
+
 \begin{table}[H]
 \caption{International stock indexes, September 1994 to March 2011 (the paper's
 Table 6, top panel). The five European indexes rise by \stat{t6-europe-min} to
@@ -364,6 +379,7 @@ on a dummy for the trading day before each of \stat{t7-post1994-releases} releas
 its source for the release dates. We take them from ALFRED, the archive of data
 vintages at the Federal Reserve Bank of St.\ Louis, and date weekly jobless claims and
 the ISM index with a calendar rule, because ALFRED does not cover them over the sample.
+Table \ref{tab:t7-vs-paper} compares our estimates with the paper's.
 
 \begin{table}[H]
 \caption{S\&P 500 returns on the day before other economic news (the paper's Table 7).
@@ -409,7 +425,8 @@ the 3-month yield was \stat{t8-announcement-day-post1994-3m-coef} (t-statistic
 average on announcement days in this sample. That is a reaction to the statements,
 which the close-to-close change includes and the paper's window excludes. We did not
 change the tolerance. The tests compare the paper with the version that, like the
-paper's window, ends before the statement.
+paper's window, ends before the statement. Table \ref{tab:t8-vs-paper} sets both
+versions next to the paper's numbers.
 
 \begin{table}[H]
 \caption{Interest rates before FOMC news (the paper's Table 8), with the dummy on the
@@ -481,6 +498,11 @@ data validation section). SPY has no such step.
 \end{itemize}
 
 \subsection{Is the drift still there?}
+
+Table \ref{tab:u4} sets the regression after the paper's sample next to the paper's
+own sample, and Table \ref{tab:u2} repeats the six return windows. Figure
+\ref{fig:uf1} shows the path inside the window, Table \ref{tab:u12} the rolling
+estimates and Table \ref{tab:u5} the days around the window.
 
 \begin{table}[H]
 \caption{The pre-FOMC dummy regression in and after the paper's sample (update of
@@ -564,6 +586,11 @@ the coefficients on the five earlier and the five later days are \stat{u5-sum-be
 
 \subsection{Other countries, other news and other assets}
 
+Tables \ref{tab:u6}, \ref{tab:u7} and \ref{tab:u8} update the international indexes,
+the other news releases and the interest rates. Table \ref{tab:u8-announcement-day}
+is the announcement-day version of the interest rate table, and Table \ref{tab:u1}
+updates the summary statistics.
+
 \begin{table}[H]
 \caption{International stock indexes after the paper's sample (update of Table 6). The
 coefficients for the five European indexes lie between \stat{u6-europe-min} and
@@ -602,12 +629,22 @@ of them.}
 paper's sample (update of Table 8). The largest coefficient in absolute value is
 \stat{u8-max-abs-bp} basis points. The 3-month coefficient is \stat{u8-3m-coef}
 (t-statistic \stat{u8-3m-t}), less than a basis point. As in the paper, interest
-rates do not move ahead of the announcement. On the announcement day itself Treasury
-yields change by \stat{u8-day-min-bp} to \stat{u8-day-max-bp} basis points on average;
-that is the reaction to the statement, not a drift before it.}
+rates do not move ahead of the announcement. Table \ref{tab:u8-announcement-day} has
+the announcement day itself.}
 \label{tab:u8}
 \centering
 \generatedtable{table_8_update.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{The same regressions with the dummy on the announcement day, after the paper's
+sample. On these days Treasury yields change by \stat{u8-day-min-bp} to
+\stat{u8-day-max-bp} basis points on average. The change includes the market's reaction
+to the statement, so it is a response to the announcements and not a drift ahead of
+them, as in Table \ref{tab:t8-announcement-day} for the paper's sample.}
+\label{tab:u8-announcement-day}
+\centering
+\generatedtable{table_8_update_announcement_day.tex}
 \end{table}
 
 \begin{table}[H]
@@ -679,7 +716,7 @@ volatility (left) and certainty (right); a descriptive picture, not a test.}
 If the drift faded because the FOMC's rate decision became easier to predict, our measures should be lower after 2015. The drift itself is lower: the post-2015 coefficient is \stat{ext-post-coef} (standard error \stat{ext-post-se}), not significant in column (0) of Table \ref{tab:x-main}, with only the controls, in our \stat{ext-meetings} meetings but in line with the decline the update finds, and it barely moves when the measures enter. Measured uncertainty about the decision, however, barely changed. Our 20-day volatility measure averages \stat{ext-rv20-early} basis points before 2009 and \stat{ext-rv20-late} after 2015, and certainty \stat{ext-certainty-early} and \stat{ext-certainty-late}; the VIX, at \stat{ext-vix-early} and \stat{ext-vix-late}, barely changed too. Outside the zero lower bound, then, the decision was hardly easier to predict, so lower uncertainty by this metric does not explain the fade. \citet{bonini2026watching} keep the zero-lower-bound years in their sample, when the rate was pinned and the next rate decision was never in doubt, which may be why they find lower uncertainty.
 
 \subsection{Robustness, related work and what we leave behind}
-The result does not depend on the window, the measure or the sample (Tables \ref{tab:x-other} to \ref{tab:x-novix}). The other volatility windows, five days, ten days and the time since the last meeting, give the same answer, as does putting all three measures in one regression, and so do the alternative measures, among them the volatility of the fed funds futures contract the paper uses in its Table 8 and the change in certainty. Splitting the sample into the meetings before the zero lower bound and those after liftoff, or dropping January 30, 2008, whose 20-day measurement window held the January 22 emergency cut, changes little: no claim is significant in any of them, and only 20-day volatility after 2015, with all three measures together (column 6), reaches the 5 percent level, before any correction for the many estimates in these tables. Because the VIX may itself absorb part of any effect of policy uncertainty \citep{cinelli2024crash}, we also drop it: the coefficients grow, to \stat{ext-novix-rv20-coef} for 20-day volatility (standard error \stat{ext-novix-rv20-se}), but stay insignificant, while the VIX alone has \stat{ext-alone-vix-coef} (\stat{ext-alone-vix-se}). The no-VIX table and the influence check were run after the design was locked, and we label them exploratory. \citet{bonini2026watching} ask a related question with a FedWatch measure built from levels rather than daily changes and find that it adds little beyond the VIX; ours was developed independently and differs in its construction, its sample, its validation and the fade test. What we leave behind is a tested, daily record of the market's odds for every FOMC meeting since fed funds futures began trading, computed with CME's current FedWatch method, and of how uncertain it was about each decision since our intraday SPY data begin, rebuilt from settlement prices by one \texttt{doit} command, for anyone studying Fed communication or the windows around FOMC meetings. With more time, we would measure the gradient over a shorter or intraday window, closer to the announcement than our two-day lag allows. Each year adds eight scheduled meetings, so the test gains power as the sample grows.
+The result does not depend on the window, the measure or the sample (Tables \ref{tab:x-other}, \ref{tab:x-measures}, \ref{tab:x-robust-early}, \ref{tab:x-robust-late}, \ref{tab:x-robust-jan} and \ref{tab:x-novix}). The other volatility windows, five days, ten days and the time since the last meeting, give the same answer, as does putting all three measures in one regression, and so do the alternative measures, among them the volatility of the fed funds futures contract the paper uses in its Table 8 and the change in certainty. Splitting the sample into the meetings before the zero lower bound and those after liftoff, or dropping January 30, 2008, whose 20-day measurement window held the January 22 emergency cut, changes little: no claim is significant in any of them, and only 20-day volatility after 2015, with all three measures together (column 6), reaches the 5 percent level, before any correction for the many estimates in these tables. Because the VIX may itself absorb part of any effect of policy uncertainty \citep{cinelli2024crash}, we also drop it: the coefficients grow, to \stat{ext-novix-rv20-coef} for 20-day volatility (standard error \stat{ext-novix-rv20-se}), but stay insignificant, while the VIX alone has \stat{ext-alone-vix-coef} (\stat{ext-alone-vix-se}). The no-VIX table and the influence check were run after the design was locked, and we label them exploratory. \citet{bonini2026watching} ask a related question with a FedWatch measure built from levels rather than daily changes and find that it adds little beyond the VIX; ours was developed independently and differs in its construction, its sample, its validation and the fade test. What we leave behind is a tested, daily record of the market's odds for every FOMC meeting since fed funds futures began trading, computed with CME's current FedWatch method, and of how uncertain it was about each decision since our intraday SPY data begin, rebuilt from settlement prices by one \texttt{doit} command, for anyone studying Fed communication or the windows around FOMC meetings. With more time, we would measure the gradient over a shorter or intraday window, closer to the announcement than our two-day lag allows. Each year adds eight scheduled meetings, so the test gains power as the sample grows.
 
 \section{How the project went}
 

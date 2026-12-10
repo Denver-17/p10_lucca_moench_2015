@@ -251,3 +251,12 @@ def test_report_has_no_code_and_every_exhibit_has_a_caption():
     assert "\\begin{verbatim}" not in text and "\\begin{lstlisting}" not in text
     floats = len(re.findall(r"\\begin\{(?:table|figure)\}", text))
     assert floats == len(re.findall(r"\\caption\{", text)) > 0
+
+
+def test_every_exhibit_is_mentioned_in_the_text():
+    """A table or figure that the text never refers to leaves the reader to guess why it is there."""
+    text = REPORT.read_text()
+    labels = set(re.findall(r"\\label\{((?:tab|fig):[^}]+)\}", text))
+    referenced = set(re.findall(r"\\ref\{([^}]+)\}", text))
+    assert labels, "the report has no labelled exhibits"
+    assert labels <= referenced, sorted(labels - referenced)

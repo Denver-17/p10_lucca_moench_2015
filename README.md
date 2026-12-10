@@ -254,12 +254,15 @@ pulls need the WRDS and Databento credentials in `.env` (see [Setup](#setup)).
 ## The site
 
 `doit` also builds a ChartBook site in `docs/` (not in Git). It has one page per saved
-dataframe with its sources, two interactive charts, and a notebook that tours the
-cleaned data and the analysis. The pieces are:
+dataframe with its sources, two interactive charts, and two notebooks: one tours the
+cleaned data and the analysis, the other the fed funds futures, FedWatch and the
+extension's table. The pieces are:
 
 - `chartbook.toml`: the catalog of dataframes, charts and notebooks.
-- `src/01_pre_fomc_drift_tour_ipynb.py`: the notebook, kept as a plain Python file.
-  `doit run_notebook` runs it and saves the result in `_output/`.
+- `src/01_pre_fomc_drift_tour_ipynb.py` and
+  `src/02_fed_funds_and_policy_uncertainty_ipynb.py`: the notebooks, kept as plain
+  Python files. `doit run_notebook` and `doit run_notebook_fed_funds` run them and save
+  the results in `_output/`.
 - `src/chart_pre_fomc_drift.py`: the two charts.
 - `docs_src/`: the text pages of the site.
 
@@ -276,7 +279,7 @@ chartbook trust
 **Build the site from data that is already saved:**
 
 ~~~bash
-doit -s chart_pre_fomc_drift && doit -s run_notebook && doit -s build_chartbook_site
+doit -s chart_pre_fomc_drift && doit -s run_notebook && doit -s run_notebook_fed_funds && doit -s build_chartbook_site
 ~~~
 
 `-s` runs the named task alone, without the tasks it depends on. Give it one task per
