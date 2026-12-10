@@ -64,6 +64,8 @@ def paper_numbers():
         "tol-t7-floor": fmt(pv.TOLERANCES["table7_coef_floor"]),
         "tol-t8-coef": fmt(pv.TOLERANCES["table8_coef"]),
         "tol-t2-coef": fmt(pv.TOLERANCES["table2_coef"]),
+        "tol-meetings": fmt_count(pv.TOLERANCES["table2_obs"]),
+        "paper-t1-2pm-max": fmt(pv.TABLE_1_POST1994["SPX-2pm"]["pre"]["max"], 1),
         "tol-t4-coef": fmt(pv.TOLERANCES["table4_coef"]),
         "tol-t4-obs": fmt_count(pv.TOLERANCES["table4_obs"]),
     }
@@ -160,6 +162,8 @@ def table_7_numbers(table):
         out[f"t7-{panel}-max-coef"] = fmt(single["Pre-news dummy"].max())
         out[f"t7-{panel}-max-t"] = fmt(rows["t-stat"].max())
         out[f"t7-{panel}-positive"] = "none" if positive == 0 else str(positive)
+        out[f"t7-{panel}-releases"] = fmt_count(len(single))
+        out[f"t7-{panel}-columns"] = fmt_count(len(rows))
     return out
 
 
