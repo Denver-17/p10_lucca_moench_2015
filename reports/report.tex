@@ -197,7 +197,7 @@ and 12. For coefficients on interest rate changes it is one basis point. The tes
 the pipeline compare every number that is measured on the same basis as the paper's.
 
 We state when each tolerance was fixed. Those for Tables 1, 2 and 6 were committed on
-December 2, three days before those tables were first built. Those for Tables 7 and 8
+December 2, before those tables were first built on December 5. Those for Tables 7 and 8
 were written before those tables were run and were committed together with the table
 code. Those for Tables 4 and 12 were set on December 2 but were committed on December
 7, after the table code, so the repository's history does not show that they came
@@ -315,8 +315,9 @@ of the year shown. With a five-year window the coefficient is
 \stat{t12-roll5-1990-coef} in 1990 (t-statistic \stat{t12-roll5-1990-t}) and
 \stat{t12-roll5-2010-coef} in 2010 (t-statistic \stat{t12-roll5-2010-t}): an investor
 running this regression in real time would have found the effect, and it grew over
-time. We leave out October 29, 2008, when the pre-FOMC return was 9.5 percent; the
-paper's observation counts and coefficients imply that it does the same.}
+time. We leave out October 29, 2008, the day of the largest pre-FOMC return in the
+paper's Table 1 (\stat{paper-t1-2pm-max} percent); the paper's observation counts and
+coefficients imply that it does the same.}
 \label{tab:t12}
 \centering
 \generatedtable{table_12.tex}
@@ -357,14 +358,15 @@ series we first used with Datastream.}
 Table \ref{tab:t7} is the placebo that makes the main result specific to the Federal
 Reserve. If stocks simply rose before any scheduled macroeconomic news, the pre-FOMC
 return would have an ordinary explanation. We regress the daily S\&P 500 excess return
-on a dummy for the trading day before each of nine releases. The paper does not name
+on a dummy for the trading day before each of \stat{t7-post1994-releases} releases. The paper does not name
 its source for the release dates. We take them from ALFRED, the archive of data
 vintages at the Federal Reserve Bank of St.\ Louis, and date weekly jobless claims and
 the ISM index with a calendar rule, because ALFRED does not cover them over the sample.
 
 \begin{table}[H]
 \caption{S\&P 500 returns on the day before other economic news (the paper's Table 7).
-Number of significantly positive coefficients at the 5 percent level, out of ten:
+Number of significantly positive coefficients at the 5 percent level, out of
+\stat{t7-post1994-columns} (the releases and ALL):
 \stat{t7-post1994-positive} in the post-1994 sample and \stat{t7-post1980-positive} in
 the post-1980 sample. The dummy for the day before any release (ALL) is
 \stat{t7-post1994-all-coef} percent with a standard error of \stat{t7-post1994-all-se}
@@ -462,11 +464,12 @@ asks one question: is the pre-FOMC drift still there?
 at 2:00pm from March 2013. The pre-FOMC window therefore ends 15 minutes before each
 meeting's own scheduled release time, and not at a fixed 2pm. Through March 2011 that
 is 2pm on every day, so the replication is unchanged.
-\item \textbf{Daily returns.} CRSP's daily files end in December 2024. The days after
-that come from Compustat. On the ten years the two sources share, their daily returns
+\item \textbf{Daily returns.} CRSP's daily files are updated once a year and end before
+our sample does. The days after CRSP's last day come from Compustat. On the years the
+two sources share, their daily returns
 agree within the thresholds of the data validation.
-\item \textbf{The risk-free rate.} Ken French's file ends a month or two before our
-sample does. Its last value is carried forward over those days.
+\item \textbf{The risk-free rate.} Ken French's file is published with a lag and ends
+before our sample does. Its last value is carried forward over those days.
 \item \textbf{SPY, not futures.} We considered E-mini futures for the most recent years
 and decided against them. The continuous futures series switches to a new contract
 every quarter and its price steps to the new contract's price on that day, up or down,
@@ -596,7 +599,7 @@ of them.}
 \caption{Interest rates on the day before scheduled FOMC announcements after the
 paper's sample (update of Table 8). The largest coefficient in absolute value is
 \stat{u8-max-abs-bp} basis points. The 3-month coefficient is \stat{u8-3m-coef}
-(t-statistic \stat{u8-3m-t}): under half a basis point. As in the paper, interest
+(t-statistic \stat{u8-3m-t}), less than a basis point. As in the paper, interest
 rates do not move ahead of the announcement. On the announcement day itself Treasury
 yields change by \stat{u8-day-min-bp} to \stat{u8-day-max-bp} basis points on average;
 that is the reaction to the statement, not a drift before it.}
@@ -638,7 +641,7 @@ recorded in the Extension section of the README, is merged.}
 paper within the tolerances fixed in advance: the pre-1994 columns of Table 4, the
 close-to-close column of Table 2, the comparable columns of Table 12, the
 international indexes, and the placebo on other macroeconomic releases. The counts of
-scheduled meetings in each sample are within two of the paper's. Splitting the work into separate
+scheduled meetings in each sample are within \stat{tol-meetings} of the paper's. Splitting the work into separate
 data pulls, each with its own tests and its own pull request, let four people work at
 the same time and review each other's parts.
 
