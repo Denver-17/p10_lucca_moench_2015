@@ -27,7 +27,7 @@ from settings import config
 DATA_DIR = Path(config("DATA_DIR"))
 END_DATE = config("END_DATE")
 
-# Constants. Every one is listed in ADJUSTABLES.txt with who decided it.
+# Constants.
 # First day of the TAQ SPY minute bars (2003-09-10).
 SAMPLE_START = pd.Timestamp("2003-09-10")
 SAMPLE_END = pd.Timestamp(END_DATE)

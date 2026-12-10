@@ -24,7 +24,7 @@ from settings import config  # noqa: E402
 DATA_DIR = Path(config("DATA_DIR"))
 OUTPUT_DIR = Path(config("OUTPUT_DIR"))
 
-# Constants. Every one is listed in ADJUSTABLES.txt with who decided it.
+# Constants.
 RETURN = "ret"
 # HC3 standard errors: the measures are very skewed and the sample is small. On pure-noise
 # returns, HC1 rejected 6.5% of the time in a 5% test; HC3 4.8%.
