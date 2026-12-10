@@ -325,6 +325,26 @@ def task_merge_fed_funds_futures():
     }
 
 
+def task_fedwatch_expansion():
+    """Builds CME FedWatch probabilities from the fed funds futures panel."""
+    return {
+        "actions": ["python ./src/fedwatch_expansion.py"],
+        "file_dep": [
+            "./src/settings.py",
+            "./src/merge_fed_funds_futures.py",
+            "./src/fedwatch_expansion.py",
+            DATA_DIR / "fed_funds_futures_panel.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            DATA_DIR / "fedwatch_meetings.parquet",
+            DATA_DIR / "fedwatch_tree.parquet",
+            DATA_DIR / "fedwatch_rate_path.parquet",
+        ],
+        "clean": [],
+    }
+
+
 sphinx_targets = [
     "./docs/index.html",
 ]
