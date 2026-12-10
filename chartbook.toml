@@ -2,7 +2,7 @@
 name = "p10_lucca_moench_2015"
 description = "Final Project for FINM 32800: Replication and Extension of Lucca, David O., and Emanuel Moench. \"The Pre-FOMC Announcement Drift.\" The Journal of Finance 70, no. 1 (2015): 329-371."
 maintainer = "C. Denver Shepherd"
-contributors = ["C. Denver Shepherd"]
+contributors = ["Jonas Lu", "Defne Özus", "C. Denver Shepherd", "Zhengtai Zheng"]
 os_compatibility = ["Windows", "Linux", "macOS"]
 build = """
 module load anaconda3/3.11.4 TeXLive/2023
@@ -109,6 +109,68 @@ docs_path = "./docs_src/dataframes/clean_other_series.md"
 
 
 [charts]
+
+[charts.figure_1_interactive]
+name = "Cumulative return around FOMC announcements (Figure 1)"
+description = "Average cumulative return on SPY, minute by minute, over the three days centered on a scheduled FOMC announcement, next to the average over all other three-day windows."
+dataframe = "figure_1"
+tags = ["FOMC", "S&P 500", "Intraday"]
+frequency = "One-minute"
+units = "Cumulative log return (%)"
+path = "./_output/figure_1_interactive.html"
+docs_path = "./docs_src/charts/figure_1_interactive.md"
+
+[charts.cumulative_fomc_day_return]
+name = "S&P 500 return on FOMC announcement days and on all other days"
+description = "Sum of S&P 500 close-to-close excess returns earned on scheduled FOMC announcement days only, next to the sum earned on all other days, from September 1994 to the end of the data."
+dataframe = "cumulative_fomc_day_return"
+tags = ["FOMC", "S&P 500", "Daily"]
+frequency = "Daily"
+units = "Cumulative log excess return (%)"
+path = "./_output/cumulative_fomc_day_return.html"
+docs_path = "./docs_src/charts/cumulative_fomc_day_return.md"
+
+[notebooks]
+
+[notebooks.01_pre_fomc_drift_tour_ipynb]
+name = "A tour of the pre-FOMC drift project"
+description = "The cleaned data, one table at a time (FOMC calendar, daily and intraday S&P 500 returns, interest rates and foreign indexes, release dates of other economic news), then the regression behind every table and the saved results."
+path = "_output/01_pre_fomc_drift_tour_ipynb.ipynb"
+
+[dataframes.clean_daily_returns]
+name = "S&P 500 daily returns, cleaned (Part 2)"
+description = "One row per trading day: the S&P 500 return with and without dividends, the daily risk-free rate, and the close-to-close log excess return in percent."
+sources = ["CRSP index file for the S&P 500", "Compustat daily index prices (after the CRSP file ends)", "Ken French's data library (risk-free rate)"]
+providers = ["WRDS", "Ken French"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"]
+pull_method = "src/pull_crsp_daily.py, src/pull_compustat_daily.py and src/pull_french_rf.py, then src/clean_daily_returns.py"
+tags = ["S&P 500", "Daily", "Returns", "Cleaned"]
+date_col = "date"
+path = "_data/clean_daily_returns.parquet"
+docs = "Columns: date, ret (return with dividends), retx (return without dividends), rf (daily risk-free rate), rx_close (100 times the log of (1 + ret) minus the log of (1 + rf))."
+
+[dataframes.figure_1]
+name = "Average cumulative return paths (Figure 1)"
+description = "One row per minute of a three-day window: the average cumulative SPY return over windows centered on a scheduled FOMC announcement and over all other windows, each with a confidence band."
+sources = ["WRDS Daily TAQ (SPY)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/figure_1_cumulative_returns.py, from clean_intraday_prices.parquet and the FOMC calendar"
+tags = ["FOMC", "SPY", "Intraday"]
+path = "_data/figure_1.parquet"
+docs = "Columns: fomc_mean, fomc_low, fomc_high, other_mean, other_low, other_high (cumulative log return, percent). Row 0 is 9:30 on the day before the announcement; each day has 391 one-minute rows."
+
+[dataframes.cumulative_fomc_day_return]
+name = "Cumulative S&P 500 return on FOMC days and on other days"
+description = "One row per trading day from September 1994: the sum so far of the close-to-close excess return over scheduled FOMC announcement days, and over all other days."
+sources = ["CRSP index file for the S&P 500", "Ken French's data library (risk-free rate)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/chart_pre_fomc_drift.py, from clean_daily_returns.parquet and the FOMC calendar"
+tags = ["FOMC", "S&P 500", "Daily"]
+date_col = "date"
+path = "_data/cumulative_fomc_day_return.parquet"
+docs = "Columns: date, fomc_days, other_days (cumulative log excess return, percent). The two columns add up to the cumulative return of holding the index every day."
 
 
 [dataframes.clean_intraday_prices]
