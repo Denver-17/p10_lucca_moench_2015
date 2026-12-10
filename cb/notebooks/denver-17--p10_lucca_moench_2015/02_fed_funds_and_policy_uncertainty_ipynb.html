@@ -1,0 +1,1352 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Fed funds futures, FedWatch and policy uncertainty &#8212; p10_lucca_moench_2015</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/denver-17--p10_lucca_moench_2015/02_fed_funds_and_policy_uncertainty_ipynb';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Chart List" href="../../charts.html" />
+    <link rel="prev" title="A tour of the pre-FOMC drift project" href="01_pre_fomc_drift_tour_ipynb.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="p10_lucca_moench_2015 - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="p10_lucca_moench_2015 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    p10_lucca_moench_2015
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../../../project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../../project_overview/methodology.html">Methodology</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="01_pre_fomc_drift_tour_ipynb.html">A tour of the pre-FOMC drift project</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Fed funds futures, FedWatch and policy uncertainty</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/clean_daily_returns.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:clean_daily_returns</span></code> - S&amp;P 500 daily returns, cleaned (Part 2)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/clean_intraday_prices.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:clean_intraday_prices</span></code> - Intraday prices, cleaned (Part 3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/clean_other_series.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:clean_other_series</span></code> - Other series, cleaned (Part 4)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/clean_spy_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:clean_spy_daily</span></code> - SPY daily returns and volume, cleaned</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/comp_sp500_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:comp_sp500_daily</span></code> - S&amp;P 500 daily index levels from Compustat (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/comp_spy_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:comp_spy_daily</span></code> - SPY daily prices from Compustat (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/crsp_sp500_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:crsp_sp500_daily</span></code> - S&amp;P 500 daily returns from CRSP (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/crsp_spy_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:crsp_spy_daily</span></code> - SPY daily returns and volume from CRSP (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/cumulative_fomc_day_return.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:cumulative_fomc_day_return</span></code> - Cumulative S&amp;P 500 return on FOMC days and on other days</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_databento_clean.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_databento_clean</span></code> - Fed funds futures from Databento, cleaned</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_panel.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_futures_panel</span></code> - Fed funds futures panel</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_selected.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_futures_selected</span></code> - Fed funds futures, selected contract per day</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_wrds.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_futures_wrds</span></code> - Fed funds futures from Datastream (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_minute_bars_databento.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_minute_bars_databento</span></code> - Fed funds futures one-minute bars from Databento (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_settlements_databento.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_settlements_databento</span></code> - Fed funds futures settlement prices from Databento (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fed_funds_wrds_clean.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fed_funds_wrds_clean</span></code> - Fed funds futures from Datastream, cleaned</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fedwatch_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fedwatch_meetings</span></code> - FedWatch meeting probabilities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fedwatch_rate_path.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fedwatch_rate_path</span></code> - FedWatch implied rate path</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fedwatch_tree.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fedwatch_tree</span></code> - FedWatch probability tree</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/figure_1.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:figure_1</span></code> - Average cumulative return paths (Figure 1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/figure_1_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:figure_1_update</span></code> - Average cumulative return paths after the paper’s sample (update of Figure 1)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/fomc_scheduled_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:fomc_scheduled_meetings</span></code> - Scheduled FOMC meetings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/french_factors_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:french_factors_daily</span></code> - Daily risk-free rate from Ken French (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/intraday_roll_check.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:intraday_roll_check</span></code> - E-mini futures against SPY on contract roll days (validation)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/intraday_window_returns.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:intraday_window_returns</span></code> - Intraday window returns (Part 3)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/macro_release_dates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:macro_release_dates</span></code> - Macro release dates, cleaned (Table 7)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/macro_release_dates_fred.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:macro_release_dates_fred</span></code> - Macro release dates from FRED/ALFRED (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/other_series_fred.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:other_series_fred</span></code> - FRED daily Treasury yields and VIX (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/other_series_fred_monthly.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:other_series_fred_monthly</span></code> - FRED monthly Treasury yields (validation only)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/other_series_futures_ed.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:other_series_futures_ed</span></code> - 3-month Eurodollar futures settlements (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/other_series_futures_sofr.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:other_series_futures_sofr</span></code> - 3-month SOFR futures settlements (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/other_series_indices.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:other_series_indices</span></code> - International stock index levels (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/policy_uncertainty_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:policy_uncertainty_meetings</span></code> - Policy uncertainty before FOMC meetings (extension)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_12.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_12</span></code> - Table 12: rolling and weighted estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_12_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_12_update</span></code> - Table 12 with the years after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_1_post1980.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_1_post1980</span></code> - Table 1, January 1980 to March 2011</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_1_post1994.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_1_post1994</span></code> - Table 1, September 1994 to March 2011</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_1_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_1_update</span></code> - Table 1 after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_2</span></code> - Table 2: S&amp;P 500 returns around FOMC announcements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_2_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_2_update</span></code> - Table 2 after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_4.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_4</span></code> - Table 4: the pre-FOMC return in other samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_4_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_4_update</span></code> - Table 4 with the years after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_5.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_5</span></code> - Table 5: returns before, at and after the pre-FOMC window</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_5_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_5_update</span></code> - Table 5 after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_6_post1980.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_6_post1980</span></code> - Table 6, from 1980 to March 2011</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_6_post1994.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_6_post1994</span></code> - Table 6, September 1994 to March 2011</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_6_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_6_update</span></code> - Table 6 after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_6_update_nikkei.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_6_update_nikkei</span></code> - Checks on the Nikkei result in the update</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_7.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_7</span></code> - Table 7: S&amp;P 500 returns before other economic news</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_7_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_7_update</span></code> - Table 7 after the paper’s sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_8.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_8</span></code> - Table 8: interest rates around FOMC meetings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_8_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_8_update</span></code> - Table 8 after the paper’s sample, dummy on the day before the announcement</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_8_update_announcement_day.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_8_update_announcement_day</span></code> - Table 8 after the paper’s sample, dummy on the announcement day</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_policy_uncertainty</span></code> - Extension: the pre-FOMC return on policy uncertainty</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_influence.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_policy_uncertainty_influence</span></code> - Extension: the most influential meeting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_novix.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_policy_uncertainty_novix</span></code> - Extension: the claims without the VIX (exploratory)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:table_policy_uncertainty_summary</span></code> - Extension: other numbers the report quotes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/denver-17--p10_lucca_moench_2015/update_meetings.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">denver-17/p10_lucca_moench_2015:update_meetings</span></code> - Scheduled meetings after the paper’s sample, with their pre-FOMC return</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/daily.html">Daily (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/fomc.html">Fomc (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/intraday.html">Intraday (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/sp-500.html">S&P 500 (2)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/crsp-index-file-for-the-sp-500.html">CRSP index file for the S&P 500</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/federal-reserve-fomc-calendars.html">Federal Reserve FOMC calendars</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/ken-frenchs-data-library-risk-free-rate.html">Ken French's data library (risk-free rate)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/wrds-daily-taq-spy.html">WRDS Daily TAQ (SPY)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/denver-17--p10_lucca_moench_2015/02_fed_funds_and_policy_uncertainty_ipynb.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Fed funds futures, FedWatch and policy uncertainty</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fed-funds-futures-one-panel-from-two-sources">1. Fed funds futures: one panel from two sources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-contract-used-for-table-8">2. The contract used for Table 8</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fedwatch-the-markets-odds-for-the-next-meeting">3. FedWatch: the market’s odds for the next meeting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-extensions-table-one-row-per-meeting">4. The extension’s table: one row per meeting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#e-mini-futures-against-spy">5. E-mini futures against SPY</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="fed-funds-futures-fedwatch-and-policy-uncertainty">
+<h1>Fed funds futures, FedWatch and policy uncertainty<a class="headerlink" href="#fed-funds-futures-fedwatch-and-policy-uncertainty" title="Link to this heading">#</a></h1>
+<p>The first notebook tours the stock returns, the Treasury yields, the foreign stock
+indexes and the release dates of other economic news. This one covers the rest of the
+data: fed funds futures, the FedWatch probabilities that the extension builds from
+them, the extension’s table with one row per meeting, and the check of E-mini futures
+against SPY. It reads only files that the pipeline has already saved in the data
+directory, so it has to be run after <code class="docutils literal notranslate"><span class="pre">doit</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""A notebook that tours fed funds futures, FedWatch and the extension's per-meeting table.</span>
+
+<span class="sd">Kept as a plain Python file in jupytext's percent format. The doit task</span>
+<span class="sd">run_notebook_fed_funds turns it into a notebook, runs it and saves it in OUTPUT_DIR. It</span>
+<span class="sd">reads only files that the pipeline has already saved.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+
+<span class="n">DATA_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"DATA_DIR"</span><span class="p">))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.float_format"</span><span class="p">,</span> <span class="s2">"</span><span class="si">{:.3f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="fed-funds-futures-one-panel-from-two-sources">
+<h2>1. Fed funds futures: one panel from two sources<a class="headerlink" href="#fed-funds-futures-one-panel-from-two-sources" title="Link to this heading">#</a></h2>
+<p>A fed funds futures contract settles at 100 minus the average federal funds rate over
+its month, so 100 minus its price is the rate the market expects for that month. The
+panel has every contract on every trading day. Datastream (through WRDS) covers the
+early years and Databento the later ones; the <code class="docutils literal notranslate"><span class="pre">source</span></code> column says which.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">panel</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"fed_funds_futures_panel.parquet"</span><span class="p">)</span>
+<span class="n">panel</span><span class="p">[[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"contract_month"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">,</span> <span class="s2">"settlement"</span><span class="p">,</span> <span class="s2">"rate_settlement"</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>date</th>
+      <th>contract_month</th>
+      <th>source</th>
+      <th>settlement</th>
+      <th>rate_settlement</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>248625</th>
+      <td>2026-11-27</td>
+      <td>2031-06-01</td>
+      <td>databento</td>
+      <td>94.770</td>
+      <td>5.230</td>
+    </tr>
+    <tr>
+      <th>248626</th>
+      <td>2026-11-27</td>
+      <td>2031-07-01</td>
+      <td>databento</td>
+      <td>94.750</td>
+      <td>5.250</td>
+    </tr>
+    <tr>
+      <th>248627</th>
+      <td>2026-11-27</td>
+      <td>2031-08-01</td>
+      <td>databento</td>
+      <td>94.670</td>
+      <td>5.330</td>
+    </tr>
+    <tr>
+      <th>248628</th>
+      <td>2026-11-27</td>
+      <td>2031-09-01</td>
+      <td>databento</td>
+      <td>94.670</td>
+      <td>5.330</td>
+    </tr>
+    <tr>
+      <th>248629</th>
+      <td>2026-11-27</td>
+      <td>2031-10-01</td>
+      <td>databento</td>
+      <td>94.665</td>
+      <td>5.335</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The two sources do not overlap in the panel: each day comes from one of them.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">coverage</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">,</span> <span class="s2">"nunique"</span><span class="p">])</span>
+<span class="n">coverage</span><span class="o">.</span><span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"first day"</span><span class="p">,</span> <span class="s2">"last day"</span><span class="p">,</span> <span class="s2">"trading days"</span><span class="p">]</span>
+<span class="n">coverage</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"first day"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>first day</th>
+      <th>last day</th>
+      <th>trading days</th>
+    </tr>
+    <tr>
+      <th>source</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>wrds</th>
+      <td>1988-10-03</td>
+      <td>2010-06-04</td>
+      <td>5440</td>
+    </tr>
+    <tr>
+      <th>databento</th>
+      <td>2010-06-07</td>
+      <td>2026-11-27</td>
+      <td>4158</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The number of contract months quoted on a trading day, averaged by year. The extension
+needs only the months around the next two meetings.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">per_day</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)[</span><span class="s2">"contract_month"</span><span class="p">]</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+<span class="n">per_year</span> <span class="o">=</span> <span class="n">per_day</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">per_day</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">year</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">per_year</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"bar"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">per_year</span><span class="p">),</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xticklabels</span><span class="p">(</span><span class="n">per_year</span><span class="o">.</span><span class="n">index</span><span class="p">[::</span><span class="mi">5</span><span class="p">],</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Contracts per day, yearly average"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Fed funds futures contracts quoted per trading day"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/c5208a6c5a2145348dde168c02589ccb1469b04ccef8935ac994b9680ce561e4.png" src="../../../_images/c5208a6c5a2145348dde168c02589ccb1469b04ccef8935ac994b9680ce561e4.png" />
+</div>
+</div>
+</section>
+<section id="the-contract-used-for-table-8">
+<h2>2. The contract used for Table 8<a class="headerlink" href="#the-contract-used-for-table-8" title="Link to this heading">#</a></h2>
+<p>Table 8 follows the paper’s rule: the current month’s contract in the first two thirds
+of the month and the next month’s contract after that. The implied rate of that
+contract tracks the federal funds rate the market expects over the coming weeks. The
+dashed line marks the first day taken from Databento.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">selected</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"fed_funds_futures_selected.parquet"</span><span class="p">)</span>
+<span class="n">first_databento_day</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">panel</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"databento"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">selected</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)[</span><span class="s2">"paper_rate_settlement"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">first_databento_day</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Implied rate, percent"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Rate implied by the fed funds futures contract of the paper's rule"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/888d3ec140e4cb58ec7e4bbcfff09b35b41bddc3820f55b7eb4793be2b6ace91.png" src="../../../_images/888d3ec140e4cb58ec7e4bbcfff09b35b41bddc3820f55b7eb4793be2b6ace91.png" />
+</div>
+</div>
+</section>
+<section id="fedwatch-the-markets-odds-for-the-next-meeting">
+<h2>3. FedWatch: the market’s odds for the next meeting<a class="headerlink" href="#fedwatch-the-markets-odds-for-the-next-meeting" title="Link to this heading">#</a></h2>
+<p>From the futures prices around a meeting, CME’s FedWatch method backs out how many
+25 basis point moves the market expects at that meeting and the probabilities of the
+two outcomes on either side of that expectation. <code class="docutils literal notranslate"><span class="pre">certainty</span></code> is 0 when the two
+outcomes are equally likely and 1 when one of them is certain. Rank 1 is the next
+meeting.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fedwatch</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"fedwatch_meetings.parquet"</span><span class="p">)</span>
+<span class="n">next_meeting</span> <span class="o">=</span> <span class="n">fedwatch</span><span class="p">[</span><span class="n">fedwatch</span><span class="p">[</span><span class="s2">"rank"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span>
+<span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"date"</span><span class="p">,</span> <span class="s2">"meeting"</span><span class="p">,</span> <span class="s2">"expected_hikes"</span><span class="p">,</span> <span class="s2">"move_lo_bp"</span><span class="p">,</span> <span class="s2">"p_lo"</span><span class="p">,</span> <span class="s2">"move_hi_bp"</span><span class="p">,</span> <span class="s2">"p_hi"</span><span class="p">,</span> <span class="s2">"certainty"</span><span class="p">]</span>
+<span class="n">next_meeting</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">tail</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>date</th>
+      <th>meeting</th>
+      <th>expected_hikes</th>
+      <th>move_lo_bp</th>
+      <th>p_lo</th>
+      <th>move_hi_bp</th>
+      <th>p_hi</th>
+      <th>certainty</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>19186</th>
+      <td>2026-11-20</td>
+      <td>2026-12-09</td>
+      <td>0.886</td>
+      <td>0.000</td>
+      <td>11.407</td>
+      <td>25.000</td>
+      <td>88.593</td>
+      <td>0.772</td>
+    </tr>
+    <tr>
+      <th>19188</th>
+      <td>2026-11-23</td>
+      <td>2026-12-09</td>
+      <td>1.037</td>
+      <td>25.000</td>
+      <td>96.296</td>
+      <td>50.000</td>
+      <td>3.704</td>
+      <td>0.926</td>
+    </tr>
+    <tr>
+      <th>19190</th>
+      <td>2026-11-24</td>
+      <td>2026-12-09</td>
+      <td>1.024</td>
+      <td>25.000</td>
+      <td>97.593</td>
+      <td>50.000</td>
+      <td>2.407</td>
+      <td>0.952</td>
+    </tr>
+    <tr>
+      <th>19192</th>
+      <td>2026-11-25</td>
+      <td>2026-12-09</td>
+      <td>0.970</td>
+      <td>0.000</td>
+      <td>3.000</td>
+      <td>25.000</td>
+      <td>97.000</td>
+      <td>0.940</td>
+    </tr>
+    <tr>
+      <th>19194</th>
+      <td>2026-11-27</td>
+      <td>2026-12-09</td>
+      <td>0.984</td>
+      <td>0.000</td>
+      <td>1.593</td>
+      <td>25.000</td>
+      <td>98.407</td>
+      <td>0.968</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The expected move at the next meeting, in basis points, on every day of the sample.
+Positive values are expected increases of the target rate.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">expected_move_bp</span> <span class="o">=</span> <span class="n">next_meeting</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)[</span><span class="s2">"expected_hikes"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">25</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">expected_move_bp</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Basis points"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"FedWatch: expected move at the next FOMC meeting"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/b96200d13d9777a92ebd066999d4e74141caaef1148df8615055473c0dd56383.png" src="../../../_images/b96200d13d9777a92ebd066999d4e74141caaef1148df8615055473c0dd56383.png" />
+</div>
+</div>
+<p>For one meeting the path looks like this: the expected move and the certainty on each
+trading day while that meeting was the next one. The extension measures how much the
+expected move changes from day to day over the last 20 trading days.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">past</span> <span class="o">=</span> <span class="n">next_meeting</span><span class="p">[</span><span class="n">next_meeting</span><span class="p">[</span><span class="s2">"meeting"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">next_meeting</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()]</span>
+<span class="n">last_meeting</span> <span class="o">=</span> <span class="n">past</span><span class="p">[</span><span class="s2">"meeting"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">past</span><span class="p">[</span><span class="n">past</span><span class="p">[</span><span class="s2">"meeting"</span><span class="p">]</span> <span class="o">==</span> <span class="n">last_meeting</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.2</span><span class="p">))</span>
+<span class="p">(</span><span class="n">path</span><span class="p">[</span><span class="s2">"expected_hikes"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">25</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected move before the meeting of </span><span class="si">{</span><span class="n">last_meeting</span><span class="si">:</span><span class="s2">%B %d, %Y</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Basis points"</span><span class="p">)</span>
+<span class="n">path</span><span class="p">[</span><span class="s2">"certainty"</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">markersize</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:green"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Certainty (0 = coin flip, 1 = certain)"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="o">-</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">1.05</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/ae2b326cfbee7158412b1891a7d56e6b67118680868af41fba6795ec166114ce.png" src="../../../_images/ae2b326cfbee7158412b1891a7d56e6b67118680868af41fba6795ec166114ce.png" />
+</div>
+</div>
+</section>
+<section id="the-extensions-table-one-row-per-meeting">
+<h2>4. The extension’s table: one row per meeting<a class="headerlink" href="#the-extensions-table-one-row-per-meeting" title="Link to this heading">#</a></h2>
+<p>For every scheduled meeting since our intraday SPY data begin, the table has the
+pre-FOMC return, the three uncertainty measures taken two trading days before the
+meeting, and the controls. <code class="docutils literal notranslate"><span class="pre">rv20</span></code> is the root mean square of the daily changes in the
+expected move over 20 trading days, <code class="docutils literal notranslate"><span class="pre">gradient</span></code> is that volatility in the last five
+days minus the fifteen before, and <code class="docutils literal notranslate"><span class="pre">certainty</span></code> is as above.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">meetings</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"policy_uncertainty_meetings.parquet"</span><span class="p">)</span>
+<span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"meeting"</span><span class="p">,</span> <span class="s2">"ret"</span><span class="p">,</span> <span class="s2">"rv20"</span><span class="p">,</span> <span class="s2">"gradient"</span><span class="p">,</span> <span class="s2">"certainty"</span><span class="p">,</span> <span class="s2">"vix"</span><span class="p">,</span> <span class="s2">"expected_move_bp"</span><span class="p">,</span> <span class="s2">"zlb"</span><span class="p">,</span> <span class="s2">"in_sample"</span><span class="p">]</span>
+<span class="n">meetings</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">tail</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>meeting</th>
+      <th>ret</th>
+      <th>rv20</th>
+      <th>gradient</th>
+      <th>certainty</th>
+      <th>vix</th>
+      <th>expected_move_bp</th>
+      <th>zlb</th>
+      <th>in_sample</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>180</th>
+      <td>2026-04-29</td>
+      <td>-0.109</td>
+      <td>0.200</td>
+      <td>-0.048</td>
+      <td>1.000</td>
+      <td>18.020</td>
+      <td>0.000</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>181</th>
+      <td>2026-06-17</td>
+      <td>-0.360</td>
+      <td>0.462</td>
+      <td>-0.084</td>
+      <td>0.992</td>
+      <td>16.200</td>
+      <td>-0.103</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>182</th>
+      <td>2026-07-29</td>
+      <td>-0.701</td>
+      <td>2.003</td>
+      <td>-0.660</td>
+      <td>0.273</td>
+      <td>18.670</td>
+      <td>9.086</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>183</th>
+      <td>2026-09-16</td>
+      <td>0.281</td>
+      <td>2.009</td>
+      <td>0.265</td>
+      <td>0.870</td>
+      <td>17.100</td>
+      <td>23.375</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>184</th>
+      <td>2026-10-28</td>
+      <td>0.115</td>
+      <td>1.953</td>
+      <td>-0.850</td>
+      <td>0.779</td>
+      <td>18.390</td>
+      <td>2.768</td>
+      <td>False</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Meetings at the zero lower bound are left out of the regressions, because the next
+rate decision was not in doubt then, and two more meetings are dropped; the report
+says which and why.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"scheduled meetings in the table"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">meetings</span><span class="p">),</span>
+        <span class="s2">"at the zero lower bound"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">meetings</span><span class="p">[</span><span class="s2">"zlb"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="s2">"dropped"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">meetings</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+        <span class="s2">"in the regression sample"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">meetings</span><span class="p">[</span><span class="s2">"in_sample"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+    <span class="p">},</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"meetings"</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>meetings</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>scheduled meetings in the table</th>
+      <td>185</td>
+    </tr>
+    <tr>
+      <th>at the zero lower bound</th>
+      <td>70</td>
+    </tr>
+    <tr>
+      <th>dropped</th>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>in the regression sample</th>
+      <td>113</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The two main measures at each meeting. Grey points are meetings outside the sample.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sample</span> <span class="o">=</span> <span class="n">meetings</span><span class="p">[</span><span class="n">meetings</span><span class="p">[</span><span class="s2">"in_sample"</span><span class="p">]]</span>
+<span class="n">outside</span> <span class="o">=</span> <span class="n">meetings</span><span class="p">[</span><span class="o">~</span><span class="n">meetings</span><span class="p">[</span><span class="s2">"in_sample"</span><span class="p">]]</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"rv20"</span><span class="p">,</span> <span class="s2">"20-day vol, bp per day"</span><span class="p">),</span> <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"certainty"</span><span class="p">,</span> <span class="s2">"Certainty"</span><span class="p">)]:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">outside</span><span class="p">[</span><span class="s2">"meeting"</span><span class="p">],</span> <span class="n">outside</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"lightgrey"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"not in the sample"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="s2">"meeting"</span><span class="p">],</span> <span class="n">sample</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"in the sample"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"upper right"</span><span class="p">,</span> <span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Uncertainty about the decision, two trading days before each meeting"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/1b49522b58b6c76733bd374ea4e295db72e73c34a46b4d3305f86f4b24d7e6a0.png" src="../../../_images/1b49522b58b6c76733bd374ea4e295db72e73c34a46b4d3305f86f4b24d7e6a0.png" />
+</div>
+</div>
+<p>The question of the extension in one picture: is the pre-FOMC return larger when the
+market was less sure of the decision? The regressions in the report answer it with
+controls and proper standard errors; this is only the raw scatter.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"rv20"</span><span class="p">,</span> <span class="s2">"20-day vol, bp per day"</span><span class="p">),</span> <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"certainty"</span><span class="p">,</span> <span class="s2">"Certainty"</span><span class="p">)]:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="n">column</span><span class="p">],</span> <span class="n">sample</span><span class="p">[</span><span class="s2">"ret"</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Correlation with the return: </span><span class="si">{</span><span class="n">sample</span><span class="p">[</span><span class="n">column</span><span class="p">]</span><span class="o">.</span><span class="n">corr</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="s1">'ret'</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"Pre-FOMC return, percent"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/89b9d61296f8a479297837cee9fe47354fc5a346d2f1aae4dba8fbd078d213c1.png" src="../../../_images/89b9d61296f8a479297837cee9fe47354fc5a346d2f1aae4dba8fbd078d213c1.png" />
+</div>
+</div>
+<p>Averages before the zero lower bound and from December 2015 on. The extension’s second
+question is whether uncertainty about the decision fell along with the drift; these
+are the raw averages behind the answer in the report.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">period</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="s2">"post"</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">({</span><span class="mf">0.0</span><span class="p">:</span> <span class="s2">"2003 to 2008"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">:</span> <span class="s2">"from December 2015"</span><span class="p">})</span>
+<span class="n">by_period</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">period</span><span class="p">)[[</span><span class="s2">"ret"</span><span class="p">,</span> <span class="s2">"rv20"</span><span class="p">,</span> <span class="s2">"gradient"</span><span class="p">,</span> <span class="s2">"certainty"</span><span class="p">,</span> <span class="s2">"vix"</span><span class="p">]]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">by_period</span><span class="p">[</span><span class="s2">"meetings"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sample</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">period</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
+<span class="n">by_period</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ret</th>
+      <th>rv20</th>
+      <th>gradient</th>
+      <th>certainty</th>
+      <th>vix</th>
+      <th>meetings</th>
+    </tr>
+    <tr>
+      <th>post</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2003 to 2008</th>
+      <td>0.379</td>
+      <td>1.181</td>
+      <td>0.213</td>
+      <td>0.825</td>
+      <td>16.614</td>
+      <td>41</td>
+    </tr>
+    <tr>
+      <th>from December 2015</th>
+      <td>0.154</td>
+      <td>1.126</td>
+      <td>-0.435</td>
+      <td>0.836</td>
+      <td>17.202</td>
+      <td>72</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="e-mini-futures-against-spy">
+<h2>5. E-mini futures against SPY<a class="headerlink" href="#e-mini-futures-against-spy" title="Link to this heading">#</a></h2>
+<p>The continuous E-mini series changes contract every quarter, and on that day its
+return is the price difference between two contracts. This check, built with the
+intraday returns, is why the project uses SPY for its results and leaves out futures
+returns measured across two contracts.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"intraday_roll_check.parquet"</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>roll days</th>
+      <td>66.000</td>
+    </tr>
+    <tr>
+      <th>mean absolute gap on roll days</th>
+      <td>0.469</td>
+    </tr>
+    <tr>
+      <th>mean gap on roll days</th>
+      <td>0.045</td>
+    </tr>
+    <tr>
+      <th>min gap on roll days</th>
+      <td>-0.916</td>
+    </tr>
+    <tr>
+      <th>max gap on roll days</th>
+      <td>1.223</td>
+    </tr>
+    <tr>
+      <th>roll days with a negative gap</th>
+      <td>39.000</td>
+    </tr>
+    <tr>
+      <th>mean absolute gap on other days</th>
+      <td>0.023</td>
+    </tr>
+    <tr>
+      <th>meetings on roll days</th>
+      <td>14.000</td>
+    </tr>
+    <tr>
+      <th>first day</th>
+      <td>2010-06-08 00:00:00</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="01_pre_fomc_drift_tour_ipynb.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">A tour of the pre-FOMC drift project</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../../charts.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Chart List</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fed-funds-futures-one-panel-from-two-sources">1. Fed funds futures: one panel from two sources</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-contract-used-for-table-8">2. The contract used for Table 8</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fedwatch-the-markets-odds-for-the-next-meeting">3. FedWatch: the market’s odds for the next meeting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-extensions-table-one-row-per-meeting">4. The extension’s table: one row per meeting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#e-mini-futures-against-spy">5. E-mini futures against SPY</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By C. Denver Shepherd
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, C. Denver Shepherd.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

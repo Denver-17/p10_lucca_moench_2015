@@ -1,0 +1,62 @@
+Name,Metadata Complete,Object Type,Identifier,Pipeline,Missing Fields,Page Link
+p10_lucca_moench_2015,True,pipeline,denver-17/p10_lucca_moench_2015,denver-17/p10_lucca_moench_2015,,./pipelines/denver-17--p10_lucca_moench_2015_README.html
+"S&P 500 daily returns, cleaned (Part 2)",True,dataframe,clean_daily_returns,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/clean_daily_returns.html
+"Intraday prices, cleaned (Part 3)",True,dataframe,clean_intraday_prices,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/clean_intraday_prices.html
+"Other series, cleaned (Part 4)",True,dataframe,clean_other_series,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/clean_other_series.html
+"SPY daily returns and volume, cleaned",True,dataframe,clean_spy_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/clean_spy_daily.html
+S&P 500 daily index levels from Compustat (raw),True,dataframe,comp_sp500_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/comp_sp500_daily.html
+SPY daily prices from Compustat (raw),True,dataframe,comp_spy_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/comp_spy_daily.html
+S&P 500 daily returns from CRSP (raw),True,dataframe,crsp_sp500_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/crsp_sp500_daily.html
+SPY daily returns and volume from CRSP (raw),True,dataframe,crsp_spy_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/crsp_spy_daily.html
+Cumulative S&P 500 return on FOMC days and on other days,True,dataframe,cumulative_fomc_day_return,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/cumulative_fomc_day_return.html
+"Fed funds futures from Databento, cleaned",True,dataframe,fed_funds_databento_clean,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_databento_clean.html
+Fed funds futures panel,True,dataframe,fed_funds_futures_panel,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_panel.html
+"Fed funds futures, selected contract per day",True,dataframe,fed_funds_futures_selected,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_selected.html
+Fed funds futures from Datastream (raw),True,dataframe,fed_funds_futures_wrds,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_futures_wrds.html
+Fed funds futures one-minute bars from Databento (raw),True,dataframe,fed_funds_minute_bars_databento,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_minute_bars_databento.html
+Fed funds futures settlement prices from Databento (raw),True,dataframe,fed_funds_settlements_databento,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_settlements_databento.html
+"Fed funds futures from Datastream, cleaned",True,dataframe,fed_funds_wrds_clean,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fed_funds_wrds_clean.html
+FedWatch meeting probabilities,True,dataframe,fedwatch_meetings,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fedwatch_meetings.html
+FedWatch implied rate path,True,dataframe,fedwatch_rate_path,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fedwatch_rate_path.html
+FedWatch probability tree,True,dataframe,fedwatch_tree,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fedwatch_tree.html
+Average cumulative return paths (Figure 1),True,dataframe,figure_1,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/figure_1.html
+Average cumulative return paths after the paper's sample (update of Figure 1),True,dataframe,figure_1_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/figure_1_update.html
+Scheduled FOMC meetings,True,dataframe,fomc_scheduled_meetings,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/fomc_scheduled_meetings.html
+Daily risk-free rate from Ken French (raw),True,dataframe,french_factors_daily,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/french_factors_daily.html
+E-mini futures against SPY on contract roll days (validation),True,dataframe,intraday_roll_check,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/intraday_roll_check.html
+Intraday window returns (Part 3),True,dataframe,intraday_window_returns,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/intraday_window_returns.html
+"Macro release dates, cleaned (Table 7)",True,dataframe,macro_release_dates,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/macro_release_dates.html
+Macro release dates from FRED/ALFRED (raw),True,dataframe,macro_release_dates_fred,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/macro_release_dates_fred.html
+FRED daily Treasury yields and VIX (raw),True,dataframe,other_series_fred,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/other_series_fred.html
+FRED monthly Treasury yields (validation only),True,dataframe,other_series_fred_monthly,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/other_series_fred_monthly.html
+3-month Eurodollar futures settlements (raw),True,dataframe,other_series_futures_ed,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/other_series_futures_ed.html
+3-month SOFR futures settlements (raw),True,dataframe,other_series_futures_sofr,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/other_series_futures_sofr.html
+International stock index levels (raw),True,dataframe,other_series_indices,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/other_series_indices.html
+Policy uncertainty before FOMC meetings (extension),True,dataframe,policy_uncertainty_meetings,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/policy_uncertainty_meetings.html
+Table 12: rolling and weighted estimates,True,dataframe,table_12,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_12.html
+Table 12 with the years after the paper's sample,True,dataframe,table_12_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_12_update.html
+"Table 1, January 1980 to March 2011",True,dataframe,table_1_post1980,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_1_post1980.html
+"Table 1, September 1994 to March 2011",True,dataframe,table_1_post1994,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_1_post1994.html
+Table 1 after the paper's sample,True,dataframe,table_1_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_1_update.html
+Table 2: S&P 500 returns around FOMC announcements,True,dataframe,table_2,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_2.html
+Table 2 after the paper's sample,True,dataframe,table_2_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_2_update.html
+Table 4: the pre-FOMC return in other samples,True,dataframe,table_4,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_4.html
+Table 4 with the years after the paper's sample,True,dataframe,table_4_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_4_update.html
+"Table 5: returns before, at and after the pre-FOMC window",True,dataframe,table_5,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_5.html
+Table 5 after the paper's sample,True,dataframe,table_5_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_5_update.html
+"Table 6, from 1980 to March 2011",True,dataframe,table_6_post1980,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_6_post1980.html
+"Table 6, September 1994 to March 2011",True,dataframe,table_6_post1994,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_6_post1994.html
+Table 6 after the paper's sample,True,dataframe,table_6_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_6_update.html
+Checks on the Nikkei result in the update,True,dataframe,table_6_update_nikkei,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_6_update_nikkei.html
+Table 7: S&P 500 returns before other economic news,True,dataframe,table_7,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_7.html
+Table 7 after the paper's sample,True,dataframe,table_7_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_7_update.html
+Table 8: interest rates around FOMC meetings,True,dataframe,table_8,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_8.html
+"Table 8 after the paper's sample, dummy on the day before the announcement",True,dataframe,table_8_update,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_8_update.html
+"Table 8 after the paper's sample, dummy on the announcement day",True,dataframe,table_8_update_announcement_day,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_8_update_announcement_day.html
+Extension: the pre-FOMC return on policy uncertainty,True,dataframe,table_policy_uncertainty,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty.html
+Extension: the most influential meeting,True,dataframe,table_policy_uncertainty_influence,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_influence.html
+Extension: the claims without the VIX (exploratory),True,dataframe,table_policy_uncertainty_novix,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_novix.html
+Extension: other numbers the report quotes,True,dataframe,table_policy_uncertainty_summary,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/table_policy_uncertainty_summary.html
+"Scheduled meetings after the paper's sample, with their pre-FOMC return",True,dataframe,update_meetings,denver-17/p10_lucca_moench_2015,,./dataframes/denver-17--p10_lucca_moench_2015/update_meetings.html
+S&P 500 return on FOMC announcement days and on all other days,True,chart,cumulative_fomc_day_return,denver-17/p10_lucca_moench_2015,,./charts/denver-17--p10_lucca_moench_2015.cumulative_fomc_day_return.html
+Cumulative return around FOMC announcements (Figure 1),True,chart,figure_1_interactive,denver-17/p10_lucca_moench_2015,,./charts/denver-17--p10_lucca_moench_2015.figure_1_interactive.html
