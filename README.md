@@ -17,7 +17,7 @@ it does not show up in interest rates or before other economic news.
 
 - Replication: Figure 1 and Tables 1, 2, 4, 5, 6, 7, 8 and 12 of the paper.
 - Update: the same nine exhibits on the meetings after the paper's sample.
-- Extension: see [Extension](#extension).
+- Extension: whether the rates market's uncertainty about each FOMC decision, measured from fed funds futures, predicts the drift. See [Extension](#extension).
 
 The report (`reports/report.pdf`, built by the pipeline) shows every exhibit, says
 where our numbers match the paper and where they do not, and gives the reasons.
@@ -186,7 +186,64 @@ gives the details next to each table.
 
 ## Extension
 
-*To be written once the extension is merged.*
+**The question.** Lucca and Moench call the drift a puzzle: none of the risk-based theories
+they discuss fits it, and their uncertainty measures are all about stocks. We ask whether the
+rates market's uncertainty about the decision itself predicts the drift beyond the VIX, and
+whether the drift faded because that uncertainty fell.
+
+**What we found.** No evidence for either: none of our three claims is supported, and measured
+uncertainty about the decision was no lower after 2015 than before 2009. The numbers are in
+the report's Extension section.
+
+**What we ship.**
+
+1. A tested, daily record of the market's odds for every FOMC meeting since 1988, from fed
+   funds futures settlements with CME's current FedWatch method (`_data/fedwatch_*.parquet`).
+2. One row per meeting since 2003 with the three uncertainty measures, the pre-FOMC return
+   and the controls (`_data/policy_uncertainty_meetings.parquet`).
+3. The extension's tables and figures in the report.
+
+`doit` rebuilds all of it, for anyone studying Fed communication or the windows around FOMC
+meetings.
+
+**What was agreed.** At our group consultation with Professor Bejarano we agreed to explore
+two ideas before settling on a design: how well fed funds futures predict the FOMC's decision,
+and the gradient of the futures-implied forecast in the days before the meeting. The final
+scope was agreed in office hours after that consultation; at the last one, he was interested
+in both the gradient leading up to the decision and the volatility of fed funds futures, and
+in how they affect the drift. The extension measures three things, all from fed funds futures
+through our FedWatch replication: the realized volatility of FedWatch's expected move; its
+gradient, whether the forecast moves more in the last five days than in the fifteen before;
+and FedWatch's certainty, which, like our check that the measures predict the size of the
+surprise, comes from the first idea.
+
+**Files and tasks.**
+
+| File | `doit` task | Output |
+|---|---|---|
+| `src/fedwatch_expansion.py` | `fedwatch_expansion` | daily FedWatch probabilities (`_data/fedwatch_*.parquet`) |
+| `src/calc_policy_uncertainty.py` | `calc_policy_uncertainty` | one row per meeting (`_data/policy_uncertainty_meetings.parquet`) |
+| `src/table_policy_uncertainty.py` | `table_policy_uncertainty` | the extension's tables and figures (`_output/table_policy_uncertainty*.tex`, `_output/figure_policy_uncertainty_*`) |
+
+**How we know it works.**
+
+- FedWatch: tests compare our probabilities with CME's published daily history at tolerances
+  fixed in advance (mean gap under 0.5 percentage points, worst day under 2.5). CME's files
+  are not in the repository, so these tests skip without them.
+- The measures predict the size of the FOMC surprise (the calibration figure), so the null on
+  the drift is not because they are noise.
+- The claims, their signs and the specification were fixed before any result, and we first
+  saw the tables masked; changes after that are disclosed in the report.
+
+**Run it.**
+
+```
+doit table_policy_uncertainty
+pytest src/test_fedwatch_expansion.py src/test_calc_policy_uncertainty.py src/test_table_policy_uncertainty.py
+```
+
+`doit` builds whatever the task needs first: the futures pulls, FedWatch and the returns. The
+pulls need the WRDS and Databento credentials in `.env` (see [Setup](#setup)).
 
 ## The site
 
@@ -268,7 +325,7 @@ _output/           tables and figures (not in Git)
 |---|---|---|---|
 | Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update |
 | Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series |
-| C. Denver Shepherd | FOMC calendar, fed funds futures | | ChartBook |
+| C. Denver Shepherd | FOMC calendar, fed funds futures, FedWatch probabilities | The extension's tables and figures | The extension; repository setup from the course template; ChartBook entries for these data |
 | Zhengtai Zheng | | Tables 7, 8 | The report; the ChartBook notebook, charts and site pages |
 
 Every change went through a pull request reviewed by another member of the group.
