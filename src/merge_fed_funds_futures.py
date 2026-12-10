@@ -1,5 +1,4 @@
-"""[More documentation coming soon]
-
+"""
 What this does:
 - Splices the cleaned WRDS family 331 data (before SWITCH_DATE) and Databento data
   (from SWITCH_DATE on) into one long panel: every contract on every trading day,

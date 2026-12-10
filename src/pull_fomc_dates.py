@@ -1,4 +1,37 @@
-"""[More documentation coming soon]"""
+"""
+What this pulls:
+- The date of every scheduled FOMC meeting from 1960 on, scraped from the Federal
+  Reserve's website, since the FOMC calendar isn't available through the FRED API.
+  - 1960-2020: one historical-materials page per year (fomchistoricalYYYY.htm).
+  - 2021 on: the current calendar page (fomccalendars.htm), including next year's
+    tentative dates.
+- A meeting's date is its last day, the day the decision is announced.
+
+How a meeting counts as scheduled (following Lucca and Moench 2015):
+- Meetings labeled "unscheduled" are left out.
+- Before Greenbooks began (June 1964), conference calls are left out.
+- June 1964 to April 2010: scheduled if a Greenbook was prepared for it.
+- After that: scheduled if a Tealbook (the Greenbook's successor) was prepared.
+- On the calendar page, notation votes and unscheduled meetings are left out.
+
+Exceptions (filter_exceptions):
+- Dropped, as in the paper: the five 1994 meetings before the sample starts in
+  September; four dates with early discount-rate news (footnote 5: 1968-12-17,
+  1979-09-18, 1979-10-06, 1990-12-18); 1996-03-26 (statement released in the
+  morning); and 1998-07-01 (no intraday data in the paper).
+- Added back: 1965-10-12, scheduled but with no Greenbook archived (the Sep 28,
+  1965 agenda confirms it).
+- Result: 524 meetings in 1960-2011 and 131 in Sep 1994 - Mar 2011, as in the paper
+  (1980-2011 gives 245 against the paper's 244).
+
+Release times (schedule_release_times), used to end the pre-FOMC window:
+- None before September 1994 (no statements were released).
+- 2:15pm ET from September 1994; 12:30pm on the eight press-conference days of
+  2011-12; 2:00pm from March 2013.
+
+Checks robots.txt first and waits at least 5 seconds between requests.
+Saves DATA_DIR/fomc_scheduled_meetings.csv (meeting_date, scheduled_release_time).
+"""
 
 import time
 from pathlib import Path

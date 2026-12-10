@@ -1,5 +1,4 @@
 """
-[More documentation coming soon]
 What this pulls:
 - 30-Day Federal Funds futures (CBOT, root ZQ) from CME Globex, Databento dataset
   GLBX.MDP3. The dataset starts 2010-06-06; earlier years come from WRDS family 331

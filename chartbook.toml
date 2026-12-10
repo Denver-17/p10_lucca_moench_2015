@@ -134,3 +134,39 @@ tags = ["SPY", "E-mini", "Intraday", "Returns"]
 date_col = "date"
 path = "_data/intraday_window_returns.parquet"
 docs = "Columns: date, source, r_2pm2pm, r_2pm_close, r_close_2pm, r_close2_2pm, r_close_close (log returns, percent) and volume_rel (volume divided by its prior 21-day mean)."
+
+[dataframes.fomc_scheduled_meetings]
+name = "Scheduled FOMC meetings"
+description = "One row per scheduled FOMC meeting since 1960, with the announcement's scheduled release time, scraped from the Federal Reserve's website. Meetings the paper excludes are left out."
+sources = ["Federal Reserve FOMC historical materials and meeting calendars"]
+providers = ["Federal Reserve"]
+provider_links = ["https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/pull_fomc_dates.py"
+tags = ["FOMC", "Calendar"]
+date_col = "meeting_date"
+path = "_data/fomc_scheduled_meetings.csv"
+docs = "Columns: meeting_date (the meeting's last day) and scheduled_release_time (empty before September 1994; 2:15pm ET, 12:30pm on the eight 2011-12 press-conference days, 2:00pm from March 2013). Built by src/pull_fomc_dates.py: 524 meetings in 1960-2011, 131 in Sep 1994 - Mar 2011."
+
+[dataframes.fed_funds_futures_panel]
+name = "Fed funds futures panel"
+description = "Every 30-Day Federal Funds futures contract on every trading day, 1988-2026: WRDS Datastream before 2010-06-07, Databento after, with implied rates (100 minus price)."
+sources = ["WRDS Datastream futures (family 331), 1988-2010", "Databento GLBX.MDP3 (30-Day Federal Funds futures settlements and minute bars), 2010-2026", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/pull_fed_funds_futures_wrds.py, src/pull_fed_funds_futures_databento.py and src/pull_fomc_dates.py, then src/clean_fed_funds_futures.py and src/merge_fed_funds_futures.py"
+tags = ["Fed funds futures", "FOMC"]
+date_col = "date"
+path = "_data/fed_funds_futures_panel.parquet"
+docs = "Columns: date, contract_month, source, open, high, low, settlement, volume, openinterest, price_2pm and price_145pm (last minute bar at or before 1:59pm / 1:44pm ET, Databento only) with their stale_min columns, the implied rates rate_settlement, rate_open, rate_2pm, rate_145pm, and meeting_in_month. Built by src/merge_fed_funds_futures.py."
+
+[dataframes.fed_funds_futures_selected]
+name = "Fed funds futures, selected contract per day"
+description = "One row per trading day with the contract chosen by the paper's roll rule and by the next-meeting rule, with its implied rates."
+sources = ["WRDS Datastream futures (family 331), 1988-2010", "Databento GLBX.MDP3 (30-Day Federal Funds futures), 2010-2026", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Databento", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+pull_method = "src/merge_fed_funds_futures.py (from the panel)"
+tags = ["Fed funds futures", "FOMC", "Table 8"]
+date_col = "date"
+path = "_data/fed_funds_futures_selected.parquet"
+docs = "Columns: date; paper_contract, paper_source and paper_rate_*; next_meeting, next_meeting_contract, next_meeting_source and next_meeting_rate_*. Used by Table 8. Built by src/merge_fed_funds_futures.py."
