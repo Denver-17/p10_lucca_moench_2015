@@ -471,7 +471,7 @@ def registered_dataframes():
     the site is built. Listing the files as inputs makes doit build the site after all
     of them, also on a clean clone, and rebuild it when one of them changes.
     """
-    with open("chartbook.toml", "rb") as file:
+    with open(Path(BASE_DIR) / "chartbook.toml", "rb") as file:
         catalog = tomllib.load(file)
     return sorted(Path(DATA_DIR) / Path(entry["path"]).name for entry in catalog["dataframes"].values())
 
