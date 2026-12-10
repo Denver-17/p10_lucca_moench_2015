@@ -329,9 +329,9 @@ _output/           tables and figures (not in Git)
 
 | | Data | Exhibits | Other |
 |---|---|---|---|
-| Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update; the README and clean-clone run; final tolerances; the ChartBook catalog |
-| Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series; the paper's test targets; publishing the site |
-| C. Denver Shepherd | FOMC calendar, fed funds futures, FedWatch probabilities | The extension's tables and figures | The extension; repository setup and CI; validation of the fed funds futures and FedWatch; the report's build fix; ChartBook entries for these data |
-| Zhengtai Zheng | | Tables 7, 8 | The report and its generated numbers; the ChartBook notebook, charts and site pages |
+| Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update |
+| Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series |
+| C. Denver Shepherd | FOMC calendar, fed funds futures | | ChartBook |
+| Zhengtai Zheng | | Tables 7, 8 | The report; the ChartBook notebook, charts and site pages |
 
 Every change went through a pull request reviewed by another member of the group.
