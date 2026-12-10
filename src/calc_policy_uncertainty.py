@@ -359,7 +359,7 @@ def build_meetings_table(meetings, fedwatch, panel, spy_bars, es_bars, spy_daily
         rows.append(row)
 
     df = pd.DataFrame(rows)
-    # SPY wherever its return exists (CRSP and TAQ end 2024-12-31 on disk), E-mini after.
+    # SPY wherever its return exists, E-mini only where SPY's data don't reach yet.
     df["ret"] = df["r_spy"].where(df["r_spy"].notna(), df["r_es"])
     df["ret_source"] = np.where(df["r_spy"].notna(), "spy", np.where(df["r_es"].notna(), "es", ""))
     df["abs_kuttner_bp"] = df["kuttner_bp"].abs()

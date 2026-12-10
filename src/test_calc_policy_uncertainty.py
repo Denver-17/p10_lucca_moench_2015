@@ -28,8 +28,8 @@ from calc_policy_uncertainty import (
 # 2003-08 leaves out Oct 29 and Dec 16, 2008 (DROPPED_MEETINGS).
 EXPECTED_2003_2008 = 41
 EXPECTED_2015_2024 = 57
-# 2025-26: 15 meetings, 6 of them in windows that cross an E-mini contract switch.
-EXPECTED_2025_2026 = 9
+# 2025-26: 15 meetings, all with SPY returns once TAQ and Compustat cover them.
+EXPECTED_2025_2026 = 15
 RV20_CHANGES = 20
 MEASURES = ["ret", "rv5", "rv10", "rv20", "rv_m2m", "gradient", "certainty", "vix", "expected_move_bp"]
 
@@ -166,11 +166,11 @@ def built():
 
 
 def test_real_data_counts(built):
-    """Checks the sample's meeting counts by period: 41 in 2003-08, 57 in 2015-24 and 9 in 2025-26 (once the E-mini data cover them)."""
+    """Checks the sample's meeting counts by period: 41 in 2003-08, 57 in 2015-24 and 15 in 2025-26 (once the TAQ and Compustat data cover them)."""
     sample = built[built["in_sample"]]
     assert (sample["meeting"] < POST_START).sum() == EXPECTED_2003_2008
     assert sample["meeting"].between(POST_START, "2024-12-31").sum() == EXPECTED_2015_2024
-    # The 2025-26 meetings are there only once the E-mini pull covers them.
+    # The 2025-26 meetings are there only once the TAQ and Compustat pulls cover them.
     assert (sample["meeting"] >= "2025-01-01").sum() in (0, EXPECTED_2025_2026)
 
 
