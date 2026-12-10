@@ -47,6 +47,13 @@ cp .env.example .env
 Then open `.env` and fill in your WRDS username, your Databento key and your FRED
 key. `.env` is ignored by Git and must never be committed.
 
+Run every command in this README inside that environment (Python 3.12). Another Python
+may not work: on Python 3.14, pandas crashed with a segmentation fault.
+
+`chartbook` needs `polars>=1.33`, so installing it replaces the pinned `polars==1.9.0`
+with polars 2.x. No script in `src/` imports polars, so the project's numbers do not
+depend on it.
+
 ## Run everything
 
 ~~~bash
@@ -178,20 +185,48 @@ cleaned data and the analysis. The pieces are:
 - `docs_src/`: the text pages of the site.
 
 The site is built from the data, so it cannot be built by GitHub Actions, which has no
-WRDS or Databento access. To publish it on GitHub Pages, build it and push the `docs/`
-folder to the `gh-pages` branch:
+WRDS or Databento access. Build it on a machine that has run the pulls.
 
+**Trust the folder first.** ChartBook treats a cloned folder as untrusted, prints a
+warning and builds the site in a restricted mode. Run this once, in the project root:
+
+~~~bash
+chartbook trust
 ~~~
-doit build_chartbook_site
-cd docs
-touch .nojekyll
-git init -q -b gh-pages
-git add -A
-git commit -q -m "Publish the site"
-git push -f https://github.com/Denver-17/p10_lucca_moench_2015 gh-pages
-rm -rf .git
-cd ..
+
+**Build the site from data that is already saved:**
+
+~~~bash
+doit -s chart_pre_fomc_drift && doit -s run_notebook && doit -s build_chartbook_site
 ~~~
+
+`-s` runs the named task alone, without the tasks it depends on. Give it one task per
+command: `doit -s a b` runs only `a`.
+
+Without `-s`, doit first checks every task these three depend on, back to the pulls.
+It runs a pull again if the pull script or `src/settings.py` changed since your last
+run, or if doit has no record of the pull on this machine, for example because the
+data was copied into `_data/`. The record is in `.doit-db.sqlite`, which is not in Git.
+A pull that runs again needs the keys in `.env` and fails without them.
+
+**Fed funds futures pages.** The pages for `fed_funds_futures_panel` and
+`fed_funds_futures_selected` say "not built" unless `_data/` has those two files, which
+`doit merge_fed_funds_futures` writes from the fed funds futures pulls. Publish the
+site from a machine that has all the data.
+
+**Publish on GitHub Pages.** Push the `docs/` folder to the `gh-pages` branch. Run
+this from the project root:
+
+~~~bash
+(cd docs && test -f index.html && touch .nojekyll && git init -q -b gh-pages && git add -A && git commit -q -m "Publish the site" && git push -f https://github.com/Denver-17/p10_lucca_moench_2015 gh-pages)
+rm -rf docs/.git
+~~~
+
+The first line is chained with `&&` inside parentheses: if `docs/` does not exist or
+the site was not built, nothing after that point runs, and your shell stays in the
+project root. The second line removes the temporary repository by its full path. Do
+not shorten it to `rm -rf .git`, which in the project root deletes the project's own
+Git history.
 
 The first time, also choose the `gh-pages` branch under Settings > Pages in the
 repository. The site is then at <https://denver-17.github.io/p10_lucca_moench_2015/>.
