@@ -243,9 +243,9 @@ docs = "One row per contract month and day. The two sources are joined in src/me
 [dataframes.table_1_post1994]
 name = "Table 1, September 1994 to March 2011"
 description = "Summary statistics of every series on pre-FOMC days and on all other days: mean, standard deviation, maximum, minimum and number of observations."
-sources = ["CRSP index file for the S&P 500", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "FRED (Treasury yields)", "Federal Reserve FOMC calendars", "Ken French's data library (risk-free rate)", "WRDS Daily TAQ (SPY)", "WRDS Datastream (international stock indexes)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream futures (family 331)"]
-providers = ["WRDS", "Ken French", "FRED", "Databento", "Federal Reserve"]
-provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "FRED", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/table_1_summary_stats.py"
 tags = ["Table 1", "Replication"]
 path = "_data/table_1_post1994.parquet"
@@ -254,9 +254,9 @@ docs = "One row per series. Columns: mean, standard deviation, maximum, minimum 
 [dataframes.table_1_post1980]
 name = "Table 1, January 1980 to March 2011"
 description = "Summary statistics of the S&P 500 return and the interest rate series on pre-FOMC days and on all other days, in the longer sample."
-sources = ["CRSP index file for the S&P 500", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "FRED (Treasury yields)", "Federal Reserve FOMC calendars", "Ken French's data library (risk-free rate)", "WRDS Daily TAQ (SPY)", "WRDS Datastream (international stock indexes)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream futures (family 331)"]
-providers = ["WRDS", "Ken French", "FRED", "Databento", "Federal Reserve"]
-provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars"]
+providers = ["WRDS", "Ken French", "FRED", "Federal Reserve"]
+provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/table_1_summary_stats.py"
 tags = ["Table 1", "Replication"]
 path = "_data/table_1_post1980.parquet"
@@ -331,7 +331,7 @@ docs = "One row per release and one for ALL: the pre-news dummy, its standard er
 [dataframes.table_8]
 name = "Table 8: interest rates around FOMC meetings"
 description = "The pre-FOMC dummy regression for daily changes in Treasury yields and in the rates implied by Eurodollar and fed funds futures, for both ways of placing the dummy."
-sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "WRDS Datastream futures (family 331)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream futures (family 331)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
 providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
 provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/table_8_fixed_income.py"
@@ -375,7 +375,7 @@ docs = "Same columns as figure_1: the mean and the confidence band for announcem
 [dataframes.table_1_update]
 name = "Table 1 after the paper's sample"
 description = "Summary statistics on pre-FOMC days and on all other days, April 2011 to END_DATE."
-sources = ["CRSP index file for the S&P 500", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "FRED (Treasury yields)", "Federal Reserve FOMC calendars", "Ken French's data library (risk-free rate)", "WRDS Daily TAQ (SPY)", "WRDS Datastream (international stock indexes)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream futures (family 331)"]
+sources = ["CRSP index file for the S&P 500", "WRDS Daily TAQ (SPY)", "Ken French's data library (risk-free rate)", "FRED (Treasury yields and VIX)", "WRDS Datastream futures (Eurodollar)", "WRDS Datastream (international stock indexes)", "Federal Reserve FOMC calendars", "Databento (SOFR futures)"]
 providers = ["WRDS", "Ken French", "FRED", "Databento", "Federal Reserve"]
 provider_links = ["https://wrds-www.wharton.upenn.edu", "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html", "https://fred.stlouisfed.org", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/update_tables_1_2_6.py, the replication's functions on April 2011 to END_DATE"
@@ -452,7 +452,7 @@ docs = "One row per release and one for ALL: the pre-news dummy, its standard er
 [dataframes.table_8_update]
 name = "Table 8 after the paper's sample, dummy on the day before the announcement"
 description = "Daily changes in interest rates on the trading day before scheduled FOMC announcements, April 2011 to END_DATE."
-sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "WRDS Datastream futures (family 331)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
 providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
 provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/update_tables_7_8.py, the replication's functions on April 2011 to END_DATE"
@@ -463,7 +463,7 @@ docs = "One regression per instrument: the pre-FOMC dummy, its standard error an
 [dataframes.table_8_update_announcement_day]
 name = "Table 8 after the paper's sample, dummy on the announcement day"
 description = "Daily changes in interest rates on the day of scheduled FOMC announcements, April 2011 to END_DATE. These changes contain the reaction to the statement."
-sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "WRDS Datastream futures (family 331)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
+sources = ["FRED (Treasury yields)", "WRDS Datastream futures (Eurodollar)", "Databento (SOFR futures)", "Databento GLBX.MDP3 (30-Day Federal Funds futures)", "Federal Reserve FOMC calendars"]
 providers = ["FRED", "WRDS", "Databento", "Federal Reserve"]
 provider_links = ["https://fred.stlouisfed.org", "https://wrds-www.wharton.upenn.edu", "https://databento.com", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"]
 pull_method = "src/update_tables_7_8.py, the replication's functions on April 2011 to END_DATE"
