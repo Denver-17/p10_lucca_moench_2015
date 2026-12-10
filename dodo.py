@@ -9,6 +9,7 @@ like a Makefile, but is Python-based
 ## Make sure the src folder is in the path
 import shutil
 import sys
+import tomllib
 
 sys.path.insert(1, "./src/")
 
@@ -463,6 +464,18 @@ def task_run_notebook():
     }
 
 
+def registered_dataframes():
+    """Every data file registered in chartbook.toml, as a path in DATA_DIR.
+
+    The site shows a registered dataframe as "not built" if its file does not exist when
+    the site is built. Listing the files as inputs makes doit build the site after all
+    of them, also on a clean clone, and rebuild it when one of them changes.
+    """
+    with open(Path(BASE_DIR) / "chartbook.toml", "rb") as file:
+        catalog = tomllib.load(file)
+    return sorted(Path(DATA_DIR) / Path(entry["path"]).name for entry in catalog["dataframes"].values())
+
+
 def task_build_chartbook_site():
     """Build the ChartBook documentation site"""
     return {
@@ -474,6 +487,7 @@ def task_build_chartbook_site():
             OUTPUT_DIR / f"{NOTEBOOK}.ipynb",
             OUTPUT_DIR / "figure_1_interactive.html",
             OUTPUT_DIR / "cumulative_fomc_day_return.html",
+            *registered_dataframes(),
             *sorted(str(path) for path in Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
