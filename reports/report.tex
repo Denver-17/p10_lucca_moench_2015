@@ -629,8 +629,51 @@ why.
 
 \section{Extension}
 
-\emph{This section is written when the extension agreed at the consultation, and
-recorded in the Extension section of the README, is merged.}
+\subsection{Equity uncertainty and policy uncertainty}
+The pre-FOMC drift is earned before the decision is known, which Lucca and Moench find hard to reconcile with a reward for risk, concluding ``none of the off-the-shelf risk-based theories that we discussed matches our empirical evidence. Thus, as of this paper's writing, the pre-FOMC announcement drift is a puzzle.'' We identified a measure of risk that Lucca and Moench don't directly take into consideration; uncertainty about the policy decision itself might have an impact on the FOMC drift separate from what the VIX captures. While the VIX prices all equity risk over the next 30 days, which can have other correlates, FedWatch, built from fed funds futures, isolates the expected move for that one meeting, and uncertainty about it might explain the pre-meeting drift. If it is due to compensation for FOMC decision uncertainty risk, the drift should be larger when 20-day volatility is high and when it rises going into the meeting, and smaller when the market is more certain of the outcome. The update finds a much weaker drift after the paper's sample. If lower uncertainty about decisions explains that, as \citet{bonini2026watching} suggest, measured policy uncertainty should be lower after 2015 than before 2009; we check whether it is.
+
+\subsection{Measuring policy uncertainty from fed funds futures}
+To measure uncertainty about each decision, we rebuild the fed funds futures settlements-implied FedWatch probabilities, following each step of CME's published method. Where its article and daily history differ, we choose an interpretation of the method so that our probabilities match CME's history, ensuring this replication is accurate. Tests written into our code validate this by checking our probabilities against CME's published history at tolerances we fixed in advance. Our main measure is the realized volatility of FedWatch's expected move: the root mean square of its daily changes over the 20 trading days before the meeting. The gradient is that volatility over the last five days minus the fifteen before, positive when uncertainty rises into the meeting (negative when it falls). The measured certainty, $2(p_{\max} - 0.5)$, runs from 0 for a coin flip to 1 when one outcome is certain. Every measure is taken two trading days before the meeting, which is what the paper does for the VIX. We leave out the \stat{ext-zlb-meetings} zero-lower-bound meetings, when the next rate decision itself was never in doubt (doubts were instead about liftoff), which, after \stat{ext-dropped-meetings} meetings dropped for other reasons and \stat{ext-roll-meetings} windows that cross a futures contract roll,\footnote{Our E-mini series follows the front contract and switches to the next one on roll days, so a window that spans a switch would count the price gap between two contracts as a return. A check fixed before the results, comparing SPY and E-mini returns where both exist, caught this during the masked first look, and we leave those windows out.} leaves \stat{ext-meetings} meetings. The measures do track policy uncertainty: larger predicted misses come with larger surprises (slope \stat{ext-calib-miss-slope}, standard error \stat{ext-calib-miss-se}), as does higher 20-day volatility (\stat{ext-calib-rv20-slope}; Figure \ref{fig:x-calibration}); for the predicted miss, a slope below one is expected from a forecast made two days early.
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/figure_policy_uncertainty_calibration.pdf}
+\caption{The measures track policy uncertainty: meetings with a larger predicted miss, or
+higher 20-day volatility, have larger policy surprises. Each point is the average absolute
+Kuttner surprise in one fifth of the meetings, with a 95 percent interval; the dashed line marks
+a perfectly calibrated forecast. Slopes \stat{ext-calib-miss-slope} (standard error
+\stat{ext-calib-miss-se}) and \stat{ext-calib-rv20-slope} (\stat{ext-calib-rv20-se}).}
+\label{fig:x-calibration}
+\end{figure}
+
+\subsection{Does policy uncertainty predict the drift?}
+Table \ref{tab:x-main} tests whether uncertainty about the decision predicts the drift. We regress the pre-FOMC return on 20-day volatility and its gradient (column 3) and on certainty (column 5), controlling for the VIX, the expected move and a post-2015 dummy; every regressor but the dummy is standardized, so each coefficient is the change in the drift, in percentage points, per standard deviation. Our three claims are that the drift rises with 20-day volatility and with its gradient (column 3) and falls with certainty (column 5). These claims, their signs and this specification were fixed before we saw any result, and we first looked at the tables with every number masked. Because the measures are skewed and the sample is small, we use HC3 standard errors \citep{mackinnon1985some}, which are more cautious than the usual robust errors when a few meetings have extreme values, and Holm's correction keeps the three claims at a joint 5 percent level. None of the three claims is supported, so we find no evidence that uncertainty about the decision explains the drift. Our 20-day volatility measure has a coefficient of \stat{ext-rv20-coef} (standard error \stat{ext-rv20-se}), the gradient \stat{ext-gradient-coef} (\stat{ext-gradient-se}) and certainty \stat{ext-certainty-coef} (\stat{ext-certainty-se}); their Holm-adjusted p-values are \stat{ext-holm-rv20}, \stat{ext-holm-gradient} and \stat{ext-holm-certainty}.\footnote{The simple correlation between 20-day volatility and the drift, \stat{ext-corr-rv20}, rests on one meeting, \stat{ext-influential-meeting} (Cook's distance \stat{ext-influential-cooks}); without it the correlation is \stat{ext-corr-rv20-without}. With 20-day volatility alone, its t-statistic is \stat{ext-rv20-t-ols} with ordinary standard errors, \stat{ext-rv20-t-hc1} with HC1 and \stat{ext-rv20-t-hc3} with HC3, which discounts such a meeting most.} This is no evidence of an effect rather than evidence of no effect: the 95 percent interval for 20-day volatility, from \stat{ext-rv20-ci-lo} to \stat{ext-rv20-ci-hi}, includes zero but also an effect as large as the VIX's. The VIX coefficient stays between \stat{ext-vix-low} and \stat{ext-vix-high} across the columns, a little below the paper's \stat{paper-t9-vix} (its Table 9, column 5). Figure \ref{fig:x-drift} shows the same without a model: no steady pattern across thirds of either measure, and the intervals overlap.
+
+\begin{table}[H]
+\caption{We find no evidence that policy uncertainty predicts the pre-FOMC drift beyond the VIX. Each column
+regresses the pre-FOMC return on the measures shown and the controls; every regressor but the
+post-2015 dummy is standardized, so coefficients are percentage points per standard deviation.
+Columns (3) and (5) test the three claims fixed in advance, with Holm-adjusted p-values and 95
+percent intervals. HC3 standard errors; \stat{ext-meetings} meetings.}
+\label{tab:x-main}
+\centering
+\generatedtable{table_policy_uncertainty.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphicsifexists[width=0.9\textwidth]{\PathToOutput/figure_policy_uncertainty_drift.pdf}
+\caption{Sorting meetings by either measure shows no steady pattern in the drift. Average
+pre-FOMC return, with 95 percent intervals, for the low, middle and high thirds of 20-day
+volatility (left) and certainty (right); a descriptive picture, not a test.}
+\label{fig:x-drift}
+\end{figure}
+
+\subsection{Did the drift fade because uncertainty about the decision fell?}
+If the drift faded because the FOMC's rate decision became easier to predict, our measures should be lower after 2015. The drift itself is lower: the post-2015 coefficient is \stat{ext-post-coef} (standard error \stat{ext-post-se}), not significant on its own in our \stat{ext-meetings} meetings but in line with the decline the update finds, and it barely moves when the measures enter. Measured uncertainty about the decision, however, did not fall. Our 20-day volatility measure averages \stat{ext-rv20-early} basis points before 2009 and \stat{ext-rv20-late} after 2015, and certainty \stat{ext-certainty-early} and \stat{ext-certainty-late}; the VIX, at \stat{ext-vix-early} and \stat{ext-vix-late}, did not fall either. Outside the zero lower bound, then, the decision was no easier to predict, so lower uncertainty by this metric does not explain the fade. \citet{bonini2026watching} keep the zero-lower-bound years in their sample, when the rate was pinned and the next rate decision was never in doubt, which may be why they find lower uncertainty.
+
+\subsection{Robustness, related work and what we leave behind}
+The result does not depend on these choices (Tables \ref{tab:x-other} to \ref{tab:x-novix}). The other volatility windows, five days, ten days and the time since the last meeting, give the same answer, as does putting all three measures in one regression, and so do the alternative measures, among them the volatility of the paper's own futures contract and the change in certainty. Splitting the sample into 2003--2008 and 2015--2026, or dropping January 30, 2008, whose window held an emergency cut, changes nothing: no measure is significant at the 5 percent level in any of them. Because the VIX may itself absorb part of any effect of policy uncertainty \citep{cinelli2024crash}, we also drop it: the coefficients grow, to \stat{ext-novix-rv20-coef} for 20-day volatility (standard error \stat{ext-novix-rv20-se}), but stay insignificant, while the VIX alone has \stat{ext-alone-vix-coef} (\stat{ext-alone-vix-se}). The no-VIX table and the influence check were run after the design was locked, and we label them exploratory. \citet{bonini2026watching} ask a related question with a FedWatch measure built from levels rather than daily changes and find that it adds little beyond the VIX; ours was developed independently and differs in its construction, its sample, its validation and the fade test. What we leave behind is a tested, daily record of the market's odds for every FOMC meeting since 1988, computed with CME's current FedWatch method, and of how uncertain it was about each decision since 2003, rebuilt from settlement prices by one \texttt{doit} command, for anyone studying Fed communication or the windows around FOMC meetings. With more time, we would measure the gradient over a shorter or intraday window, closer to the announcement than our two-day lag allows, and recover the meetings we leave out because their E-mini window crosses a contract roll. Each year adds eight scheduled meetings, so the test gains power as the sample grows.
 
 \section{How the project went}
 
@@ -666,5 +709,63 @@ the 3-month yield, the report says so.
 
 \bibliographystyle{jpe}
 \bibliography{bibliography.bib}
+
+\section*{Appendix: extension tables}
+
+\begin{table}[H]
+\caption{Other volatility windows, and all three measures together, give the same answer: no
+measure is significant at the 5 percent level. Columns (1), (2) and (4) use the 5-day, 10-day and
+meeting-to-meeting windows with the gradient; column (6) puts 20-day volatility, the gradient and
+certainty in one regression. Same controls as Table \ref{tab:x-main}; HC3 standard errors.}
+\label{tab:x-other}
+\centering
+\generatedtable{table_policy_uncertainty_other_columns.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Alternative measures give the same answer. (A) 20-day volatility alone, for reference;
+(B) the volatility of the paper's own futures contract; (C) the change in certainty over 15
+trading days; (D) certainty and its change together; (E) the volatility of certainty. Same
+controls as Table \ref{tab:x-main}; HC3 standard errors.}
+\label{tab:x-measures}
+\centering
+\generatedtable{table_policy_uncertainty_measures.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{The result holds in 2003--2008: no measure is significant at the 5 percent level.
+Every column of Tables \ref{tab:x-main} and \ref{tab:x-other}, re-estimated on the meetings from 2003 to 2008.
+HC3 standard errors.}
+\label{tab:x-robust-early}
+\centering
+\generatedtable{table_policy_uncertainty_robustness_2003_2008.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{The result holds in 2015--2026: no measure is significant at the 5 percent level.
+Every column of Tables \ref{tab:x-main} and \ref{tab:x-other}, re-estimated on the meetings from 2015 on.
+HC3 standard errors.}
+\label{tab:x-robust-late}
+\centering
+\generatedtable{table_policy_uncertainty_robustness_2015_2026.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{The result holds without January 30, 2008: no measure is significant at the 5 percent level.
+Every column of Tables \ref{tab:x-main} and \ref{tab:x-other}, re-estimated without the meeting whose window held an unscheduled cut.
+HC3 standard errors.}
+\label{tab:x-robust-jan}
+\centering
+\generatedtable{table_policy_uncertainty_robustness_no_unscheduled.tex}
+\end{table}
+
+\begin{table}[H]
+\caption{Exploratory, run after the design was locked: without the VIX the coefficients grow but
+stay insignificant, while the VIX alone is significant. ``Alone'' columns use the measure and a
+constant; ``no VIX'' columns keep the expected move and the post-2015 dummy. HC3 standard errors.}
+\label{tab:x-novix}
+\centering
+\generatedtable{table_policy_uncertainty_novix.tex}
+\end{table}
 
 \end{document}
