@@ -7,6 +7,7 @@ like a Makefile, but is Python-based
 ## Configuration and Helpers for PyDoit
 #######################################
 ## Make sure the src folder is in the path
+import shutil
 import sys
 
 sys.path.insert(1, "./src/")
@@ -329,12 +330,78 @@ sphinx_targets = [
 ]
 
 
+def task_chart_pre_fomc_drift():
+    """Interactive charts for the ChartBook site"""
+    return {
+        "actions": ["python ./src/chart_pre_fomc_drift.py"],
+        "file_dep": [
+            "./src/chart_pre_fomc_drift.py",
+            "./src/fomc_dates.py",
+            DATA_DIR / "figure_1.parquet",
+            DATA_DIR / "clean_daily_returns.parquet",
+            DATA_DIR / "fomc_scheduled_meetings.csv",
+        ],
+        "targets": [
+            OUTPUT_DIR / "figure_1_interactive.html",
+            OUTPUT_DIR / "cumulative_fomc_day_return.html",
+            DATA_DIR / "cumulative_fomc_day_return.parquet",
+        ],
+        "clean": True,
+    }
+
+
+# The notebook is kept as a plain Python file (jupytext "percent" format), so that Git
+# shows readable changes. This task turns it into a notebook, runs it, and saves the
+# run notebook and an HTML copy in OUTPUT_DIR. It reads only saved data, so it runs in
+# well under a minute.
+NOTEBOOK = "01_pre_fomc_drift_tour_ipynb"
+NOTEBOOK_INPUTS = [
+    "fomc_scheduled_meetings.csv",
+    "clean_daily_returns.parquet",
+    "intraday_window_returns.parquet",
+    "clean_other_series.parquet",
+    "macro_release_dates.parquet",
+    "table_2.parquet",
+    "table_7.parquet",
+    "table_8.parquet",
+]
+
+
+def task_run_notebook():
+    """Run the notebook that tours the cleaned data and the analysis"""
+    return {
+        "actions": [
+            f"jupytext --to notebook --output ./src/{NOTEBOOK}.ipynb ./src/{NOTEBOOK}.py",
+            "jupyter nbconvert --execute --to notebook --inplace "
+            f"--ClearMetadataPreprocessor.enabled=True ./src/{NOTEBOOK}.ipynb",
+            f"jupyter nbconvert --to html --output-dir={OUTPUT_DIR} ./src/{NOTEBOOK}.ipynb",
+            (shutil.move, [f"./src/{NOTEBOOK}.ipynb", str(OUTPUT_DIR / f"{NOTEBOOK}.ipynb")]),
+        ],
+        "file_dep": [
+            f"./src/{NOTEBOOK}.py",
+            "./src/chart_pre_fomc_drift.py",
+            "./src/fomc_dates.py",
+            "./src/fomc_regression.py",
+            *[DATA_DIR / file for file in NOTEBOOK_INPUTS],
+        ],
+        "targets": [OUTPUT_DIR / f"{NOTEBOOK}.ipynb", OUTPUT_DIR / f"{NOTEBOOK}.html"],
+        "clean": True,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook documentation site"""
     return {
         "actions": ["chartbook docs build -f"],
         "targets": sphinx_targets,
-        "file_dep": ["./README.md", "./chartbook.toml"],
+        "file_dep": [
+            "./README.md",
+            "./chartbook.toml",
+            OUTPUT_DIR / f"{NOTEBOOK}.ipynb",
+            OUTPUT_DIR / "figure_1_interactive.html",
+            OUTPUT_DIR / "cumulative_fomc_day_return.html",
+            *sorted(str(path) for path in Path("./docs_src").rglob("*.md")),
+        ],
         "clean": True,
     }
 

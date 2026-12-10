@@ -1,14 +1,14 @@
 # Project Overview
 
-## p10_lucca_moench_2015
+This project replicates, updates and extends Lucca and Moench (2015), "The Pre-FOMC
+Announcement Drift", *The Journal of Finance* 70 (1): 329-371. It is the final project
+of FINM 32800 (Data Pipelines for Quantitative Research), Autumn 2026.
 
-Final Project for FINM 32800: Replication and Extension of Lucca, David O., and Emanuel Moench. "The Pre-FOMC Announcement Drift." The Journal of Finance 70, no. 1 (2015): 329-371.
-
-| Section | Description |
-|---------|-------------|
-| Goals | Project objectives and success criteria |
-| Data Sources | Description of datasets and how they are obtained |
-| Methodology | Approach, methods, and implementation details |
+| Page | What it covers |
+|------|----------------|
+| Goals | What the paper claims and what the project had to deliver |
+| Data Sources | Each series, where it comes from, and how it differs from the paper's |
+| Methodology | The regression behind every table, the samples, and where we differ |
 
 ```{toctree}
 :maxdepth: 1
@@ -18,12 +18,3 @@ project_overview/goals
 project_overview/data_sources
 project_overview/methodology
 ```
-
-## To-Do
-
-- [ ] Define project goals and success criteria
-- [ ] Set up data pipeline and validate outputs
-- [ ] Explore and document datasets
-- [ ] Build initial charts and notebooks
-- [ ] Write up findings
-- [x] Initialize project from template

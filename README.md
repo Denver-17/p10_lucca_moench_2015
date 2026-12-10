@@ -165,6 +165,37 @@ gives the details next to each table.
 
 *To be written once the extension is merged.*
 
+## The site
+
+`doit` also builds a ChartBook site in `docs/` (not in Git). It has one page per saved
+dataframe with its sources, two interactive charts, and a notebook that tours the
+cleaned data and the analysis. The pieces are:
+
+- `chartbook.toml`: the catalog of dataframes, charts and notebooks.
+- `src/01_pre_fomc_drift_tour_ipynb.py`: the notebook, kept as a plain Python file.
+  `doit run_notebook` runs it and saves the result in `_output/`.
+- `src/chart_pre_fomc_drift.py`: the two charts.
+- `docs_src/`: the text pages of the site.
+
+The site is built from the data, so it cannot be built by GitHub Actions, which has no
+WRDS or Databento access. To publish it on GitHub Pages, build it and push the `docs/`
+folder to the `gh-pages` branch:
+
+~~~
+doit build_chartbook_site
+cd docs
+touch .nojekyll
+git init -q -b gh-pages
+git add -A
+git commit -q -m "Publish the site"
+git push -f https://github.com/Denver-17/p10_lucca_moench_2015 gh-pages
+rm -rf .git
+cd ..
+~~~
+
+The first time, also choose the `gh-pages` branch under Settings > Pages in the
+repository. The site is then at <https://denver-17.github.io/p10_lucca_moench_2015/>.
+
 ## Layout
 
 ~~~
@@ -173,7 +204,8 @@ src/               all code: pull_*, clean_*, table_*, figure_*, update_*, test_
 src/settings.py    paths, and the sample dates
 src/paper_values.py   the paper's numbers and the tolerances
 reports/           the LaTeX source of the report
-chartbook.toml     the catalog of dataframes and charts
+chartbook.toml     the catalog of dataframes, charts and notebooks
+docs_src/          the text pages of the ChartBook site
 .env.example       the variables your .env needs
 _data/             downloaded and cleaned data (not in Git)
 _output/           tables and figures (not in Git)
@@ -186,6 +218,6 @@ _output/           tables and figures (not in Git)
 | Jonas Lu | SPY minute prices, E-mini futures, CRSP and Compustat daily returns, risk-free rate, macro release dates | Figure 1, Tables 4, 5, 12 | The update |
 | Defne Özus | Treasury yields, VIX, international indexes, Eurodollar and SOFR futures | Tables 1, 2, 6 | Data validation of those series |
 | C. Denver Shepherd | FOMC calendar, fed funds futures | | ChartBook |
-| Zhengtai Zheng | | Tables 7, 8 | The report |
+| Zhengtai Zheng | | Tables 7, 8 | The report; the ChartBook notebook, charts and site pages |
 
 Every change went through a pull request reviewed by another member of the group.
