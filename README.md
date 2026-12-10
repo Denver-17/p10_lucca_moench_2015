@@ -27,7 +27,7 @@ where our numbers match the paper and where they do not, and gives the reasons.
 | | What | Used for |
 |---|---|---|
 | WRDS account | CRSP, Daily TAQ, Datastream and Compustat subscriptions | Daily stock returns, SPY minute prices, international indexes, futures, daily returns after CRSP ends |
-| Databento account | An API key. On our accounts every request in this project was quoted at $0. The code asks for the quote before each download and stops if it is not $0 | E-mini, SOFR and fed funds futures |
+| Databento account | An API key. On our accounts every request in this project was quoted at no cost. The code asks for the quote before each download and stops if it is not free | E-mini, SOFR and fed funds futures |
 | FRED API key | Free, from <https://fred.stlouisfed.org/docs/api/api_key.html> | Release dates of macroeconomic data |
 | conda | Anaconda, Miniconda or miniforge | The Python environment (Python 3.12) |
 | LaTeX | TeX Live or MacTeX, with `latexmk` and `xelatex` on the path | Compiling the report |
@@ -67,18 +67,21 @@ This runs the whole project from a clean clone, in four stages:
 3. **Build** every table and figure into `_output/`.
 4. **Write** the numbers quoted in the report and compile `reports/report.pdf`.
 
-The first run takes about an hour and a half. We measured it from a clean clone on
-December 8, 2026, on a laptop:
+The first run takes about an hour and a half. We measured it twice from a clean clone
+on a laptop. The times below are from the run of December 10, 2026, which took 1 hour
+25 minutes:
 
 | Step | Time |
 |---|---|
 | SPY one-minute prices from Daily TAQ, pulled one trading day at a time for more than twenty years | about 50 minutes |
 | Fed funds futures from Databento | about 20 minutes |
-| FOMC calendar, E-mini bars and SOFR futures | about 5 minutes each |
+| FOMC calendar, E-mini bars and SOFR futures | 3 to 5 minutes each |
 | Every other pull | under a minute each |
-| Cleaning, all tables and figures, the tests and the report | about 2 minutes |
+| Cleaning, all tables and figures, FedWatch and the extension, the notebooks, the site, the tests and the report | about 2 minutes |
 
-On that run every test passed on the freshly downloaded data.
+On that run every test passed on the freshly downloaded data, apart from the three
+FedWatch tests that need CME's files (see Tests), which were skipped. The site was built
+after every table, and `git status` was clean afterwards.
 
 Pulls that are split by year skip the years already on disk, so an interrupted run
 picks up where it stopped. The E-mini and SOFR pulls try a request again when
@@ -285,7 +288,7 @@ doit -s chart_pre_fomc_drift && doit -s run_notebook && doit -s run_notebook_fed
 `-s` runs the named task alone, without the tasks it depends on. Give it one task per
 command: `doit -s a b` runs only `a`.
 
-Without `-s`, doit first checks every task these three depend on, back to the pulls.
+Without `-s`, doit first checks every task these tasks depend on, back to the pulls.
 It runs a pull again if the pull script or `src/settings.py` changed since your last
 run, or if doit has no record of the pull on this machine, for example because the
 data was copied into `_data/`. The record is in `.doit-db.sqlite`, which is not in Git.

@@ -5,7 +5,8 @@ maintainer = "C. Denver Shepherd"
 contributors = ["Jonas Lu", "Defne Özus", "C. Denver Shepherd", "Zhengtai Zheng"]
 os_compatibility = ["Windows", "Linux", "macOS"]
 build = """
-module load anaconda3/3.11.4 TeXLive/2023
+conda env create -f environment.yml
+conda activate p10_lucca_moench_2015
 doit
 """
 
