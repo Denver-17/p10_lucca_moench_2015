@@ -60,10 +60,23 @@ This runs the whole project from a clean clone, in four stages:
 3. **Build** every table and figure into `_output/`.
 4. **Write** the numbers quoted in the report and compile `reports/report.pdf`.
 
-The first run takes several hours. Almost all of that is the SPY one-minute prices
-from Daily TAQ, which are pulled one trading day at a time for more than twenty years.
+The first run takes about an hour and a half. We measured it from a clean clone on
+December 8, 2026, on a laptop:
+
+| Step | Time |
+|---|---|
+| SPY one-minute prices from Daily TAQ, pulled one trading day at a time for more than twenty years | about 50 minutes |
+| Fed funds futures from Databento | about 20 minutes |
+| FOMC calendar, E-mini bars and SOFR futures | about 5 minutes each |
+| Every other pull | under a minute each |
+| Cleaning, all tables and figures, the tests and the report | about 2 minutes |
+
+On that run every test passed on the freshly downloaded data.
+
 Pulls that are split by year skip the years already on disk, so an interrupted run
-picks up where it stopped. Later runs redo only what changed.
+picks up where it stopped. The E-mini and SOFR pulls try a request again when
+Databento answers with a server error such as a timeout; if a run still stops on one,
+run `doit` again. Later runs redo only what changed.
 
 Useful commands:
 
@@ -89,6 +102,9 @@ pytest                          # the tests
 
 `src/test_dodo.py` checks the task graph itself: every file a task reads must be
 written by some task, which is what a clean clone needs.
+
+`doit` also runs the tests, after all tables are built, so that none of the tests
+against the paper is skipped.
 
 ## The sample dates
 
